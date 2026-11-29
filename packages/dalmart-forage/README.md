@@ -1,17 +1,21 @@
 # Dalmart Forage
 
 Dalmart Forage implements the Dalmart key-value interface using localForage for
-browser storage, including IndexedDB. The database option configures the
-localForage storage name.
+browser storage such as IndexedDB. Run it in a browser with a supported
+localForage storage driver. The `database` option configures the name of the
+shared localForage instance.
 
 ## Installation
 
-Install with npm or Yarn:
-
 ```sh
-npm install @zthun/dalmart-forage
-yarn add @zthun/dalmart-forage
+npm install @zthun/dalmart-forage @zthun/dalmart-db
+# Or use Yarn
+yarn add @zthun/dalmart-forage @zthun/dalmart-db
 ```
+
+## Features
+
+- [localForage storage](./src/database-forage/README.md)
 
 ## Usage
 
@@ -23,5 +27,6 @@ import { ZDatabaseForage } from "@zthun/dalmart-forage";
 const options = new ZDatabaseOptionsBuilder().database("local-data").build();
 const database: IZDatabaseMemory = new ZDatabaseForage(options);
 
-// Use database.read(), database.upsert(), and database.delete().
+await database.upsert("theme", "dark");
+const theme = await database.read<string>("theme");
 ```

@@ -1,17 +1,20 @@
 # Dalmart Storage
 
-This package implements the Dalmart key-value database interface for browser
-local and session storage. It accepts a `Storage` object and serializes values
-as JSON.
+Use the Dalmart key-value interface with a browser's `localStorage` or
+`sessionStorage`, or supply another object that implements `Storage`. The
+adapter serializes values as JSON.
 
 ## Installation
 
-Install with npm or Yarn:
-
 ```sh
-npm install @zthun/dalmart-storage
-yarn add @zthun/dalmart-storage
+npm install @zthun/dalmart-storage @zthun/dalmart-db
+# Or use Yarn
+yarn add @zthun/dalmart-storage @zthun/dalmart-db
 ```
+
+## Features
+
+- [Web Storage](./src/database-storage/README.md)
 
 ## Usage
 
@@ -22,5 +25,6 @@ import { ZDatabaseStorage } from "@zthun/dalmart-storage";
 const local: IZDatabaseMemory = new ZDatabaseStorage(localStorage);
 const session: IZDatabaseMemory = new ZDatabaseStorage(sessionStorage);
 
-// Do things with local and session.
+await local.upsert("theme", "dark");
+await session.upsert("current-tab", "settings");
 ```

@@ -2,17 +2,21 @@
 
 This package implements the Dalmart document database interface for MongoDB. It
 supports bulk inserts, filtered updates and deletes, counts, sorting,
-pagination, and collection joins. The `timeout` option sets the server selection
-timeout in milliseconds.
+pagination, and collection joins. Run it in Node.js with access to a MongoDB
+server. The `timeout` option sets the server selection timeout in milliseconds.
 
 ## Installation
 
-Install with npm or Yarn:
-
 ```sh
-npm install @zthun/dalmart-mongo
-yarn add @zthun/dalmart-mongo
+npm install @zthun/dalmart-mongo @zthun/dalmart-db
+# Or use Yarn
+yarn add @zthun/dalmart-mongo @zthun/dalmart-db
 ```
+
+## Features
+
+- [MongoDB document database](./src/database-mongo/README.md)
+- [MongoDB query conversion](./src/convert/README.md) used by the adapter
 
 ## Usage
 
@@ -28,5 +32,6 @@ const options = new ZDatabaseOptionsBuilder()
   .build();
 const database: IZDatabaseDocument = new ZDatabaseMongo(options);
 
-// Do things with database.
+await database.create("pokemon", [{ name: "Bulbasaur" }]);
+const count = await database.count("pokemon");
 ```

@@ -1,17 +1,23 @@
 # Dalmart Database
 
-This is the core package of the Dalmart system. It contains the common database
-interfaces, collection declarations, and options builders used by the backend
-implementations. It does not connect to a database on its own.
+Use the core Dalmart package to write services against shared document and
+key-value interfaces. Choose a backend adapter to run the operations.
 
 ## Installation
 
-Install with npm or Yarn:
-
 ```sh
-npm install @zthun/dalmart-db
-yarn add @zthun/dalmart-db
+npm install @zthun/dalmart-db @zthun/helpful-query
+# Or use Yarn
+yarn add @zthun/dalmart-db @zthun/helpful-query
 ```
+
+The document example directly imports query builders from
+`@zthun/helpful-query`.
+
+## Features
+
+- [Database interfaces](./src/database/README.md)
+- [Database options](./src/options/README.md)
 
 ## Document Database
 
@@ -19,17 +25,15 @@ Document databases store documents, usually as JSON-like objects with key-value
 pairs. MongoDB is one example of a document database.
 
 Dalmart's document database interface defines create, read, update, delete, and
-count operations with bulk operations in mind. To insert one document, pass an
-array containing one item; to insert many documents, pass a larger array.
-Updates and deletes apply to all documents matching an optional filter and
-return the number of documents affected. Omitting the filter updates or deletes
-all documents in the collection.
+count operations. Pass a one-element array to insert a single document. Updates
+and deletes apply to documents matching an optional filter and return a count.
+Omitting the filter updates or deletes all documents in the collection.
 
 Dalmart uses request, filter, and sort types from `@zthun/helpful-query` to
 provide a common API across implementations. Reads accept a data request for
-filtering, sorting, and pagination; counts accept a filter. Backend capabilities
-can differ: MongoDB supports collection joins, while the JSON folder
-implementation does not.
+filtering, sorting, and pagination. Counts accept a filter. Use a collection
+descriptor for joins with MongoDB, and pass a string collection name for the
+JSON folder backend.
 
 ### Document Database Example
 
@@ -111,13 +115,10 @@ export class PokemonService {
 ## Memory Database
 
 The `IZDatabaseMemory` interface represents key-value storage, including Redis,
-browser local and session storage, localForage, and JSON files. Despite the
-name, these implementations are not all limited to in-memory storage.
-
-This interface provides `read`, `upsert`, and `delete` operations rather than
-queries. A read returns `null` when the key does not exist. You can supply a
-fallback value; whether that fallback is persisted depends on the
-implementation. Deleting without a key clears all keys in the underlying store.
+browser local and session storage, localForage, and JSON files. It provides
+`read`, `upsert`, and `delete` operations. Reading a missing key returns `null`
+unless you supply a fallback. Whether the adapter saves the fallback depends on
+the backend. Deleting without a key clears all keys in the underlying store.
 
 ### Memory Database Example
 
@@ -155,8 +156,3 @@ export class PokemonCache {
   }
 }
 ```
-
-## Relational Databases
-
-Dalmart currently supports document and key-value databases. It does not provide
-a relational database interface or implementation.

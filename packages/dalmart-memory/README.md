@@ -1,28 +1,33 @@
 # Dalmart Memory
 
-This package provides database server implementations for testing. Each server
-acts as a factory for a database client implementing a Dalmart interface.
+Use this package to create Dalmart clients backed by test databases in Node.js.
 
-`ZDatabaseServerDocument` starts a MongoDB instance through
-`mongodb-memory-server` and returns a `ZDatabaseMongo` client.
+`ZDatabaseServerDocument` starts a temporary MongoDB process through
+`mongodb-memory-server` and returns a `ZDatabaseMongo` client. It needs an
+available MongoDB binary for the host platform. Its dependency can download the
+binary when needed.
+
 `ZDatabaseServerMemory` implements the browser `Storage` interface in memory and
-returns a `ZDatabaseStorage` client. Its `stop()` method does not clear stored
-values; use `database.delete()` or `server.clear()` to reset them.
+returns a `ZDatabaseStorage` client. Its data survives calls to `stop()`. Use
+`database.delete()` or `server.clear()` to reset the store.
 
 ## Installation
 
-Install with npm or Yarn:
-
 ```sh
-npm install @zthun/dalmart-memory
-yarn add @zthun/dalmart-memory
+npm install --save-dev @zthun/dalmart-memory @zthun/dalmart-db vitest
+# Or use Yarn
+yarn add --dev @zthun/dalmart-memory @zthun/dalmart-db vitest
 ```
+
+## Features
+
+- [Test database servers](./src/database-server/README.md)
 
 ## Usage
 
 ```ts
 import type { IZDatabaseMemory, IZDatabaseDocument } from "@zthun/dalmart-db";
-import { afterAll, beforeAll, describe } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { IZDatabaseServer } from "@zthun/dalmart-memory";
 import {
   ZDatabaseServerDocument,
@@ -42,6 +47,11 @@ describe("In-Memory Database", () => {
     afterAll(async () => {
       await server.stop();
     });
+
+    it("inserts a document", async () => {
+      await database.create("notes", [{ title: "First note" }]);
+      expect(await database.count("notes")).toBe(1);
+    });
   });
 
   describe("Memory", () => {
@@ -54,7 +64,13 @@ describe("In-Memory Database", () => {
     });
 
     afterAll(async () => {
+      await database.delete();
       await server.stop();
+    });
+
+    it("stores a value by key", async () => {
+      await database.upsert("theme", "dark");
+      expect(await database.read<string>("theme")).toBe("dark");
     });
   });
 });
