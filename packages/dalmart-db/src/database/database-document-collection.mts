@@ -1,5 +1,5 @@
 /**
- * Represents a collection of documents in a document db.
+ * Identifies a document collection and its left outer joins.
  */
 export interface IZDatabaseDocumentCollection {
   /**
@@ -7,13 +7,25 @@ export interface IZDatabaseDocumentCollection {
    */
   name: string;
   /**
-   * A list of left outer join targets.
+   * The joins in execution order. Each join matches the `local` field
+   * in the source against the `foreign` field in the `target` collection.
+   * The `as` field names the property that receives the matches.
    */
   join: Array<{ target: string; local: string; foreign: string; as: string }>;
 }
 
 /**
- * A builder that builds a collection for a document database.
+ * Builds a collection descriptor for reads and counts on backends that support
+ * joins.
+ *
+ * @example
+ *
+ * ```ts
+ * const books = new ZDatabaseDocumentCollectionBuilder("books")
+ *   .join("authors", "authorId", "_id", "authors")
+ *   .build();
+ * const results = await database.read(books);
+ * ```
  */
 export class ZDatabaseDocumentCollectionBuilder {
   private _collection: IZDatabaseDocumentCollection;
@@ -32,19 +44,19 @@ export class ZDatabaseDocumentCollectionBuilder {
   }
 
   /**
-   * Adds a left outer join to the collection.
+   * Appends a left outer join.
    *
    * @param target -
-   *        The target collection to join against.
+   *        The collection to join.
    * @param local -
-   *        The local field to match on.
+   *        The field to match in the source collection.
    * @param foreign -
-   *        The foreign field to match the local to.
+   *        The field to match in the target collection.
    * @param as -
-   *        The output property.
+   *        The property that receives the matching documents.
    *
    * @returns
-   *        This object.
+   *        This builder.
    */
   public join(target: string, local: string, foreign: string, as: string) {
     this._collection.join = this._collection.join.concat({
@@ -57,10 +69,10 @@ export class ZDatabaseDocumentCollectionBuilder {
   }
 
   /**
-   * Returns the built collection.
+   * Builds a snapshot of the collection descriptor.
    *
    * @returns
-   *        The built collection.
+   *        A deep copy of the descriptor and its joins.
    */
   public build() {
     return structuredClone(this._collection);

@@ -16,7 +16,8 @@ import { toFilter } from "../convert/to-filter.mjs";
 import { toSort } from "../convert/to-sort.mjs";
 
 /**
- * Represents an IZDatabase object that connects to mongodb.
+ * Reads and writes MongoDB documents. Each operation opens and closes its own
+ * connection.
  */
 export class ZDatabaseMongo implements IZDatabaseDocument {
   private _options = new ZDatabaseOptionsBuilder().build();
@@ -25,39 +26,44 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
    * Initializes a new instance of this object.
    *
    * @param options -
-   *        The initialize options for the database.
+   *        The connection URL, database name, and server selection timeout in
+   *        milliseconds.
    */
   public constructor(options: IZDatabaseOptions) {
     this._options = new ZDatabaseOptionsBuilder().copy(options).build();
   }
 
   /**
-   * Gets the connection options.
+   * Gets a copy of the supplied connection options.
    *
-   * @returns A copy of the connection options.
+   * @returns
+   *        A copy of the options passed to the constructor.
    */
   public get $options(): IZDatabaseOptions {
     return new ZDatabaseOptionsBuilder().copy(this._options).build();
   }
 
   /**
-   * Gets the connection url.
+   * Gets the MongoDB connection URL.
    *
-   * @returns The connection host.
+   * @returns
+   *        The configured URL, or `mongodb://127.0.0.1:32769` by default.
    */
   public get $url(): string {
     return this._options.url || "mongodb://127.0.0.1:32769";
   }
 
   /**
-   * Gets the connection database.
+   * Gets the MongoDB database name.
    *
-   * @returns The connection database.
+   * @returns
+   *        The configured database name, or `default-collection` by default.
    */
   public get $database(): string {
     return this._options.database || "default-collection";
   }
 
+  /** {@inheritDoc IZDatabaseDocument.count} */
   public count(
     source: string | IZDatabaseDocumentCollection,
     scope?: IZFilter,
@@ -70,6 +76,23 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
     });
   }
 
+  /**
+   * Inserts documents into MongoDB and retrieves the inserted records.
+   *
+   * @param source -
+   *        The collection name.
+   * @param template -
+   *        The documents to insert. A GUID is assigned when a document has no
+   *        truthy `_id`.
+   *
+   * @returns
+   *        A promise that resolves to the inserted documents. An empty batch
+   *        resolves to an empty array.
+   *
+   * @throws
+   *        The promise rejects if the MongoDB operation fails, for example
+   *        because an ID already exists.
+   */
   public create<T>(source: string, template: T[]): Promise<T[]> {
     if (template.length === 0) {
       return Promise.resolve([]);
@@ -89,6 +112,23 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
     });
   }
 
+  /**
+   * Sets fields on matching MongoDB documents.
+   *
+   * @param source -
+   *        The collection name.
+   * @param template -
+   *        The fields and values to set.
+   * @param scope -
+   *        An optional filter. Omit it to update the entire collection.
+   *
+   * @returns
+   *        A promise that resolves to the number of documents MongoDB
+   *        modified.
+   *
+   * @throws
+   *        The promise rejects if the MongoDB operation fails.
+   */
   public update<T>(
     source: string,
     template: Partial<T>,
@@ -102,6 +142,7 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
     });
   }
 
+  /** {@inheritDoc IZDatabaseDocument.read} */
   public read<T>(
     source: string | IZDatabaseDocumentCollection,
     request?: IZDataRequest,
@@ -128,6 +169,7 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
     });
   }
 
+  /** {@inheritDoc IZDatabaseDocument.delete} */
   public delete(source: string, scope?: IZFilter): Promise<number> {
     return this._do(source, async (docs: Collection<any>) => {
       const result = await docs.deleteMany(toFilter(scope));

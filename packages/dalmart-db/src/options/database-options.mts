@@ -1,23 +1,24 @@
 /**
- * Represents options for a database.
+ * Configures a database backend. Each backend determines which options it
+ * uses.
  */
 export interface IZDatabaseOptions {
   /**
-   * The name of the database to connect to and modify.
+   * The database or storage name.
    */
   database?: string;
   /**
-   * The database connection string.
+   * The connection URL or file system path, depending on the backend.
    */
   url?: string;
   /**
-   * The timeout value for connections.
+   * The server selection timeout in milliseconds for backends that support it.
    */
   timeout?: number;
 }
 
 /**
- * Represents an object that can be used to build a database options object.
+ * Builds a database options object.
  */
 export class ZDatabaseOptionsBuilder {
   private _options: IZDatabaseOptions;
@@ -30,13 +31,13 @@ export class ZDatabaseOptionsBuilder {
   }
 
   /**
-   * Sets the database to connect to.
+   * Sets the database or storage name.
    *
    * @param val -
-   *        The value to set.
+   *        The name to use.
    *
    * @returns
-   *        This object.
+   *        This builder.
    */
   public database(val: string): this {
     this._options.database = val;
@@ -44,13 +45,13 @@ export class ZDatabaseOptionsBuilder {
   }
 
   /**
-   * Sets the connection string.
+   * Sets the database location.
    *
    * @param val -
-   *        The connection string.
+   *        A connection URL or file system path, depending on the backend.
    *
    * @returns
-   *        This object.
+   *        This builder.
    */
   public url(val: string): this {
     this._options.url = val;
@@ -58,13 +59,13 @@ export class ZDatabaseOptionsBuilder {
   }
 
   /**
-   * Sets the timeout.
+   * Sets the server selection timeout.
    *
    * @param val -
-   *        The value to set.
+   *        The timeout in milliseconds.
    *
    * @returns
-   *        This object.
+   *        This builder.
    */
   public timeout(val: number): this {
     this._options.timeout = val;
@@ -72,13 +73,13 @@ export class ZDatabaseOptionsBuilder {
   }
 
   /**
-   * Assigns values from a subset of database options to this object.
+   * Merges new values into the current options.
    *
    * @param other -
-   *        The partial object to assign values from.
+   *        The options to add or replace.
    *
    * @returns
-   *        This object.
+   *        This builder.
    */
   public assign(other: Partial<IZDatabaseOptions>): this {
     this._options = Object.assign(this._options, other);
@@ -86,13 +87,13 @@ export class ZDatabaseOptionsBuilder {
   }
 
   /**
-   * Copies values from another database options structure to this object.
+   * Replaces the current options with a copy of the supplied options.
    *
    * @param other -
-   *        The object to copy.
+   *        The options to copy.
    *
    * @returns
-   *        This object.
+   *        This builder.
    */
   public copy(other: IZDatabaseOptions): this {
     this._options = Object.assign({}, other);

@@ -1,39 +1,38 @@
 import type { IZDatabaseOptions } from "@zthun/dalmart-db";
 
 /**
- * Represents a server that runs an in-memory database.
+ * Starts a test database and provides a client for it.
  *
- * The implementation of the server acts as a factory to
- * construct the client connections to the in memory database.
- *
- * @param TDatabase -
- *        The type of database that will be returned when the
- *        server is started.
+ * @typeParam TDatabase -
+ *        The type of client returned when the server starts.
  */
 export interface IZDatabaseServer<TDatabase> {
   /**
-   * Gets whether the database server is running.
+   * Checks whether the server is running.
    *
    * @returns
-   *        True if the server is running. False otherwise.
+   *        A promise that resolves to `true` when the server reports that it
+   *        is running.
    */
   running(): Promise<boolean>;
   /**
-   * Starts the server.
+   * Starts the server and provides a database client.
    *
    * @param options -
-   *        Optional options to use when starting the database.
+   *        Optional database settings. The server determines which settings it
+   *        uses.
    *
    * @returns
-   *        The client that is connected or can connect to the
-   *        server.
+   *        A promise that resolves to the client.
    */
   start(options?: IZDatabaseOptions): Promise<TDatabase>;
   /**
-   * Stops the server.
+   * Requests that the server stop.
    *
    * @returns
-   *        True if the server is stopped.  False otherwise.
+   *        A promise that resolves to `true` when the server reports that it
+   *        has stopped.
+   *        A server that stays available returns `false`.
    */
   stop(): Promise<boolean>;
 }

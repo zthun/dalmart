@@ -1,17 +1,33 @@
 import type { IZDatabaseMemory } from "@zthun/dalmart-db";
 
 /**
- * Represents an implements of an IZMemoryDatabase that references session and local storage.
+ * Stores JSON-encoded values in a `Storage` object such as `localStorage` or
+ * `sessionStorage`.
  */
 export class ZDatabaseStorage implements IZDatabaseMemory {
   /**
    * Initializes a new instance of this object.
    *
    * @param _storage -
-   *        The storage mechanism to use to read from.
+   *        The storage area to use for reads, writes, and deletes.
    */
   public constructor(private _storage: Storage) {}
 
+  /**
+   * Reads a value and stores a non-null fallback when the key is missing.
+   *
+   * @param key -
+   *        The key to retrieve.
+   * @param fallback -
+   *        The optional value to store and return when the key is missing.
+   *
+   * @returns
+   *        A promise that resolves to the stored value, the fallback, or
+   *        `null`.
+   *
+   * @throws
+   *        The promise rejects if the stored value is invalid JSON or the storage operation fails.
+   */
   public async read<T>(key: string, fallback?: T): Promise<T | null> {
     const data = this._storage.getItem(key);
 
@@ -29,12 +45,36 @@ export class ZDatabaseStorage implements IZDatabaseMemory {
     return Promise.resolve(deserialized);
   }
 
+  /**
+   * Stores a value under a key in the supplied storage area.
+   *
+   * @param key -
+   *        The key to write.
+   * @param value -
+   *        The JSON-serializable value to store.
+   *
+   * @returns
+   *        A promise that resolves to the supplied value.
+   *
+   * @throws
+   *        The promise rejects if the storage operation fails.
+   */
   public async upsert<T>(key: string, value: T) {
     const serialized = JSON.stringify(value);
     this._storage.setItem(key, serialized);
     return Promise.resolve(value);
   }
 
+  /**
+   * Deletes a key from the supplied storage area.
+   *
+   * @param key -
+   *        The key to delete. Omit it to clear all keys in the supplied
+   *        storage area.
+   *
+   * @throws
+   *        The promise rejects if the storage operation fails.
+   */
   public async delete(key?: string) {
     if (key == null) {
       this._storage.clear();

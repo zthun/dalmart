@@ -2,15 +2,16 @@ import type { IZDatabaseMemory, IZDatabaseOptions } from "@zthun/dalmart-db";
 import localforage from "localforage";
 
 /**
- * Represents an implementation of an IZMemoryDatabase that references
- * the indexed db feature of browsers.
+ * Stores key-value data in the browser through the shared localForage
+ * instance.
  */
 export class ZDatabaseForage implements IZDatabaseMemory {
   /**
    * Initializes a new instance of this object.
    *
    * @param options -
-   *        The database options to configure forage indexes.
+   *        The `database` option configures the name of the shared localForage
+   *        store.
    */
   public constructor(options: IZDatabaseOptions) {
     localforage.config({
@@ -18,6 +19,21 @@ export class ZDatabaseForage implements IZDatabaseMemory {
     });
   }
 
+  /**
+   * Reads a value and stores a non-null fallback when the key is missing.
+   *
+   * @param key -
+   *        The key to retrieve.
+   * @param fallback -
+   *        The optional value to store and return when the key is missing.
+   *
+   * @returns
+   *        A promise that resolves to the stored value, the fallback, or
+   *        `null`.
+   *
+   * @throws
+   *        The promise rejects if the localForage operation fails.
+   */
   public async read<T>(key: string, fallback?: T): Promise<T | null> {
     const data = await localforage.getItem<T>(key);
 
@@ -33,11 +49,35 @@ export class ZDatabaseForage implements IZDatabaseMemory {
     return data;
   }
 
+  /**
+   * Stores a value under a key in the configured localForage store.
+   *
+   * @param key -
+   *        The key to write.
+   * @param value -
+   *        A value supported by the active localForage driver.
+   *
+   * @returns
+   *        A promise that resolves to the supplied value.
+   *
+   * @throws
+   *        The promise rejects if the localForage operation fails.
+   */
   public async upsert<T>(key: string, value: T) {
     await localforage.setItem(key, value);
     return value;
   }
 
+  /**
+   * Deletes a key from the configured localForage store.
+   *
+   * @param key -
+   *        The key to delete. Omit it to clear all keys in the configured
+   *        localForage store.
+   *
+   * @throws
+   *        The promise rejects if the localForage operation fails.
+   */
   public async delete(key?: string) {
     if (key == null) {
       await localforage.clear();

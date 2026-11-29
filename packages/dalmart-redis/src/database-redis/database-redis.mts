@@ -3,7 +3,8 @@ import type { RedisClientType } from "redis";
 import { createClient } from "redis";
 
 /**
- * Represents a connection to a redis database.
+ * Stores JSON-encoded values in Redis. Each operation connects and disconnects
+ * the client.
  */
 export class ZDatabaseRedis implements IZDatabaseMemory {
   private _client: RedisClientType;
@@ -12,7 +13,7 @@ export class ZDatabaseRedis implements IZDatabaseMemory {
    * Initializes a new instance of this object.
    *
    * @param options -
-   *        The connection options for this database.
+   *        The `url` option supplies the Redis connection URL.
    */
   public constructor(options: IZDatabaseOptions) {
     this._client = createClient({
@@ -20,6 +21,21 @@ export class ZDatabaseRedis implements IZDatabaseMemory {
     });
   }
 
+  /**
+   * Reads a value and stores a non-null fallback when the key is missing.
+   *
+   * @param key -
+   *        The key to retrieve.
+   * @param fallback -
+   *        The optional value to store and return when the key is missing.
+   *
+   * @returns
+   *        A promise that resolves to the stored value, the fallback, or
+   *        `null`.
+   *
+   * @throws
+   *        The promise rejects if the stored value is invalid JSON or the Redis operation fails.
+   */
   public read<T>(key: string, fallback?: T): Promise<T | null> {
     return this._do(async () => {
       let data = await this._client.get(key);
@@ -38,6 +54,20 @@ export class ZDatabaseRedis implements IZDatabaseMemory {
     });
   }
 
+  /**
+   * Stores a value under a key in the selected Redis database.
+   *
+   * @param key -
+   *        The key to write.
+   * @param value -
+   *        The JSON-serializable value to store.
+   *
+   * @returns
+   *        A promise that resolves to the supplied value.
+   *
+   * @throws
+   *        The promise rejects if the Redis operation fails.
+   */
   public upsert<T>(key: string, value: T): Promise<T> {
     return this._do(async () => {
       const v = JSON.stringify(value);
@@ -46,6 +76,16 @@ export class ZDatabaseRedis implements IZDatabaseMemory {
     });
   }
 
+  /**
+   * Deletes a key from the selected Redis database.
+   *
+   * @param key -
+   *        The key to delete. Omit it to clear all keys in the selected Redis
+   *        database.
+   *
+   * @throws
+   *        The promise rejects if the Redis operation fails.
+   */
   public delete(key?: string): Promise<void> {
     return this._do(async () => {
       if (key == null) {

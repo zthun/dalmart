@@ -26,6 +26,10 @@ import { groupBy, toPairs } from "lodash-es";
 import type { ZDocumentWithDecoration } from "../json-util/document-with-decoration.mjs";
 import { tryReadJson, writeJson } from "../json-util/json-io.mjs";
 
+/**
+ * Stores collections in subdirectories, with one JSON file per document.
+ * Use collection names as strings when reading or counting documents.
+ */
 export class ZDatabaseJsonFolder implements IZDatabaseDocument {
   private readonly _staticOptions = new ZDataSourceStaticOptionsBuilder()
     .search(new ZDataMatchAlways())
@@ -33,8 +37,29 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
     .build();
   private readonly _sources: Record<string, ZDataSourceStatic<any>> = {};
 
+  /**
+   * Initializes a new instance of this object.
+   *
+   * @param _options -
+   *        The `url` option supplies the root directory path.
+   */
   public constructor(private readonly _options: IZDatabaseOptions) {}
 
+  /**
+   * Counts documents in a file-backed collection.
+   *
+   * @param source -
+   *        The collection name as a string.
+   * @param scope -
+   *        An optional filter. Omit it to count the entire collection.
+   *
+   * @returns
+   *        A promise that resolves to the number of matching documents.
+   *
+   * @throws
+   *        The promise rejects if a collection descriptor includes a `join`
+   *        array or the root path is missing.
+   */
   public async count(
     source: string | IZDatabaseDocumentCollection,
     scope?: IZFilter,
@@ -44,6 +69,23 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
     return dataSource.count(request);
   }
 
+  /**
+   * Writes one JSON file for each document in a batch.
+   *
+   * @param source -
+   *        The collection name.
+   * @param template -
+   *        The documents to insert. A GUID is assigned when a document has no
+   *        truthy `_id`.
+   *
+   * @returns
+   *        A promise that resolves to the inserted documents, including their
+   *        identifiers.
+   *
+   * @throws
+   *        The promise rejects if IDs are duplicated within the batch or
+   *        already exist, or if writing fails.
+   */
   public async create<T>(source: string, template: T[]): Promise<T[]> {
     this._read(source);
     const withIds: Array<ZDocumentWithDecoration<T>> = template.map(
@@ -92,6 +134,23 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
     return Promise.resolve(written);
   }
 
+  /**
+   * Merges new field values into matching documents.
+   *
+   * @param source -
+   *        The collection name.
+   * @param template -
+   *        The fields to set. Omit `_id` to preserve the document filenames.
+   * @param scope -
+   *        An optional filter. Omit it to update the entire collection.
+   *
+   * @returns
+   *        A promise that resolves to the number of matching documents.
+   *
+   * @throws
+   *        The promise rejects if the template contains `_id` or writing
+   *        fails.
+   */
   public async update<T>(
     source: string,
     template: Partial<T>,
@@ -119,6 +178,21 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
     return Promise.resolve(values.length);
   }
 
+  /**
+   * Reads documents from a file-backed collection.
+   *
+   * @param source -
+   *        The collection name as a string.
+   * @param request -
+   *        Optional filter, sort, and pagination settings.
+   *
+   * @returns
+   *        A promise that resolves to the requested documents.
+   *
+   * @throws
+   *        The promise rejects if a collection descriptor includes a `join`
+   *        array or the root path is missing.
+   */
   public async read<T>(
     source: string | IZDatabaseDocumentCollection,
     request?: IZDataRequest,
@@ -128,6 +202,22 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
     return dataSource.retrieve(_request);
   }
 
+  /**
+   * Removes the JSON files for matching documents.
+   *
+   * @param source -
+   *        The collection name.
+   * @param scope -
+   *        An optional filter. Omit it to delete every document in the
+   *        collection.
+   *
+   * @returns
+   *        A promise that resolves to the number of deleted documents.
+   *
+   * @throws
+   *        The promise rejects if the root path is missing or a file cannot be
+   *        removed.
+   */
   public async delete(source: string, scope?: IZFilter): Promise<number> {
     const request = new ZDataRequestBuilder().filter(scope).build();
     const dataSource = this._read(source);

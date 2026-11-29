@@ -1,57 +1,54 @@
 /**
- * Represents a set of database operations for an in-memory database.
- *
- * These kinds of databases are key value pairs similar to redis,
- * local storage, sessions storage, etc.
+ * Provides key-value operations for stores such as Redis, browser storage, and
+ * JSON files.
  */
 export interface IZDatabaseMemory {
   /**
-   * Gets the value of a specific key in the database.
+   * Reads the value stored under a key.
    *
    * @param key -
    *        The key to retrieve.
    *
    * @returns
-   *        The value of the given key, null if no such value
-   *        exists and no fallback was provided.
+   *        A promise that resolves to the value, or `null` if the key is
+   *        missing.
    */
   read<T>(key: string): Promise<T | null>;
 
   /**
-   * Gets the value of a specific key in the database.
+   * Reads the value stored under a key or returns a fallback for a missing key.
+   *
+   * Whether the fallback is saved depends on the backend.
    *
    * @param key -
    *        The key to retrieve.
    * @param fallback -
-   *        The fallback value.  If the key does not exist
-   *        in the database, then this will be inserted
-   *        automatically.
+   *        The value to return if the key is missing.
    *
    * @returns
-   *        The value of the given key or the inserted fallback value
-   *        if the key does not exist.
+   *        A promise that resolves to the stored value or the fallback.
    */
   read<T>(key: string, fallback: T): Promise<T>;
 
   /**
-   * Creates or updates a key value.
+   * Creates or replaces the value associated with a key.
    *
    * @param key -
-   *        The key to update.
+   *        The key to write.
    * @param value -
-   *        The value to set.
+   *        The value to store, in a format supported by the backend.
    *
    * @returns
-   *        The value that was written.
+   *        A promise that resolves to the value written.
    */
   upsert<T>(key: string, value: T): Promise<T>;
 
   /**
-   * Deletes a key in the database or deletes all keys in the database.
+   * Deletes a key or clears the store.
    *
    * @param key -
-   *        The key to delete.  If this is undefined, then all
-   *        keys should be deleted.
+   *        The key to delete. Omit it to clear all keys in the underlying
+   *        store.
    */
   delete(key?: string): Promise<void>;
 }

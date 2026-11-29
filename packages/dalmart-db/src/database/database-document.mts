@@ -3,21 +3,21 @@ import type { IZDataRequest, IZFilter } from "@zthun/helpful-query";
 import type { IZDatabaseDocumentCollection } from "./database-document-collection.mjs";
 
 /**
- * Represents a set of database operations for a document database.
+ * Provides bulk document operations on named collections.
  */
 export interface IZDatabaseDocument {
   /**
-   * Retrieves the count of documents from the source.
+   * Counts documents in a collection.
    *
    * @param source -
-   *        The source collection to count.
+   *        The collection name or a collection descriptor for a backend that
+   *        supports joins.
    * @param scope -
-   *        The data scope.  If this is undefined,
-   *        then the total number of documents in the database
-   *        should be returned.
+   *        An optional filter. Omit it to count all documents in the
+   *        collection.
    *
    * @returns
-   *        The total source count.
+   *        A promise that resolves to the number of matching documents.
    */
   count(
     source: string | IZDatabaseDocumentCollection,
@@ -25,31 +25,34 @@ export interface IZDatabaseDocument {
   ): Promise<number>;
 
   /**
-   * Inserts many documents in the database.
+   * Inserts a batch of documents into a collection.
    *
    * @param source -
-   *        The source to create into.
+   *        The collection name.
    * @param template -
-   *        The template documents.
+   *        The documents to insert. Pass a one-element array to insert a
+   *        single document.
    *
    * @returns
-   *        A list of matching documents that have been inserted into the database.
+   *        A promise that resolves to the inserted documents, including any
+   *        generated identifiers.
    */
   create<T>(source: string, template: T[]): Promise<T[]>;
 
   /**
-   * Updates fields in the database.
+   * Updates fields on matching documents.
    *
    * @param source -
-   *        The source to update.
+   *        The collection name.
    * @param template -
-   *        The partial template that contains the fields to update.
+   *        The fields and values to set on each matching document.
    * @param scope -
-   *        The scope to filter to.  If this is undefined, then all documents
-   *        are updated.
+   *        An optional filter. Omit it to update all documents in the
+   *        collection.
    *
    * @returns
-   *        The total number of documents updated.
+   *        A promise that resolves to the number of documents the backend
+   *        reports as updated.
    */
   update<T>(
     source: string,
@@ -58,16 +61,17 @@ export interface IZDatabaseDocument {
   ): Promise<number>;
 
   /**
-   * Reads documents from the database.
+   * Reads documents from a collection.
    *
    * @param source -
-   *        The source collection to read from.
+   *        The collection name or a collection descriptor for a backend that
+   *        supports joins.
    * @param request -
-   *        The request scope.  If this is undefined,
-   *        then all documents are read from the database.
+   *        Optional filter, sort, and pagination settings. Omit it to read the
+   *        entire collection.
    *
    * @returns
-   *        A page of documents that match the request scope.
+   *        A promise that resolves to the requested documents.
    */
   read<T>(
     source: string | IZDatabaseDocumentCollection,
@@ -75,15 +79,16 @@ export interface IZDatabaseDocument {
   ): Promise<T[]>;
 
   /**
-   * Deletes documents from the database.
+   * Deletes matching documents from a collection.
    *
    * @param source -
-   *        The source to delete from.
+   *        The collection name.
    * @param scope -
-   *        The scope of data to delete.
+   *        An optional filter. Omit it to delete all documents in the
+   *        collection.
    *
    * @returns
-   *        The total number of documents deleted.
+   *        A promise that resolves to the number of deleted documents.
    */
   delete(source: string, scope?: IZFilter): Promise<number>;
 }
