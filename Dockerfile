@@ -1,4 +1,5 @@
 FROM node:lts as setup
+RUN npm install --global corepack && corepack enable
 WORKDIR /usr/dev
 COPY . .
 RUN yarn install
@@ -29,4 +30,5 @@ RUN --mount=type=secret,id=GIT_CREDENTIALS,dst=/root/.git-credentials npx lerna 
     git commit --allow-empty -m "build: update yarn lockfile [skip ci]" && \
     git push && \
     git push --tags
-RUN --mount=type=secret,id=NPM_CREDENTIALS,dst=/root/.npmrc npx lerna publish from-package --yes
+RUN --mount=type=secret,id=NPM_ID_TOKEN,env=NPM_ID_TOKEN,required=true \
+    CIRCLECI=true npx lerna publish from-package --yes
