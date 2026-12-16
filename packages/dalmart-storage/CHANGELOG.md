@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.6.16](https://github.com/zthun/dalmart/compare/v1.6.15...v1.6.16) (2026-12-16)
+
+**Note:** Version bump only for package @zthun/dalmart-storage
+
 ## [1.6.15](https://github.com/zthun/dalmart/compare/v1.6.14...v1.6.15) (2026-11-29)
 
 **Note:** Version bump only for package @zthun/dalmart-storage
