@@ -26,17 +26,17 @@
   },
   "dependencies": {
     "@zthun/dalmart-db": "^1.6.15",
-    "@zthun/helpful-fn": "^11.0.1",
-    "@zthun/helpful-query": "^11.0.1",
-    "glob": "^14.0.6",
+    "@zthun/helpful-fn": "^11.3.1",
+    "@zthun/helpful-query": "^11.3.1",
+    "glob": "^15.0.5",
     "lodash-es": "^4.18.1"
   },
   "devDependencies": {
-    "@zthun/helpful-brands": "^11.0.1",
+    "@zthun/helpful-brands": "^11.3.1",
     "@zthun/janitor-ts-config": "^21.2.8",
-    "@zthun/janitor-vite": "^21.2.9",
+    "@zthun/janitor-vite": "^21.2.10",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2",
     "vitest-mock-extended": "^6.0.1"
   },
