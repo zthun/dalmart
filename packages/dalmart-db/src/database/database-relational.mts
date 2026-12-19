@@ -1,8 +1,11 @@
 import type { PathLike } from "node:fs";
 
-import type { ZDatabaseRow } from "../data/database-row.mjs";
+/**
+ * Represents a single row in a relational database.
+ */
+export type ZDatabaseRow = Record<string, any>;
 
-type ZDatabaseParameter =
+export type ZDatabaseParameter =
   null | number | bigint | string | NodeJS.ArrayBufferView;
 
 /** Values bound to SQL placeholders by position or name. */

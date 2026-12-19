@@ -1,4 +1,3 @@
-export * from "./data/database-row.mjs";
 export * from "./database/database-document.mjs";
 export * from "./database/database-document-collection.mjs";
 export * from "./database/database-memory.mjs";
