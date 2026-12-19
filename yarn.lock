@@ -3397,18 +3397,6 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@zthun/dalmart-postgrator@workspace:packages/dalmart-postgrator":
-  version: 0.0.0-use.local
-  resolution: "@zthun/dalmart-postgrator@workspace:packages/dalmart-postgrator"
-  dependencies:
-    "@zthun/janitor-ts-config": "npm:^21.2.8"
-    "@zthun/janitor-vite": "npm:^21.2.10"
-    postgrator: "npm:^8.0.1"
-    typescript: "npm:^6.0.3"
-    vite: "npm:^8.4.4"
-  languageName: unknown
-  linkType: soft
-
 "@zthun/dalmart-redis@workspace:packages/dalmart-redis":
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-redis@workspace:packages/dalmart-redis"
@@ -3437,6 +3425,7 @@ __metadata:
     "@zthun/janitor-ts-config": "npm:^21.2.8"
     "@zthun/janitor-vite": "npm:^21.2.10"
     lodash-es: "npm:^4.18.1"
+    postgrator: "npm:^8.0.1"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.4"
     vitest: "npm:^5.1.2"
