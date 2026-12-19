@@ -1,3 +1,3 @@
 export interface IZDatabaseMigration {
-  migrate(): Promise<void>;
+  migrate(version?: string): Promise<void>;
 }
