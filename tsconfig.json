@@ -8,7 +8,6 @@
       "@zthun/dalmart-fs": ["./packages/dalmart-fs/src/index.mts"],
       "@zthun/dalmart-memory": ["./packages/dalmart-memory/src/index.mts"],
       "@zthun/dalmart-mongo": ["./packages/dalmart-mongo/src/index.mts"],
-      "@zthun/dalmart-postgrator": ["./packages/dalmart-postgrator/src/index.mts"],
       "@zthun/dalmart-redis": ["./packages/dalmart-redis/src/index.mts"],
       "@zthun/dalmart-sqlite": ["./packages/dalmart-sqlite/src/index.mts"],
       "@zthun/dalmart-storage": ["./packages/dalmart-storage/src/index.mts"]
