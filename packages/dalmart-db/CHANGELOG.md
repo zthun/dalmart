@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.7.0](https://github.com/zthun/dalmart/compare/v1.6.16...v1.7.0) (2026-12-19)
+
+### Features
+
+- database migration support ([437ca04](https://github.com/zthun/dalmart/commit/437ca049234f66018d4bc6c2ed18e76ea5438699))
+- relational database parameter support ([276ebdd](https://github.com/zthun/dalmart/commit/276ebdd2e4202b86a3fb2f60bcbfb524ca638bb5))
+- support for relational databases added ([8468e34](https://github.com/zthun/dalmart/commit/8468e3497ff81b7c045bf2191728a593f3c734eb))
+
 ## [1.6.16](https://github.com/zthun/dalmart/compare/v1.6.15...v1.6.16) (2026-12-16)
 
 **Note:** Version bump only for package @zthun/dalmart-db

@@ -1,6 +1,6 @@
 {
   "name": "@zthun/dalmart-mongo",
-  "version": "1.6.16",
+  "version": "1.7.0",
   "description": "A database interface to mongo-db",
   "author": "Anthony Bonta",
   "license": "MIT",
@@ -25,7 +25,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@zthun/dalmart-db": "^1.6.16",
+    "@zthun/dalmart-db": "^1.7.0",
     "@zthun/helpful-fn": "^11.3.1",
     "@zthun/helpful-query": "^11.3.1",
     "mongodb": "^7.10.1"
