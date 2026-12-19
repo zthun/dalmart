@@ -1,9 +1,12 @@
 import type { IZFilter } from "@zthun/helpful-query";
+import { get } from "lodash-es";
+
+import type { IZDatabaseTransaction } from "./database-transaction.mjs";
 
 /**
  * Delete records from a table.
  */
-export interface IZDatabaseTransactionDelete {
+export interface IZDatabaseTransactionDelete extends IZDatabaseTransaction {
   /**
    * A branding marker for delete transactions.
    */
@@ -16,4 +19,10 @@ export interface IZDatabaseTransactionDelete {
    * of deleting the entire table.
    */
   where?: IZFilter;
+}
+
+export function isTransactionDelete(
+  t: IZDatabaseTransaction,
+): t is IZDatabaseTransactionDelete {
+  return get(t, "__type") === "delete";
 }
