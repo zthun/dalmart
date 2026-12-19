@@ -28,12 +28,12 @@
     "@zthun/dalmart-db": "^1.6.16",
     "@zthun/helpful-fn": "^11.3.1",
     "@zthun/helpful-query": "^11.3.1",
-    "mongodb": "^7.10.0"
+    "mongodb": "^7.10.1"
   },
   "devDependencies": {
     "@zthun/janitor-ts-config": "^21.2.8",
     "@zthun/janitor-vite": "^21.2.10",
-    "mongodb-memory-server": "^12.0.0",
+    "mongodb-memory-server": "^12.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.4",
     "vitest": "^5.1.2",

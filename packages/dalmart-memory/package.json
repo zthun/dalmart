@@ -29,7 +29,7 @@
     "@zthun/dalmart-mongo": "^1.6.16",
     "@zthun/dalmart-storage": "^1.6.16",
     "@zthun/helpful-fn": "^11.3.1",
-    "mongodb-memory-server": "^12.0.0"
+    "mongodb-memory-server": "^12.1.0"
   },
   "devDependencies": {
     "@zthun/janitor-ts-config": "^21.2.8",
