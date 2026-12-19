@@ -1651,7 +1651,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/nonrecursive-glob-match@npm:^1.1.8":
+"@isaacs/nonrecursive-glob-match@npm:^1.1.0, @isaacs/nonrecursive-glob-match@npm:^1.1.8":
   version: 1.1.9
   resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.9"
   checksum: 10/e1b9a02ee31c08e1ed8c2c0475d54ba86dff82f3039c6a75666f568210043c81772a43b1c6cb1872e167d79ba6c2f9158948ca2e1500e169bc800111d6fcd2f1
@@ -3351,7 +3351,7 @@ __metadata:
     "@zthun/helpful-query": "npm:^11.3.1"
     "@zthun/janitor-ts-config": "npm:^21.2.8"
     "@zthun/janitor-vite": "npm:^21.2.10"
-    glob: "npm:^15.0.8"
+    glob: "npm:^15.0.9"
     lodash-es: "npm:^4.18.1"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.4"
@@ -5496,23 +5496,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^15.0.3":
-  version: 15.0.5
-  resolution: "glob@npm:15.0.5"
+"glob@npm:^15.0.3, glob@npm:^15.0.9":
+  version: 15.0.9
+  resolution: "glob@npm:15.0.9"
   dependencies:
     minimatch: "npm:^11.0.19"
     path-scurry: "npm:^4.1.4"
   checksum: 10/77dedc25fab1a7aa98c013b9bcfdef3b8ce61761570bc658760b8a5dcd668aafbb83a3ac96ce4004ee42d7c030edf6c123f5d1b79e734e5eb735a52ae71281cf
-  languageName: node
-  linkType: hard
-
-"glob@npm:^15.0.8":
-  version: 15.0.8
-  resolution: "glob@npm:15.0.8"
-  dependencies:
-    minimatch: "npm:^11.0.16"
-    path-scurry: "npm:^4.1.2"
-  checksum: 10/cc3ce31c50d4ade3f7defc0c28fe7791ca4d303cc77c334803432d547857aa9873e8716bbe972b8ed798bbbf37eb9e64aa03bd894652df5922305747a7b2e8ac
   languageName: node
   linkType: hard
 
@@ -7122,16 +7112,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^11.0.16":
-  version: 11.0.18
-  resolution: "minimatch@npm:11.0.18"
-  dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.8"
-    brace-expansion: "npm:^5.0.12"
-  checksum: 10/230ca88c97ea80d26d3f5567211664a327309ad898dfd7f1cf7268fbdd292ebd2c14e0373c78766fafcea2b1e1ddce9ec685c8d25a5204a383a0356183373044
-  languageName: node
-  linkType: hard
-
 "minimist@npm:1.2.8, minimist@npm:^1.2.6, minimist@npm:^1.2.8":
   version: 1.2.8
   resolution: "minimist@npm:1.2.8"
@@ -7267,43 +7247,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mongodb@npm:^7.10.1":
+"mongodb@npm:^7.10.1, mongodb@npm:^7.9.0":
   version: 7.10.1
   resolution: "mongodb@npm:7.10.1"
-  dependencies:
-    "@mongodb-js/saslprep": "npm:^1.5.0"
-    bson: "npm:^7.3.4"
-    mongodb-connection-string-url: "npm:^7.0.2"
-  peerDependencies:
-    "@aws-sdk/credential-providers": ^3.806.0
-    "@mongodb-js/zstd": ^7.0.0
-    gcp-metadata: ^7.0.1
-    kerberos: ^7.0.0
-    mongodb-client-encryption: ^7.2.0
-    snappy: ^7.3.2
-    socks: ^2.8.6
-  peerDependenciesMeta:
-    "@aws-sdk/credential-providers":
-      optional: true
-    "@mongodb-js/zstd":
-      optional: true
-    gcp-metadata:
-      optional: true
-    kerberos:
-      optional: true
-    mongodb-client-encryption:
-      optional: true
-    snappy:
-      optional: true
-    socks:
-      optional: true
-  checksum: 10/e1ecb2cbe9391183c187fae6e3a48bbeade583406846f9defb0e97b915e842ccb794eb93ed80e0e869c1c64b9bf220d4360ac70537b7e98fb505d2e4ef336853
-  languageName: node
-  linkType: hard
-
-"mongodb@npm:^7.9.0":
-  version: 7.10.0
-  resolution: "mongodb@npm:7.10.0"
   dependencies:
     "@mongodb-js/saslprep": "npm:^1.5.0"
     bson: "npm:^7.3.4"
