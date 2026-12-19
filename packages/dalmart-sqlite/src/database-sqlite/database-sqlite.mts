@@ -6,6 +6,7 @@ import {
   type ZDatabaseParameters,
   type ZDatabaseRow,
 } from "@zthun/dalmart-db";
+import { createError } from "@zthun/helpful-fn";
 
 export class ZDatabaseSqlite implements IZDatabaseRelational {
   private readonly _client: DatabaseSync;
@@ -20,31 +21,43 @@ export class ZDatabaseSqlite implements IZDatabaseRelational {
   }
 
   public exec(sql: string): Promise<void> {
-    this._client.exec(sql);
-    return Promise.resolve();
+    try {
+      this._client.exec(sql);
+      return Promise.resolve();
+    } catch (e) {
+      return Promise.reject(createError(e));
+    }
   }
 
   public query<T extends ZDatabaseRow = ZDatabaseRow>(
     sql: string,
     parameters: ZDatabaseParameters = [],
   ): Promise<T[]> {
-    const statement = this._client.prepare(sql);
-    const result = Array.isArray(parameters)
-      ? statement.all(...parameters)
-      : statement.all(parameters);
+    try {
+      const statement = this._client.prepare(sql);
+      const result = Array.isArray(parameters)
+        ? statement.all(...parameters)
+        : statement.all(parameters);
 
-    return Promise.resolve(result as T[]);
+      return Promise.resolve(result as T[]);
+    } catch (e) {
+      return Promise.reject(createError(e));
+    }
   }
 
   public transact(
     sql: string,
     parameters: ZDatabaseParameters = [],
   ): Promise<number> {
-    const statement = this._client.prepare(sql);
-    const { changes } = Array.isArray(parameters)
-      ? statement.run(...parameters)
-      : statement.run(parameters);
+    try {
+      const statement = this._client.prepare(sql);
+      const { changes } = Array.isArray(parameters)
+        ? statement.run(...parameters)
+        : statement.run(parameters);
 
-    return Promise.resolve(Number(changes));
+      return Promise.resolve(Number(changes));
+    } catch (e) {
+      return Promise.reject(createError(e));
+    }
   }
 }
