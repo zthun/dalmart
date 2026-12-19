@@ -7,10 +7,12 @@ export interface IZDatabaseOptions {
    * The database or storage name.
    */
   database?: string;
+
   /**
    * The connection URL or file system path, depending on the backend.
    */
   url?: string;
+
   /**
    * The server selection timeout in milliseconds for backends that support it.
    */
@@ -21,14 +23,7 @@ export interface IZDatabaseOptions {
  * Builds a database options object.
  */
 export class ZDatabaseOptionsBuilder {
-  private _options: IZDatabaseOptions;
-
-  /**
-   * Initializes a new instance of this object.
-   */
-  public constructor() {
-    this._options = {};
-  }
+  private _options: IZDatabaseOptions = {};
 
   /**
    * Sets the database or storage name.
