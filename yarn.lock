@@ -3312,7 +3312,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-db@workspace:packages/dalmart-db"
   dependencies:
-    "@types/lodash-es": "npm:^4"
     "@zthun/helpful-fn": "npm:^11.3.1"
     "@zthun/helpful-query": "npm:^11.3.1"
     "@zthun/janitor-ts-config": "npm:^21.2.8"

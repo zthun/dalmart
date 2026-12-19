@@ -30,7 +30,6 @@
     "lodash-es": "^4.18.1"
   },
   "devDependencies": {
-    "@types/lodash-es": "^4",
     "@zthun/janitor-ts-config": "^21.2.8",
     "@zthun/janitor-vite": "^21.2.10",
     "typescript": "^6.0.3",
