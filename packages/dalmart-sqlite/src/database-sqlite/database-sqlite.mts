@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import {
   type IZDatabaseOptions,
   type IZDatabaseRelational,
+  type ZDatabaseParameters,
   type ZDatabaseRow,
 } from "@zthun/dalmart-db";
 
@@ -25,13 +26,24 @@ export class ZDatabaseSqlite implements IZDatabaseRelational {
 
   public query<T extends ZDatabaseRow = ZDatabaseRow>(
     sql: string,
+    parameters: ZDatabaseParameters = [],
   ): Promise<T[]> {
-    const result = this._client.prepare(sql).all();
+    const statement = this._client.prepare(sql);
+    const result = Array.isArray(parameters)
+      ? statement.all(...parameters)
+      : statement.all(parameters);
+
     return Promise.resolve(result as T[]);
   }
 
-  public transact(sql: string): Promise<number> {
-    const { changes } = this._client.prepare(sql).run();
+  public transact(
+    sql: string,
+    parameters: ZDatabaseParameters = [],
+  ): Promise<number> {
+    const statement = this._client.prepare(sql);
+    const { changes } = Array.isArray(parameters)
+      ? statement.run(...parameters)
+      : statement.run(parameters);
 
     return Promise.resolve(Number(changes));
   }
