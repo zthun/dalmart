@@ -3409,6 +3409,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-sqlite@workspace:packages/dalmart-sqlite"
   dependencies:
+    "@zthun/dalmart-db": "npm:^1.6.16"
+    "@zthun/helpful-fn": "npm:^11.3.1"
+    "@zthun/helpful-query": "npm:^11.3.1"
     "@zthun/janitor-ts-config": "npm:^21.2.8"
     "@zthun/janitor-vite": "npm:^21.2.10"
     typescript: "npm:^6.0.3"
