@@ -3405,6 +3405,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@zthun/dalmart-sqlite@workspace:packages/dalmart-sqlite":
+  version: 0.0.0-use.local
+  resolution: "@zthun/dalmart-sqlite@workspace:packages/dalmart-sqlite"
+  dependencies:
+    "@zthun/janitor-ts-config": "npm:^21.2.8"
+    "@zthun/janitor-vite": "npm:^21.2.10"
+    typescript: "npm:^6.0.3"
+    vite: "npm:^8.4.4"
+  languageName: unknown
+  linkType: soft
+
 "@zthun/dalmart-storage@npm:^1.6.16, @zthun/dalmart-storage@workspace:packages/dalmart-storage":
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-storage@workspace:packages/dalmart-storage"
