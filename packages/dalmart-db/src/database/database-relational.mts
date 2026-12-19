@@ -1,39 +1,47 @@
-import type { PathLike } from "node:fs";
-
 /**
  * Represents a single row in a relational database.
  */
 export type ZDatabaseRow = Record<string, any>;
 
+/** A single SQL value. Use an array buffer view for binary data. */
 export type ZDatabaseParameter =
   null | number | bigint | string | NodeJS.ArrayBufferView;
 
-/** Values bound to SQL placeholders by position or name. */
+/**
+ * An array binds values in placeholder order. An object binds values by name.
+ * Placeholders represent values, not table names, column names, or SQL syntax.
+ */
 export type ZDatabaseParameters =
   ZDatabaseParameter[] | Record<string, ZDatabaseParameter>;
 
 /**
- * Represents a relational database.
+ * Executes SQL scripts and parameterized statements against a relational database.
  */
 export interface IZDatabaseRelational {
   /**
-   * Executes a sql script.
+   * Executes a SQL script without returning rows.
+   *
+   * The promise rejects if execution fails.
    *
    * @param script -
    *        The script to execute.
    */
-  exec(script: PathLike): Promise<void>;
+  exec(script: string): Promise<void>;
 
   /**
-   * Runs a query against the database that reads rows.
+   * Reads all rows from one SQL statement.
+   *
+   * @typeParam T -
+   *        The expected row shape. This type does not validate the result.
    *
    * @param sql -
-   *        The sql query to perform.
+   *        The SQL statement to execute.
    * @param parameters -
    *        Values to bind to the query.
    *
    * @returns
-   *        The resulting rows from the query.
+   *        A promise that resolves to the matching rows, or an empty array
+   *        if none match. It rejects if preparation, binding, or execution fails.
    */
   query<T extends ZDatabaseRow = ZDatabaseRow>(
     sql: string,
@@ -41,15 +49,16 @@ export interface IZDatabaseRelational {
   ): Promise<T[]>;
 
   /**
-   * Performs a transaction against the database that modifies rows.
+   * Executes one write statement. Separate calls do not form a transaction.
    *
    * @param sql -
-   *        The transaction query to perform.
+   *        The SQL statement to execute.
    * @param parameters -
    *        Values to bind to the statement.
    *
    * @returns
-   *        The total number of rows affected.
+   *        A promise that resolves to the number of affected rows or rejects
+   *        if preparation, binding, or execution fails.
    */
   transact(sql: string, parameters?: ZDatabaseParameters): Promise<number>;
 }
