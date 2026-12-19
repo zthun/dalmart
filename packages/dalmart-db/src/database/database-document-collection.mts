@@ -1,5 +1,10 @@
 /**
  * Identifies a document collection and its left outer joins.
+ *
+ * @deprecated
+ *        Support for this will be remove in 2.0.  For join support,
+ *        use a relational database instead.  Document databases aren't
+ *        great for relational data.  
  */
 export interface IZDatabaseDocumentCollection {
   /**
