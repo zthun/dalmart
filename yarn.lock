@@ -3397,6 +3397,18 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@zthun/dalmart-postgrator@workspace:packages/dalmart-postgrator":
+  version: 0.0.0-use.local
+  resolution: "@zthun/dalmart-postgrator@workspace:packages/dalmart-postgrator"
+  dependencies:
+    "@zthun/janitor-ts-config": "npm:^21.2.8"
+    "@zthun/janitor-vite": "npm:^21.2.10"
+    postgrator: "npm:^8.0.1"
+    typescript: "npm:^6.0.3"
+    vite: "npm:^8.4.4"
+  languageName: unknown
+  linkType: soft
+
 "@zthun/dalmart-redis@workspace:packages/dalmart-redis":
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-redis@workspace:packages/dalmart-redis"
@@ -8079,6 +8091,15 @@ __metadata:
     picocolors: "npm:^1.1.1"
     source-map-js: "npm:^1.3.0"
   checksum: 10/805eb45fd74ef3382441bf5a527072126178fd3350c512c24da271b72fb29b862e2b96fd58fa06effd6c85726bdc96a2103b8830d4aecad0e9efd3277e18a722
+  languageName: node
+  linkType: hard
+
+"postgrator@npm:^8.0.1":
+  version: 8.0.1
+  resolution: "postgrator@npm:8.0.1"
+  dependencies:
+    glob: "npm:^14.0.3"
+  checksum: 10/5abe73f4f4e9c9fba326b739086721ef7f309db33d7902a75f585620b44db9543b497c88e5986164ce51eea3b6ed337b7c5c08a6ca995641d072b8eb22a077d3
   languageName: node
   linkType: hard
 
