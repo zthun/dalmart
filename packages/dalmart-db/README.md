@@ -1,7 +1,8 @@
 # Dalmart Database
 
-Use the core Dalmart package to write services against shared document and
-key-value interfaces. Choose a backend adapter to run the operations.
+Use the core Dalmart package to write services against shared relational,
+document, and key-value interfaces. Choose a backend adapter to run the
+operations.
 
 ## Installation
 
@@ -19,6 +20,28 @@ The document example directly imports query builders from
 - [Database interfaces](./src/database/README.md)
 - [Database options](./src/options/README.md)
 
+## Relational Database
+
+Use `IZDatabaseRelational` when your service supplies SQL directly. `exec` runs
+a script, `query<T>` returns rows, and `transact` returns the number of rows
+affected by one statement. Pass values separately from the SQL. The following
+example uses SQLite placeholders.
+
+```ts
+import type { IZDatabaseRelational } from "@zthun/dalmart-db";
+
+type Pokemon = { id: number; name: string };
+
+export function findPokemon(db: IZDatabaseRelational, name: string) {
+  return db.query<Pokemon>("SELECT id, name FROM pokemon WHERE name = ?", [
+    name,
+  ]);
+}
+```
+
+Use `IZDatabaseMigration` for schema changes. Call `migrate()` for the latest
+version or `migrate(version)` for a specific target.
+
 ## Document Database
 
 Document databases store documents, usually as JSON-like objects with key-value
@@ -31,9 +54,10 @@ Omitting the filter updates or deletes all documents in the collection.
 
 Dalmart uses request, filter, and sort types from `@zthun/helpful-query` to
 provide a common API across implementations. Reads accept a data request for
-filtering, sorting, and pagination. Counts accept a filter. Use a collection
-descriptor for joins with MongoDB, and pass a string collection name for the
-JSON folder backend.
+filtering, sorting, and pagination. Counts accept a filter. MongoDB supports
+collection descriptors for joins, but `IZDatabaseDocumentCollection` is
+deprecated. For new code that needs joins, use a relational database. Pass a
+string collection name for the JSON folder backend.
 
 ### Document Database Example
 
