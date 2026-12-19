@@ -1,22 +1,39 @@
-import { describe, expect, it } from "vitest";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { ZDatabaseSqlite } from "./database-sqlite.mjs";
 
 describe("Sqlite", () => {
-  const createTestTarget = () => {
-    return new ZDatabaseSqlite();
+  const createTestTarget = async () => {
+    const dirname = import.meta.dirname;
+    const target = new ZDatabaseSqlite();
+    onTestFinished(() => target.close());
+    const create = "../../__test/migrations/20261219001.do.create-database.sql";
+    const script = await readFile(resolve(dirname, create), "utf8");
+    await target.exec(script);
+
+    await target.transact(`
+      INSERT INTO pokemon (id, name) VALUES (1, 'bulbasaur'), (2, 'ivysaur'), (3, 'venusaur')
+    `);
+
+    return target;
   };
 
-  describe("Query", () => {
-    it("should read all rows that match a given filter", () => {
-      // Arrange.
-      createTestTarget();
+  it("should be able to read rows inserted into the database", async () => {
+    // Arrange.
+    const target = await createTestTarget();
+    const sql = "SELECT id, name FROM pokemon ORDER BY id";
 
-      // Act.
-      // TODO
+    // Act.
+    const actual = await target.query(sql);
 
-      // Assert.
-      expect(true).toBe(true);
-    });
+    // Assert.
+    expect(actual).toEqual([
+      { id: 1, name: "bulbasaur" },
+      { id: 2, name: "ivysaur" },
+      { id: 3, name: "venusaur" },
+    ]);
   });
 });
