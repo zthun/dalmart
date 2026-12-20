@@ -1,6 +1,6 @@
 {
   "name": "@zthun/dalmart-sqlite",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "A database interface to SQLite",
   "author": "Anthony Bonta",
   "license": "MIT",
