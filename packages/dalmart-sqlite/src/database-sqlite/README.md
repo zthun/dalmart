@@ -5,39 +5,52 @@ Pass the same connection to `ZDatabaseSqliteMigrate` to manage its schema.
 
 ## Exports
 
-| Export                                                    | Kind  | Description                                                                            |
-| --------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------- |
-| [`ZDatabaseSqlite`](./database-sqlite.mts)                | Class | Opens a SQLite connection, executes scripts, and binds parameters to reads and writes. |
-| [`ZDatabaseSqliteMigrate`](./database-sqlite-migrate.mts) | Class | Applies or undoes versioned scripts with Postgrator.                                   |
+| Export                                                    | Kind       | Description                                                                            |
+| --------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
+| [`ZDatabaseSqlite`](./database-sqlite.mts)                | Class      | Opens a SQLite connection, executes scripts, and binds parameters to reads and writes. |
+| [`ZDatabaseSqliteMigrate`](./database-sqlite-migrate.mts) | Class      | Applies or undoes versioned scripts with Postgrator.                                   |
+| [`ZSqlStatement`](./database-sqlite.mts)                  | Type alias | The `node:sqlite` `StatementSync` returned by `await db.sql(text)`.                    |
 
 ## Statements and Transactions
 
-`query` and `transact` prepare one statement per call. Pass an array for `?`
-placeholders or an object for named placeholders such as `:id`. Bind values
-only; table and column names belong in the SQL. `exec` accepts SQL text and runs
-multiple statements without binding parameters or returning rows.
+Prepare a statement once with `sql` and reuse it on the same open connection.
+Pass an array for `?` placeholders or an object for named placeholders such as
+`:id` each time you call `query` or `run`. Bind values only; table and column
+names belong in the SQL.
 
-All three methods reject their promises on failure. SQLite normally commits each
-successful write outside an explicit transaction. A later failure does not undo
-those writes. To group writes, use the same connection for the entire
-transaction and keep unrelated operations off it until it finishes.
+`sql` rejects if SQLite cannot prepare the statement, for example if a table is
+missing. `query` and `run` reject on binding or execution errors, such as a
+duplicate primary key.
+
+SQLite normally commits each successful write outside an explicit transaction. A
+later failure does not undo those writes. To group writes, use the same
+connection for the entire transaction and keep unrelated operations off it until
+it finishes.
 
 ```ts
-await db.exec("BEGIN");
+const insert = await db.sql("INSERT INTO pokemon (id, name) VALUES (?, ?)");
+await db.run(await db.sql("BEGIN"));
 try {
-  await db.transact("INSERT INTO pokemon (id, name) VALUES (?, ?)", [
-    1,
-    "bulbasaur",
-  ]);
-  await db.transact("INSERT INTO pokemon (id, name) VALUES (?, ?)", [
-    2,
-    "ivysaur",
-  ]);
-  await db.exec("COMMIT");
+  await db.run(insert, [1, "bulbasaur"]);
+  await db.run(insert, [2, "ivysaur"]);
+  await db.run(await db.sql("COMMIT"));
 } catch (error) {
-  await db.exec("ROLLBACK");
+  await db.run(await db.sql("ROLLBACK"));
   throw error;
 }
+```
+
+## SQL Scripts
+
+Pass a readable stream to `exec` to run multiple statements without binding
+parameters or returning rows. SQLite's adapter reads the entire stream into
+memory before executing the script. The promise rejects if reading or execution
+fails.
+
+```ts
+import { createReadStream } from "node:fs";
+
+await db.exec(createReadStream("schema.sql"));
 ```
 
 ## Schema Versions

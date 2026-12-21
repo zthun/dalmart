@@ -1,9 +1,14 @@
 # Database Interfaces
 
-Use `IZDatabaseRelational` to run SQL scripts with `exec`, read rows with
-`query`, and write rows with `transact`. Pass parameters separately from SQL to
-bind values by position or name. `IZDatabaseMigration` lets callers select a
-schema version independently of the code that reads and writes rows.
+Use `IZDatabaseRelational<TStatement>` for SQL. Call `await db.sql(text)` to
+prepare a statement of the adapter's `TStatement` type. Pass it to `query<T>`
+for an array of rows or `run` for the affected row count. Bind values by
+position or name when executing the statement. The row type `T` describes the
+expected result without validating it at runtime.
+
+For scripts, pass a Node.js readable stream to `exec`. It returns no rows. Use
+`IZDatabaseMigration` to select a schema version independently of the code that
+reads and writes rows.
 
 Use the document interface to insert batches, read pages, count matches, and
 update or delete matching documents in named collections. Reads and counts can

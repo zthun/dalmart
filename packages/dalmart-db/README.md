@@ -22,22 +22,29 @@ The document example directly imports query builders from
 
 ## Relational Database
 
-Use `IZDatabaseRelational` when your service supplies SQL directly. `exec` runs
-a script, `query<T>` returns rows, and `transact` returns the number of rows
-affected by one statement. Pass values separately from the SQL. The following
-example uses SQLite placeholders.
+Use `IZDatabaseRelational<TStatement>` when your service supplies SQL directly.
+Keep `TStatement` generic so the adapter determines the prepared statement type.
+The following example uses SQLite's `?` placeholder and binds the name when
+executing the query.
 
 ```ts
 import type { IZDatabaseRelational } from "@zthun/dalmart-db";
 
 type Pokemon = { id: number; name: string };
 
-export function findPokemon(db: IZDatabaseRelational, name: string) {
-  return db.query<Pokemon>("SELECT id, name FROM pokemon WHERE name = ?", [
-    name,
-  ]);
+export async function findPokemon<TStatement>(
+  db: IZDatabaseRelational<TStatement>,
+  name: string,
+) {
+  const select = await db.sql("SELECT id, name FROM pokemon WHERE name = ?");
+  return db.query<Pokemon>(select, [name]);
 }
 ```
+
+For writes, pass a prepared statement and its values to `run` to get the
+affected row count. For a script, pass a Node.js readable stream to `exec`. See
+the [SQLite example](../dalmart-sqlite/README.md#read-and-write-rows) for both
+operations.
 
 Use `IZDatabaseMigration` for schema changes. Call `migrate()` for the latest
 version or `migrate(version)` for a specific target.
