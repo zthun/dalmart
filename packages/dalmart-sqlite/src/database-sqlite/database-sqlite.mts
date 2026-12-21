@@ -11,16 +11,17 @@ import type {
 import { createError } from "@zthun/helpful-fn";
 
 /**
- * Alias to statement sync.
+ * A reusable `node:sqlite` statement
+ * tied to the connection that prepared it.
  */
-export type ZSqlStatement = StatementSync;
+export type ZSqliteStatement = StatementSync;
 
 /**
  * Opens one SQLite connection using Node's synchronous SQLite driver.
  * Statements run synchronously and report results or errors through promises.
  * Call {@link ZDatabaseSqlite.close} when finished.
  */
-export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
+export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteStatement> {
   private readonly _client: DatabaseSync;
 
   /**
@@ -53,16 +54,19 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
     }
   }
 
-  public sql(query: string): Promise<ZSqlStatement> {
+  /** {@inheritDoc IZDatabaseRelational.sql} */
+  public sql(query: string): Promise<ZSqliteStatement> {
     return this._try(() => this._client.prepare(query));
   }
 
+  /** {@inheritdoc IZDatabaseRelational.exec} */
   public exec(stream: NodeJS.ReadableStream): Promise<void> {
     return this._try(async () => this._client.exec(await text(stream)));
   }
 
+  /** {@inheritDoc IZDatabaseRelational.query} */
   public query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: ZSqlStatement,
+    sql: ZSqliteStatement,
     params: ZDatabaseParameters = [],
   ): Promise<T[]> {
     return this._try(() => {
@@ -74,8 +78,9 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
     });
   }
 
+  /** {@inheritDoc IZDatabaseRelational.run} */
   public run(
-    sql: ZSqlStatement,
+    sql: ZSqliteStatement,
     params: ZDatabaseParameters = [],
   ): Promise<number> {
     return this._try(() => {

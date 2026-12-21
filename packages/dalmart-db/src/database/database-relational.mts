@@ -17,36 +17,32 @@ export type ZDatabaseParameters =
 /**
  * Executes SQL scripts and parameterized statements against a relational database.
  *
- * @typeParam TStatement  
- *            The type of statement that query and run can be invoked upon.
+ * @typeParam TStatement -
+ *            The adapter's prepared statement type,
+ *            shared by `sql`, `query`, and `run`.
  */
 export interface IZDatabaseRelational<TStatement> {
   /**
-   * Converts from a candidate query string to a sql statement.
-   *
-   * This prepares the query to be utilized by this given engine.
+   * Prepares one SQL statement for use with `query` or `run` without executing it.
    *
    * @param query -
-   *        The sql statement to validate.
+   *        SQL text with optional placeholders for bound values.
    *
    * @returns
-   *        The statement that can be acted upon.  Returns a rejected promise
-   *        if the query is invalid.
+   *        A promise that resolves to the prepared statement or rejects if
+   *        the database cannot prepare it.
    */
   sql(query: string): Promise<TStatement>;
 
   /**
-   * Executes a SQL script without returning rows.
-   *
-   * The promise rejects if execution fails.
+   * Executes a SQL script without binding parameters or returning rows.
    *
    * @param stream -
-   *        The stream that contains the script.
+   *        A readable stream containing one or more SQL statements.
    *
    * @returns
-   *        A promise that resolves once the stream has
-   *        be read and executed.  Returns a rejected promise
-   *        if the stream statements are invalid.
+   *        A promise that resolves when execution finishes or rejects if
+   *        reading the stream or executing the script fails.
    */
   exec(stream: NodeJS.ReadableStream): Promise<void>;
 
@@ -57,13 +53,13 @@ export interface IZDatabaseRelational<TStatement> {
    *        The expected row shape. This type does not validate the result.
    *
    * @param sql -
-   *        The SQL statement to execute.
+   *        A statement prepared by `sql` on this connection.
    * @param params -
    *        Values to bind to the query.
    *
    * @returns
    *        A promise that resolves to the matching rows, or an empty array
-   *        if none match. It rejects if preparation, binding, or execution fails.
+   *        if none match. It rejects if binding or execution fails.
    */
   query<T extends ZDatabaseRow = ZDatabaseRow>(
     sql: TStatement,
@@ -74,13 +70,13 @@ export interface IZDatabaseRelational<TStatement> {
    * Executes one write statement. Separate calls do not form a transaction.
    *
    * @param sql -
-   *        The SQL statement to execute.
+   *        A statement prepared by `sql` on this connection.
    * @param params -
    *        Values to bind to the statement.
    *
    * @returns
    *        A promise that resolves to the number of affected rows or rejects
-   *        if preparation, binding, or execution fails.
+   *        if binding or execution fails.
    */
   run(sql: TStatement, params?: ZDatabaseParameters): Promise<number>;
 }
