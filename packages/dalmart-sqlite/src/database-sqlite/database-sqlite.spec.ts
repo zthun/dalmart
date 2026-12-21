@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
+import { Readable } from "node:stream";
 
-import type { ZSql } from "@zthun/dalmart-db";
 import { describe, expect, it, onTestFinished } from "vitest";
 
 import { ZDatabaseSqlite } from "./database-sqlite.mjs";
@@ -13,9 +13,10 @@ describe("Sqlite", () => {
     onTestFinished(() => target.close());
 
     const create = "../../__test/migrations/20261219001.do.create-database.sql";
-    const script = await readFile(resolve(dirname, create), "utf8");
+    const path = resolve(dirname, create);
+    const script = createReadStream(path, { encoding: "utf-8" });
 
-    await target.exec(await target.sql(script));
+    await target.exec(script);
 
     const insert = `
         INSERT INTO pokemon (id, name) 
@@ -27,14 +28,28 @@ describe("Sqlite", () => {
     return target;
   };
 
+  describe("Sql", () => {
+    it("should return a rejected promise if the statement cannot be built", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const naughty = `SELECT * from pokemon_type`;
+
+      // Act.
+      const actual = target.sql(naughty);
+
+      // Assert.
+      await expect(actual).rejects.toBeInstanceOf(Error);
+    });
+  });
+
   describe("Exec", () => {
     it("should return a rejected promise if the execution fails", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const naughty = `SELECT * from pokemon_type` as ZSql;
+      const naughty = `SELECT * from pokemon_type`;
 
       // Act.
-      const actual = target.exec(naughty);
+      const actual = target.exec(Readable.from(naughty));
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
@@ -83,22 +98,10 @@ describe("Sqlite", () => {
         { id: 3, name: "venusaur" },
       ]);
     });
-
-    it("should return a rejected promise if the query fails", async () => {
-      // Arrange.
-      const target = await createTestTarget();
-      const naughty = "SELECT * FROM pokemon_type" as ZSql;
-
-      // Act.
-      const actual = target.query(naughty);
-
-      // Assert.
-      await expect(actual).rejects.toBeInstanceOf(Error);
-    });
   });
 
   describe("Run", () => {
-    it("should return a rejected promise if the invocation fails", async () => {
+    it("should return a rejected promise if the invocation fails due to conflicts", async () => {
       // Arrange.
       const target = await createTestTarget();
       const sql = await target.sql(`

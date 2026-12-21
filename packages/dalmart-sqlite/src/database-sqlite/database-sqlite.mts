@@ -1,20 +1,26 @@
+import type { StatementSync } from "node:sqlite";
 import { DatabaseSync } from "node:sqlite";
+import { text } from "node:stream/consumers";
 
 import type {
   IZDatabaseOptions,
   IZDatabaseRelational,
   ZDatabaseParameters,
   ZDatabaseRow,
-  ZSql,
 } from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
+
+/**
+ * Alias to statement sync.
+ */
+export type ZSqlStatement = StatementSync;
 
 /**
  * Opens one SQLite connection using Node's synchronous SQLite driver.
  * Statements run synchronously and report results or errors through promises.
  * Call {@link ZDatabaseSqlite.close} when finished.
  */
-export class ZDatabaseSqlite implements IZDatabaseRelational {
+export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
   private readonly _client: DatabaseSync;
 
   /**
@@ -45,43 +51,44 @@ export class ZDatabaseSqlite implements IZDatabaseRelational {
     }
   }
 
-  public sql(query: string): Promise<ZSql> {
+  public sql(query: string): Promise<ZSqlStatement> {
     return this._try(() => {
-      this._client.prepare(query);
-      return Promise.resolve(query as ZSql);
+      const statement = this._client.prepare(query);
+      return Promise.resolve(statement);
     });
   }
 
   /** {@inheritDoc IZDatabaseRelational.exec} */
-  public exec(sql: ZSql): Promise<void> {
-    return this._try(() => {
-      this._client.exec(sql);
+  public exec(stream: NodeJS.ReadableStream): Promise<void> {
+    return this._try(async () => {
+      this._client.exec(await text(stream));
       return Promise.resolve();
     });
   }
 
   /** {@inheritDoc IZDatabaseRelational.query} */
   public query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: ZSql,
+    sql: ZSqlStatement,
     params: ZDatabaseParameters = [],
   ): Promise<T[]> {
     return this._try(() => {
-      const statement = this._client.prepare(sql);
       const result = Array.isArray(params)
-        ? statement.all(...params)
-        : statement.all(params);
+        ? sql.all(...params)
+        : sql.all(params);
 
       return Promise.resolve(result as T[]);
     });
   }
 
   /** {@inheritDoc IZDatabaseRelational.transact} */
-  public run(sql: ZSql, params: ZDatabaseParameters = []): Promise<number> {
+  public run(
+    sql: ZSqlStatement,
+    params: ZDatabaseParameters = [],
+  ): Promise<number> {
     return this._try(() => {
-      const statement = this._client.prepare(sql);
       const { changes } = Array.isArray(params)
-        ? statement.run(...params)
-        : statement.run(params);
+        ? sql.run(...params)
+        : sql.run(params);
 
       return Promise.resolve(Number(changes));
     });
