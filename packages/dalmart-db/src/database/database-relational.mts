@@ -23,14 +23,13 @@ export interface IZDatabaseRelational {
   /**
    * Converts from a candidate query string to a sql statement.
    *
-   * This just validates the query and makes sure that it's valid and
-   * safe to pass to query and run.
+   * This will validate the query candidate.
    *
    * @param query -
    *        The sql statement to validate.
    *
    * @returns
-   *        The validated sql statement.
+   *        The query if it is valid.
    *
    * @throws
    *        If the statement fails validation.
@@ -55,7 +54,7 @@ export interface IZDatabaseRelational {
    *
    * @param sql -
    *        The SQL statement to execute.
-   * @param parameters -
+   * @param params -
    *        Values to bind to the query.
    *
    * @returns
@@ -64,7 +63,7 @@ export interface IZDatabaseRelational {
    */
   query<T extends ZDatabaseRow = ZDatabaseRow>(
     sql: ZSql,
-    parameters?: ZDatabaseParameters,
+    params?: ZDatabaseParameters,
   ): Promise<T[]>;
 
   /**
@@ -72,12 +71,12 @@ export interface IZDatabaseRelational {
    *
    * @param sql -
    *        The SQL statement to execute.
-   * @param parameters -
+   * @param params -
    *        Values to bind to the statement.
    *
    * @returns
    *        A promise that resolves to the number of affected rows or rejects
    *        if preparation, binding, or execution fails.
    */
-  run(sql: ZSql, parameters?: ZDatabaseParameters): Promise<number>;
+  run(sql: ZSql, params?: ZDatabaseParameters): Promise<number>;
 }
