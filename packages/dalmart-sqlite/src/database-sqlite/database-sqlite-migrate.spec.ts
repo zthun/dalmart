@@ -31,7 +31,8 @@ describe("DatabaseSqliteMigrate", () => {
 
       // Act.
       await target.migrate();
-      const actual = await db.query(query);
+      const sql = await db.sql(query);
+      const actual = await db.query(sql);
 
       // Assert.
       expect(actual).toContainEqual({ name: "pokemon" });
@@ -48,7 +49,8 @@ describe("DatabaseSqliteMigrate", () => {
 
       // Act.
       await target.migrate("0");
-      const actual = await db.query(query);
+      const sql = await db.sql(query);
+      const actual = await db.query(sql);
 
       // Assert.
       expect(actual).toEqual([{ name: "__dalmart_migrations" }]);

@@ -1,3 +1,5 @@
+import { Readable } from "node:stream";
+
 import type { IZDatabaseMigration } from "@zthun/dalmart-db";
 import Postgrator from "postgrator";
 
@@ -27,8 +29,12 @@ export class ZDatabaseSqliteMigrate implements IZDatabaseMigration {
       migrationPattern: migrations,
       driver: "sqlite3",
       schemaTable: "__dalmart_migrations",
-      execSqlScript: (sql) => this._db.exec(sql),
-      execQuery: async (sql) => {
+      execSqlScript: async (query) => {
+        const stream = Readable.from(query);
+        return this._db.exec(stream);
+      },
+      execQuery: async (query) => {
+        const sql = await this._db.sql(query);
         const rows = await this._db.query(sql);
         return { rows };
       },

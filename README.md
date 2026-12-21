@@ -5,9 +5,15 @@ key-value databases. Define your services against shared TypeScript interfaces
 and choose an adapter for the storage engine you need. You can query documents
 without defining an ORM model schema.
 
-Document adapters support bulk inserts, filtered updates and deletes, counts,
-sorting, and pagination. Key-value adapters read, upsert, and delete values by
-key. Backend support for joins and fallback persistence varies by adapter.
+- **Relational:** Prepare SQL with `sql`, then bind values with `query` to read
+  rows or `run` to write them. Use `exec` for scripts supplied as Node.js
+  readable streams. See the
+  [SQLite examples](./packages/dalmart-sqlite/README.md) for prepared statements
+  and schema migrations.
+- **Document:** Insert batches, filter updates and deletes, count matches, sort
+  results, and read pages. Join support varies by adapter.
+- **Key-value:** Read, upsert, and delete values by key. The adapter determines
+  whether a read saves the fallback value for a missing key.
 
 ## Packages
 

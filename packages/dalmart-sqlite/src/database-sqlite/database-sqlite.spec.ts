@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
+import { Readable } from "node:stream";
 
 import { describe, expect, it, onTestFinished } from "vitest";
 
@@ -12,25 +13,43 @@ describe("Sqlite", () => {
     onTestFinished(() => target.close());
 
     const create = "../../__test/migrations/20261219001.do.create-database.sql";
-    const script = await readFile(resolve(dirname, create), "utf8");
+    const path = resolve(dirname, create);
+    const script = createReadStream(path, { encoding: "utf-8" });
+
     await target.exec(script);
 
-    await target.transact(
-      "INSERT INTO pokemon (id, name) VALUES (?, ?), (?, ?), (?, ?)",
-      [1, "bulbasaur", 2, "ivysaur", 3, "venusaur"],
-    );
+    const insert = `
+        INSERT INTO pokemon (id, name) 
+        VALUES (?, ?), (?, ?), (?, ?)`;
+
+    const params = [1, "bulbasaur", 2, "ivysaur", 3, "venusaur"];
+    await target.run(await target.sql(insert), params);
 
     return target;
   };
+
+  describe("Sql", () => {
+    it("should return a rejected promise if the statement cannot be built", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const naughty = `SELECT * from pokemon_type`;
+
+      // Act.
+      const actual = target.sql(naughty);
+
+      // Assert.
+      await expect(actual).rejects.toBeInstanceOf(Error);
+    });
+  });
 
   describe("Exec", () => {
     it("should return a rejected promise if the execution fails", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const script = `SELECT * from pokemon_type`;
+      const naughty = `SELECT * from pokemon_type`;
 
       // Act.
-      const actual = target.exec(script);
+      const actual = target.exec(Readable.from(naughty));
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
@@ -42,14 +61,21 @@ describe("Sqlite", () => {
       // Arrange.
       const target = await createTestTarget();
       const name = "Ash's bulbasaur";
-      await target.transact(
-        "INSERT INTO pokemon (id, name) VALUES (:id, :name)",
-        { id: 83, name },
-      );
+      const sql = await target.sql(`
+          INSERT INTO pokemon (id, name) 
+          VALUES (:id, :name)`);
+
+      await target.run(sql, { id: 83, name });
 
       // Act.
       const [actual] = await target.query(
-        `SELECT id, name FROM pokemon WHERE name = :name`,
+        await target.sql(`
+          SELECT 
+            id, 
+            name 
+          FROM 
+            pokemon 
+          WHERE name = :name`),
         { name },
       );
 
@@ -60,7 +86,7 @@ describe("Sqlite", () => {
     it("should be able to read rows inserted into the database", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = "SELECT id, name FROM pokemon ORDER BY id";
+      const sql = await target.sql("SELECT id, name FROM pokemon ORDER BY id");
 
       // Act.
       const actual = await target.query(sql);
@@ -72,28 +98,18 @@ describe("Sqlite", () => {
         { id: 3, name: "venusaur" },
       ]);
     });
-
-    it("should return a rejected promise if the table does not exist", async () => {
-      // Arrange.
-      const target = await createTestTarget();
-      const sql = "SELECT * FROM pokemon_type";
-
-      // Act.
-      const actual = target.query(sql);
-
-      // Assert.
-      await expect(actual).rejects.toBeInstanceOf(Error);
-    });
   });
 
-  describe("Transact", () => {
-    it("should return a rejected promise if the transaction fails", async () => {
+  describe("Run", () => {
+    it("should return a rejected promise if the invocation fails due to conflicts", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = "INSERT INTO pokemon (id, name) VALUES (1, 'bulbasaur')";
+      const sql = await target.sql(`
+        INSERT INTO pokemon (id, name) 
+        VALUES (1, 'bulbasaur')`);
 
       // Act.
-      const actual = target.transact(sql);
+      const actual = target.run(sql);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);

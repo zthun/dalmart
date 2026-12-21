@@ -21,31 +21,41 @@ Omit `url` for an in-memory database. To persist data, open a file with
 long SQLite waits for a lock, in milliseconds.
 
 ```ts
+import { Readable } from "node:stream";
+
 import { ZDatabaseSqlite } from "@zthun/dalmart-sqlite";
 
 const db = new ZDatabaseSqlite();
 try {
-  await db.exec(
-    "CREATE TABLE pokemon (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
-  );
-  const changes = await db.transact(
-    "INSERT INTO pokemon (id, name) VALUES (?, ?)",
-    [1, "bulbasaur"],
-  );
-  const rows = await db.query<{ name: string }>(
-    "SELECT name FROM pokemon WHERE id = :id",
-    { id: 1 },
-  );
+  const schema =
+    "CREATE TABLE pokemon (id INTEGER PRIMARY KEY, name TEXT NOT NULL)";
+  await db.exec(Readable.from(schema));
+
+  const insert = await db.sql("INSERT INTO pokemon (id, name) VALUES (?, ?)");
+  const changes = await db.run(insert, [1, "bulbasaur"]);
+
+  const select = await db.sql("SELECT name FROM pokemon WHERE id = :id");
+  const rows = await db.query<{ name: string }>(select, { id: 1 });
   console.log(changes, rows[0]?.name); // 1, "bulbasaur"
 } finally {
   db.close();
 }
 ```
 
-SQLite executes statements synchronously. The methods return promises that
-reject on SQL errors. `transact` runs a single statement. See
-[SQLite Database](./src/database-sqlite/README.md) for explicit transactions,
-rollback, and parameter binding.
+`sql` prepares a reusable `ZSqlStatement`. Bind values when calling `run` for
+the affected row count or `query` for an array of rows. SQLite executes
+statements synchronously. The methods return promises that reject on errors.
+
+### Updating Existing Calls
+
+- Replace `db.transact(text, params)` with `db.run(await db.sql(text), params)`.
+- Pass `await db.sql(text)` instead of SQL text as the first argument to
+  `query`.
+- Pass `Readable.from(script)` or a file stream to `exec`.
+
+Each `run` executes one statement. See
+[SQLite Database](./src/database-sqlite/README.md) for statement reuse, explicit
+transactions, rollback, and scripts.
 
 ## Migrate a Database
 

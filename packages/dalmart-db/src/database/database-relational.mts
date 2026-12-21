@@ -16,17 +16,35 @@ export type ZDatabaseParameters =
 
 /**
  * Executes SQL scripts and parameterized statements against a relational database.
+ *
+ * @typeParam TStatement -
+ *            The adapter's prepared statement type,
+ *            shared by `sql`, `query`, and `run`.
  */
-export interface IZDatabaseRelational {
+export interface IZDatabaseRelational<TStatement> {
   /**
-   * Executes a SQL script without returning rows.
+   * Prepares one SQL statement for use with `query` or `run` without executing it.
    *
-   * The promise rejects if execution fails.
+   * @param query -
+   *        SQL text with optional placeholders for bound values.
    *
-   * @param script -
-   *        The script to execute.
+   * @returns
+   *        A promise that resolves to the prepared statement or rejects if
+   *        the database cannot prepare it.
    */
-  exec(script: string): Promise<void>;
+  sql(query: string): Promise<TStatement>;
+
+  /**
+   * Executes a SQL script without binding parameters or returning rows.
+   *
+   * @param stream -
+   *        A readable stream containing one or more SQL statements.
+   *
+   * @returns
+   *        A promise that resolves when execution finishes or rejects if
+   *        reading the stream or executing the script fails.
+   */
+  exec(stream: NodeJS.ReadableStream): Promise<void>;
 
   /**
    * Reads all rows from one SQL statement.
@@ -35,30 +53,30 @@ export interface IZDatabaseRelational {
    *        The expected row shape. This type does not validate the result.
    *
    * @param sql -
-   *        The SQL statement to execute.
-   * @param parameters -
+   *        A statement prepared by `sql` on this connection.
+   * @param params -
    *        Values to bind to the query.
    *
    * @returns
    *        A promise that resolves to the matching rows, or an empty array
-   *        if none match. It rejects if preparation, binding, or execution fails.
+   *        if none match. It rejects if binding or execution fails.
    */
   query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: string,
-    parameters?: ZDatabaseParameters,
+    sql: TStatement,
+    params?: ZDatabaseParameters,
   ): Promise<T[]>;
 
   /**
    * Executes one write statement. Separate calls do not form a transaction.
    *
    * @param sql -
-   *        The SQL statement to execute.
-   * @param parameters -
+   *        A statement prepared by `sql` on this connection.
+   * @param params -
    *        Values to bind to the statement.
    *
    * @returns
    *        A promise that resolves to the number of affected rows or rejects
-   *        if preparation, binding, or execution fails.
+   *        if binding or execution fails.
    */
-  transact(sql: string, parameters?: ZDatabaseParameters): Promise<number>;
+  run(sql: TStatement, params?: ZDatabaseParameters): Promise<number>;
 }
