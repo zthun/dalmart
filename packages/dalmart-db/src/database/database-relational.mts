@@ -1,3 +1,5 @@
+import type { ZSql } from "../sql/sql.mjs";
+
 /**
  * Represents a single row in a relational database.
  */
@@ -19,6 +21,23 @@ export type ZDatabaseParameters =
  */
 export interface IZDatabaseRelational {
   /**
+   * Converts from a candidate query string to a sql statement.
+   *
+   * This just validates the query and makes sure that it's valid and
+   * safe to pass to query and run.
+   *
+   * @param query -
+   *        The sql statement to validate.
+   *
+   * @returns
+   *        The validated sql statement.
+   *
+   * @throws
+   *        If the statement fails validation.
+   */
+  sql(query: string): Promise<ZSql>;
+
+  /**
    * Executes a SQL script without returning rows.
    *
    * The promise rejects if execution fails.
@@ -26,7 +45,7 @@ export interface IZDatabaseRelational {
    * @param script -
    *        The script to execute.
    */
-  exec(script: string): Promise<void>;
+  exec(script: ZSql): Promise<void>;
 
   /**
    * Reads all rows from one SQL statement.
@@ -44,7 +63,7 @@ export interface IZDatabaseRelational {
    *        if none match. It rejects if preparation, binding, or execution fails.
    */
   query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: string,
+    sql: ZSql,
     parameters?: ZDatabaseParameters,
   ): Promise<T[]>;
 
@@ -60,5 +79,5 @@ export interface IZDatabaseRelational {
    *        A promise that resolves to the number of affected rows or rejects
    *        if preparation, binding, or execution fails.
    */
-  run(sql: string, parameters?: ZDatabaseParameters): Promise<number>;
+  run(sql: ZSql, parameters?: ZDatabaseParameters): Promise<number>;
 }
