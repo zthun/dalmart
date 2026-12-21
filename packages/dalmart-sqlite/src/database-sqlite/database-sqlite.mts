@@ -38,12 +38,14 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
     this._client = new DatabaseSync(url, { timeout });
   }
 
-  /** Closes the connection and discards any in-memory database. */
+  /**
+   * Closes the connection and discards any in-memory database.
+   */
   public close(): void {
     this._client.close();
   }
 
-  private async _try<R>(doFn: () => Promise<R>) {
+  private async _try<R>(doFn: () => R | Promise<R>) {
     try {
       return await doFn();
     } catch (e) {
@@ -52,21 +54,13 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
   }
 
   public sql(query: string): Promise<ZSqlStatement> {
-    return this._try(() => {
-      const statement = this._client.prepare(query);
-      return Promise.resolve(statement);
-    });
+    return this._try(() => this._client.prepare(query));
   }
 
-  /** {@inheritDoc IZDatabaseRelational.exec} */
   public exec(stream: NodeJS.ReadableStream): Promise<void> {
-    return this._try(async () => {
-      this._client.exec(await text(stream));
-      return Promise.resolve();
-    });
+    return this._try(async () => this._client.exec(await text(stream)));
   }
 
-  /** {@inheritDoc IZDatabaseRelational.query} */
   public query<T extends ZDatabaseRow = ZDatabaseRow>(
     sql: ZSqlStatement,
     params: ZDatabaseParameters = [],
@@ -76,11 +70,10 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
         ? sql.all(...params)
         : sql.all(params);
 
-      return Promise.resolve(result as T[]);
+      return result as T[];
     });
   }
 
-  /** {@inheritDoc IZDatabaseRelational.transact} */
   public run(
     sql: ZSqlStatement,
     params: ZDatabaseParameters = [],
@@ -90,7 +83,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqlStatement> {
         ? sql.run(...params)
         : sql.run(params);
 
-      return Promise.resolve(Number(changes));
+      return Number(changes);
     });
   }
 }

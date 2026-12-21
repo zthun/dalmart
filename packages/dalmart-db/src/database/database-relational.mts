@@ -17,8 +17,8 @@ export type ZDatabaseParameters =
 /**
  * Executes SQL scripts and parameterized statements against a relational database.
  *
- * @param TStatement -
- *        The type of statement that query and run can be invoked upon.
+ * @typeParam TStatement  
+ *            The type of statement that query and run can be invoked upon.
  */
 export interface IZDatabaseRelational<TStatement> {
   /**
