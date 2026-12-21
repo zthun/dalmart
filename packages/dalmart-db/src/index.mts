@@ -4,4 +4,3 @@ export * from "./database/database-memory.mjs";
 export * from "./database/database-migration.mjs";
 export * from "./database/database-relational.mjs";
 export * from "./options/database-options.mjs";
-export * from "./sql/sql.mjs";

@@ -1,5 +1,3 @@
-import type { ZSql } from "../sql/sql.mjs";
-
 /**
  * Represents a single row in a relational database.
  */
@@ -18,33 +16,39 @@ export type ZDatabaseParameters =
 
 /**
  * Executes SQL scripts and parameterized statements against a relational database.
+ *
+ * @param TStatement -
+ *        The type of statement that query and run can be invoked upon.
  */
-export interface IZDatabaseRelational {
+export interface IZDatabaseRelational<TStatement> {
   /**
    * Converts from a candidate query string to a sql statement.
    *
-   * This will validate the query candidate.
+   * This prepares the query to be utilized by this given engine.
    *
    * @param query -
    *        The sql statement to validate.
    *
    * @returns
-   *        The query if it is valid.
-   *
-   * @throws
-   *        If the statement fails validation.
+   *        The statement that can be acted upon.  Returns a rejected promise
+   *        if the query is invalid.
    */
-  sql(query: string): Promise<ZSql>;
+  sql(query: string): Promise<TStatement>;
 
   /**
    * Executes a SQL script without returning rows.
    *
    * The promise rejects if execution fails.
    *
-   * @param script -
-   *        The script to execute.
+   * @param stream -
+   *        The stream that contains the script.
+   *
+   * @returns
+   *        A promise that resolves once the stream has
+   *        be read and executed.  Returns a rejected promise
+   *        if the stream statements are invalid.
    */
-  exec(script: ZSql): Promise<void>;
+  exec(stream: NodeJS.ReadableStream): Promise<void>;
 
   /**
    * Reads all rows from one SQL statement.
@@ -62,7 +66,7 @@ export interface IZDatabaseRelational {
    *        if none match. It rejects if preparation, binding, or execution fails.
    */
   query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: ZSql,
+    sql: TStatement,
     params?: ZDatabaseParameters,
   ): Promise<T[]>;
 
@@ -78,5 +82,5 @@ export interface IZDatabaseRelational {
    *        A promise that resolves to the number of affected rows or rejects
    *        if preparation, binding, or execution fails.
    */
-  run(sql: ZSql, params?: ZDatabaseParameters): Promise<number>;
+  run(sql: TStatement, params?: ZDatabaseParameters): Promise<number>;
 }
