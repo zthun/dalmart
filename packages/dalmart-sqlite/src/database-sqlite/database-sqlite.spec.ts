@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
+import type { ZSql } from "@zthun/dalmart-db";
 import { describe, expect, it, onTestFinished } from "vitest";
 
 import { ZDatabaseSqlite } from "./database-sqlite.mjs";
@@ -13,12 +14,15 @@ describe("Sqlite", () => {
 
     const create = "../../__test/migrations/20261219001.do.create-database.sql";
     const script = await readFile(resolve(dirname, create), "utf8");
-    await target.exec(script);
 
-    await target.run(
-      "INSERT INTO pokemon (id, name) VALUES (?, ?), (?, ?), (?, ?)",
-      [1, "bulbasaur", 2, "ivysaur", 3, "venusaur"],
-    );
+    await target.exec(await target.sql(script));
+
+    const insert = `
+        INSERT INTO pokemon (id, name) 
+        VALUES (?, ?), (?, ?), (?, ?)`;
+
+    const params = [1, "bulbasaur", 2, "ivysaur", 3, "venusaur"];
+    await target.run(await target.sql(insert), params);
 
     return target;
   };
@@ -27,10 +31,10 @@ describe("Sqlite", () => {
     it("should return a rejected promise if the execution fails", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const script = `SELECT * from pokemon_type`;
+      const naughty = `SELECT * from pokemon_type` as ZSql;
 
       // Act.
-      const actual = target.exec(script);
+      const actual = target.exec(naughty);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
@@ -42,14 +46,21 @@ describe("Sqlite", () => {
       // Arrange.
       const target = await createTestTarget();
       const name = "Ash's bulbasaur";
-      await target.run("INSERT INTO pokemon (id, name) VALUES (:id, :name)", {
-        id: 83,
-        name,
-      });
+      const sql = await target.sql(`
+          INSERT INTO pokemon (id, name) 
+          VALUES (:id, :name)`);
+
+      await target.run(sql, { id: 83, name });
 
       // Act.
       const [actual] = await target.query(
-        `SELECT id, name FROM pokemon WHERE name = :name`,
+        await target.sql(`
+          SELECT 
+            id, 
+            name 
+          FROM 
+            pokemon 
+          WHERE name = :name`),
         { name },
       );
 
@@ -60,7 +71,7 @@ describe("Sqlite", () => {
     it("should be able to read rows inserted into the database", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = "SELECT id, name FROM pokemon ORDER BY id";
+      const sql = await target.sql("SELECT id, name FROM pokemon ORDER BY id");
 
       // Act.
       const actual = await target.query(sql);
@@ -73,24 +84,26 @@ describe("Sqlite", () => {
       ]);
     });
 
-    it("should return a rejected promise if the table does not exist", async () => {
+    it("should return a rejected promise if the query fails", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = "SELECT * FROM pokemon_type";
+      const naughty = "SELECT * FROM pokemon_type" as ZSql;
 
       // Act.
-      const actual = target.query(sql);
+      const actual = target.query(naughty);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
     });
   });
 
-  describe("Transact", () => {
-    it("should return a rejected promise if the transaction fails", async () => {
+  describe("Run", () => {
+    it("should return a rejected promise if the invocation fails", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = "INSERT INTO pokemon (id, name) VALUES (1, 'bulbasaur')";
+      const sql = await target.sql(`
+        INSERT INTO pokemon (id, name) 
+        VALUES (1, 'bulbasaur')`);
 
       // Act.
       const actual = target.run(sql);

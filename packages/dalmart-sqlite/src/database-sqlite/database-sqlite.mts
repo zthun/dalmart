@@ -1,10 +1,11 @@
 import { DatabaseSync } from "node:sqlite";
 
-import {
-  type IZDatabaseOptions,
-  type IZDatabaseRelational,
-  type ZDatabaseParameters,
-  type ZDatabaseRow,
+import type {
+  IZDatabaseOptions,
+  IZDatabaseRelational,
+  ZDatabaseParameters,
+  ZDatabaseRow,
+  ZSql,
 } from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
 
@@ -36,47 +37,53 @@ export class ZDatabaseSqlite implements IZDatabaseRelational {
     this._client.close();
   }
 
-  /** {@inheritDoc IZDatabaseRelational.exec} */
-  public exec(sql: string): Promise<void> {
+  private async _try<R>(doFn: () => Promise<R>) {
     try {
-      this._client.exec(sql);
-      return Promise.resolve();
+      return await doFn();
     } catch (e) {
       return Promise.reject(createError(e));
     }
+  }
+
+  public sql(query: string): Promise<ZSql> {
+    return this._try(() => {
+      this._client.prepare(query);
+      return Promise.resolve(query as ZSql);
+    });
+  }
+
+  /** {@inheritDoc IZDatabaseRelational.exec} */
+  public exec(sql: ZSql): Promise<void> {
+    return this._try(() => {
+      this._client.exec(sql);
+      return Promise.resolve();
+    });
   }
 
   /** {@inheritDoc IZDatabaseRelational.query} */
   public query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: string,
-    parameters: ZDatabaseParameters = [],
+    sql: ZSql,
+    params: ZDatabaseParameters = [],
   ): Promise<T[]> {
-    try {
+    return this._try(() => {
       const statement = this._client.prepare(sql);
-      const result = Array.isArray(parameters)
-        ? statement.all(...parameters)
-        : statement.all(parameters);
+      const result = Array.isArray(params)
+        ? statement.all(...params)
+        : statement.all(params);
 
       return Promise.resolve(result as T[]);
-    } catch (e) {
-      return Promise.reject(createError(e));
-    }
+    });
   }
 
   /** {@inheritDoc IZDatabaseRelational.transact} */
-  public run(
-    sql: string,
-    parameters: ZDatabaseParameters = [],
-  ): Promise<number> {
-    try {
+  public run(sql: ZSql, params: ZDatabaseParameters = []): Promise<number> {
+    return this._try(() => {
       const statement = this._client.prepare(sql);
-      const { changes } = Array.isArray(parameters)
-        ? statement.run(...parameters)
-        : statement.run(parameters);
+      const { changes } = Array.isArray(params)
+        ? statement.run(...params)
+        : statement.run(params);
 
       return Promise.resolve(Number(changes));
-    } catch (e) {
-      return Promise.reject(createError(e));
-    }
+    });
   }
 }
