@@ -60,5 +60,5 @@ export interface IZDatabaseRelational {
    *        A promise that resolves to the number of affected rows or rejects
    *        if preparation, binding, or execution fails.
    */
-  transact(sql: string, parameters?: ZDatabaseParameters): Promise<number>;
+  run(sql: string, parameters?: ZDatabaseParameters): Promise<number>;
 }

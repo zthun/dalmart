@@ -15,7 +15,7 @@ describe("Sqlite", () => {
     const script = await readFile(resolve(dirname, create), "utf8");
     await target.exec(script);
 
-    await target.transact(
+    await target.run(
       "INSERT INTO pokemon (id, name) VALUES (?, ?), (?, ?), (?, ?)",
       [1, "bulbasaur", 2, "ivysaur", 3, "venusaur"],
     );
@@ -42,10 +42,10 @@ describe("Sqlite", () => {
       // Arrange.
       const target = await createTestTarget();
       const name = "Ash's bulbasaur";
-      await target.transact(
-        "INSERT INTO pokemon (id, name) VALUES (:id, :name)",
-        { id: 83, name },
-      );
+      await target.run("INSERT INTO pokemon (id, name) VALUES (:id, :name)", {
+        id: 83,
+        name,
+      });
 
       // Act.
       const [actual] = await target.query(
@@ -93,7 +93,7 @@ describe("Sqlite", () => {
       const sql = "INSERT INTO pokemon (id, name) VALUES (1, 'bulbasaur')";
 
       // Act.
-      const actual = target.transact(sql);
+      const actual = target.run(sql);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);

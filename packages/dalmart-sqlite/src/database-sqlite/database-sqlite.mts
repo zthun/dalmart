@@ -64,7 +64,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational {
   }
 
   /** {@inheritDoc IZDatabaseRelational.transact} */
-  public transact(
+  public run(
     sql: string,
     parameters: ZDatabaseParameters = [],
   ): Promise<number> {
