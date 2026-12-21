@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.7.2](https://github.com/zthun/dalmart/compare/v1.7.1...v1.7.2) (2026-12-21)
+
+### Bug Fixes
+
+- change transaction to run ([4f2d349](https://github.com/zthun/dalmart/commit/4f2d3491046bedb526ea1484f72b7ac79dd1d550))
+
 # [1.7.0](https://github.com/zthun/dalmart/compare/v1.6.16...v1.7.0) (2026-12-19)
 
 ### Features
