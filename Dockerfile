@@ -31,4 +31,4 @@ RUN --mount=type=secret,id=GIT_CREDENTIALS,dst=/root/.git-credentials npx lerna 
     git push && \
     git push --tags
 RUN --mount=type=secret,id=NPM_ID_TOKEN,env=NPM_ID_TOKEN,required=true \
-    CIRCLECI=true npx lerna publish from-package --yes
+    CIRCLECI=true npx lerna publish from-package --yes --loglevel debug --concurrency 1
