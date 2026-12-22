@@ -50,7 +50,7 @@ jobs:
           command: |
             # Run build first to cache the output.
             export DOCKER_BUILDKIT=1
-            docker build --target build --progress-plain .
+            docker build --target build --progress=plain .
             # Npm authentication
             NPM_ID_TOKEN="$(circleci run oidc get --claims '{"aud": "npm:registry.npmjs.org"}')"
             test -n "$NPM_ID_TOKEN"
