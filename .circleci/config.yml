@@ -45,7 +45,8 @@ jobs:
   release:
     executor: system
     steps:
-      - checkout
+      - checkout:
+          method: full
       - run:
           command: |
             # Run build first to cache the output.
