@@ -28,7 +28,7 @@
     "@zthun/dalmart-db": "^1.7.4",
     "@zthun/dalmart-mongo": "^1.7.4",
     "@zthun/dalmart-storage": "^1.7.4",
-    "@zthun/helpful-fn": "^11.3.1",
+    "@zthun/helpful-fn": "^11.3.2",
     "mongodb-memory-server": "^12.1.0"
   },
   "devDependencies": {
