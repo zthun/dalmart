@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.7.6](https://github.com/zthun/dalmart/compare/v1.7.5...v1.7.6) (2026-12-23)
+
+### Bug Fixes
+
+- you are no longer required to know the adapter underlying details ([f0af6ab](https://github.com/zthun/dalmart/commit/f0af6ab1b897fd408ece63cfd304634dbc75b29e))
+
 ## [1.7.5](https://github.com/zthun/dalmart/compare/v1.7.4...v1.7.5) (2026-12-23)
 
 **Note:** Version bump only for package @zthun/dalmart-db
