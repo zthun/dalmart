@@ -9,11 +9,13 @@ Pass the same connection to `ZDatabaseSqliteMigrate` to manage its schema.
 | --------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
 | [`ZDatabaseSqlite`](./database-sqlite.mts)                | Class      | Opens a SQLite connection, executes scripts, and binds parameters to reads and writes. |
 | [`ZDatabaseSqliteMigrate`](./database-sqlite-migrate.mts) | Class      | Applies or undoes versioned scripts with Postgrator.                                   |
-| [`ZSqlStatement`](./database-sqlite.mts)                  | Type alias | The `node:sqlite` `StatementSync` returned by `await db.sql(text)`.                    |
+| [`ZSqliteHandle`](./database-sqlite.mts)                  | Type alias | The `node:sqlite` `StatementSync` wrapped by a prepared statement.                     |
 
 ## Statements and Transactions
 
-Prepare a statement once with `sql` and reuse it on the same open connection.
+`await db.sql(text)` returns a `ZSqlStatement<ZSqliteHandle>`. Pass the whole
+statement to `query` or `run` and reuse it on the same open connection.
+
 Pass an array for `?` placeholders or an object for named placeholders such as
 `:id` each time you call `query` or `run`. Bind values only; table and column
 names belong in the SQL.

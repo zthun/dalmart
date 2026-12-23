@@ -48,6 +48,9 @@ statements synchronously. The methods return promises that reject on errors.
 
 ### Updating Existing Calls
 
+- Import `ZSqlStatement` from `@zthun/dalmart-db` if you need an explicit
+  statement type. If you previously called `node:sqlite` methods directly on the
+  statement, use `statement.handle` for those calls.
 - Replace `db.transact(text, params)` with `db.run(await db.sql(text), params)`.
 - Pass `await db.sql(text)` instead of SQL text as the first argument to
   `query`.

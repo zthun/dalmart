@@ -22,8 +22,10 @@ The document example directly imports query builders from
 
 ## Relational Database
 
-Use `IZDatabaseRelational<TStatement>` when your service supplies SQL directly.
-Keep `TStatement` generic so the adapter determines the prepared statement type.
+Use `IZDatabaseRelational` when your service supplies SQL directly.
+`await db.sql(text)` returns a `ZSqlStatement` you can pass to `query` or `run`
+without specifying the adapter's handle type.
+
 The following example uses SQLite's `?` placeholder and binds the name when
 executing the query.
 
@@ -32,10 +34,7 @@ import type { IZDatabaseRelational } from "@zthun/dalmart-db";
 
 type Pokemon = { id: number; name: string };
 
-export async function findPokemon<TStatement>(
-  db: IZDatabaseRelational<TStatement>,
-  name: string,
-) {
+export async function findPokemon(db: IZDatabaseRelational, name: string) {
   const select = await db.sql("SELECT id, name FROM pokemon WHERE name = ?");
   return db.query<Pokemon>(select, [name]);
 }

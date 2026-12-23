@@ -12,8 +12,8 @@ import type {
 import { createError } from "@zthun/helpful-fn";
 
 /**
- * A reusable `node:sqlite` statement
- * tied to the connection that prepared it.
+ * The `node:sqlite` handle wrapped by a {@link ZSqlStatement} from
+ * {@link ZDatabaseSqlite.sql}. It belongs to the connection that prepared it.
  */
 export type ZSqliteHandle = StatementSync;
 

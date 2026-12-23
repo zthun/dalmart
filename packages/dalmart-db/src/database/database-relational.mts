@@ -15,18 +15,16 @@ export type ZDatabaseParameters =
   ZDatabaseParameter[] | Record<string, ZDatabaseParameter>;
 
 /**
- * A sql statement prepared by a given adapter.
+ * A SQL statement prepared by {@link IZDatabaseRelational.sql}.
+ * Pass the statement to `query` or `run` on the connection that prepared it.
  *
  * @typeParam THandle -
- *            The handle statement type that the adapter prepares.
- *            Defaults to unknown.  You do no need to know what
- *            type of handle the underlying implementation is,
- *            you can stick with unknown.  This is only really used
- *            internally to make it easier to work with.
+ *            The adapter's native statement type. Defaults to `unknown` so
+ *            clients can use the statement without depending on the driver.
  */
 export interface ZSqlStatement<THandle = unknown> {
   /**
-   * The prepared adapter handle.
+   * The native handle the adapter uses to execute the statement.
    */
   handle: THandle;
 }
@@ -35,13 +33,8 @@ export interface ZSqlStatement<THandle = unknown> {
  * Executes SQL scripts and parameterized statements against a relational database.
  *
  * @typeParam THandle -
- *            The handle statement type that the adapter prepares.
- *            Defaults to unknown.  You do no need to know what
- *            type of handle the underlying implementation is,
- *            you can stick with unknown.  This is only really used
- *            internally to make it easier to work with, but it provided
- *            here in case you need to do something very specialized with
- *            a handle type.
+ *            The handle type wrapped by {@link ZSqlStatement}. Leave it as
+ *            `unknown` unless you need access to driver-specific operations.
  */
 export interface IZDatabaseRelational<THandle = unknown> {
   /**
