@@ -15,13 +15,35 @@ export type ZDatabaseParameters =
   ZDatabaseParameter[] | Record<string, ZDatabaseParameter>;
 
 /**
+ * A sql statement prepared by a given adapter.
+ *
+ * @typeParam THandle -
+ *            The handle statement type that the adapter prepares.
+ *            Defaults to unknown.  You do no need to know what
+ *            type of handle the underlying implementation is,
+ *            you can stick with unknown.  This is only really used
+ *            internally to make it easier to work with.
+ */
+export interface ZSqlStatement<THandle = unknown> {
+  /**
+   * The prepared adapter handle.
+   */
+  handle: THandle;
+}
+
+/**
  * Executes SQL scripts and parameterized statements against a relational database.
  *
- * @typeParam TStatement -
- *            The adapter's prepared statement type,
- *            shared by `sql`, `query`, and `run`.
+ * @typeParam THandle -
+ *            The handle statement type that the adapter prepares.
+ *            Defaults to unknown.  You do no need to know what
+ *            type of handle the underlying implementation is,
+ *            you can stick with unknown.  This is only really used
+ *            internally to make it easier to work with, but it provided
+ *            here in case you need to do something very specialized with
+ *            a handle type.
  */
-export interface IZDatabaseRelational<TStatement> {
+export interface IZDatabaseRelational<THandle = unknown> {
   /**
    * Prepares one SQL statement for use with `query` or `run` without executing it.
    *
@@ -32,7 +54,7 @@ export interface IZDatabaseRelational<TStatement> {
    *        A promise that resolves to the prepared statement or rejects if
    *        the database cannot prepare it.
    */
-  sql(query: string): Promise<TStatement>;
+  sql(query: string): Promise<ZSqlStatement<THandle>>;
 
   /**
    * Executes a SQL script without binding parameters or returning rows.
@@ -62,7 +84,7 @@ export interface IZDatabaseRelational<TStatement> {
    *        if none match. It rejects if binding or execution fails.
    */
   query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: TStatement,
+    sql: ZSqlStatement<THandle>,
     params?: ZDatabaseParameters,
   ): Promise<T[]>;
 
@@ -78,5 +100,8 @@ export interface IZDatabaseRelational<TStatement> {
    *        A promise that resolves to the number of affected rows or rejects
    *        if binding or execution fails.
    */
-  run(sql: TStatement, params?: ZDatabaseParameters): Promise<number>;
+  run(
+    sql: ZSqlStatement<THandle>,
+    params?: ZDatabaseParameters,
+  ): Promise<number>;
 }

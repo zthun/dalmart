@@ -7,6 +7,7 @@ import type {
   IZDatabaseRelational,
   ZDatabaseParameters,
   ZDatabaseRow,
+  ZSqlStatement,
 } from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
 
@@ -14,14 +15,14 @@ import { createError } from "@zthun/helpful-fn";
  * A reusable `node:sqlite` statement
  * tied to the connection that prepared it.
  */
-export type ZSqliteStatement = StatementSync;
+export type ZSqliteHandle = StatementSync;
 
 /**
  * Opens one SQLite connection using Node's synchronous SQLite driver.
  * Statements run synchronously and report results or errors through promises.
  * Call {@link ZDatabaseSqlite.close} when finished.
  */
-export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteStatement> {
+export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
   private readonly _client: DatabaseSync;
 
   /**
@@ -55,8 +56,11 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteStatement> {
   }
 
   /** {@inheritDoc IZDatabaseRelational.sql} */
-  public sql(query: string): Promise<ZSqliteStatement> {
-    return this._try(() => this._client.prepare(query));
+  public sql(query: string): Promise<ZSqlStatement<ZSqliteHandle>> {
+    return this._try(() => {
+      const handle = this._client.prepare(query);
+      return { handle };
+    });
   }
 
   /** {@inheritdoc IZDatabaseRelational.exec} */
@@ -66,13 +70,13 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteStatement> {
 
   /** {@inheritDoc IZDatabaseRelational.query} */
   public query<T extends ZDatabaseRow = ZDatabaseRow>(
-    sql: ZSqliteStatement,
+    sql: ZSqlStatement<ZSqliteHandle>,
     params: ZDatabaseParameters = [],
   ): Promise<T[]> {
     return this._try(() => {
       const result = Array.isArray(params)
-        ? sql.all(...params)
-        : sql.all(params);
+        ? sql.handle.all(...params)
+        : sql.handle.all(params);
 
       return result as T[];
     });
@@ -80,13 +84,13 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteStatement> {
 
   /** {@inheritDoc IZDatabaseRelational.run} */
   public run(
-    sql: ZSqliteStatement,
+    sql: ZSqlStatement<ZSqliteHandle>,
     params: ZDatabaseParameters = [],
   ): Promise<number> {
     return this._try(() => {
       const { changes } = Array.isArray(params)
-        ? sql.run(...params)
-        : sql.run(params);
+        ? sql.handle.run(...params)
+        : sql.handle.run(params);
 
       return Number(changes);
     });
