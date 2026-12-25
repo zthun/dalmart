@@ -26,13 +26,13 @@
   },
   "dependencies": {
     "@zthun/dalmart-db": "^1.7.6",
-    "@zthun/helpful-fn": "^11.3.2",
+    "@zthun/helpful-fn": "^11.3.3",
     "redis": "^6.4.0"
   },
   "devDependencies": {
     "@zthun/janitor-ts-config": "^21.2.8",
-    "@zthun/janitor-vite": "^21.2.10",
-    "redis-memory-server": "^0.18.1",
+    "@zthun/janitor-vite": "^21.2.13",
+    "redis-memory-server": "^0.18.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
