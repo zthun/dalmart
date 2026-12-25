@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.7.7](https://github.com/zthun/dalmart/compare/v1.7.6...v1.7.7) (2026-12-25)
+
+**Note:** Version bump only for package @zthun/dalmart-forage
+
 ## [1.7.6](https://github.com/zthun/dalmart/compare/v1.7.5...v1.7.6) (2026-12-23)
 
 **Note:** Version bump only for package @zthun/dalmart-forage
