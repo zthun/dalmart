@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.7.9](https://github.com/zthun/dalmart/compare/v1.7.8...v1.7.9) (2026-12-27)
+
+**Note:** Version bump only for package @zthun/dalmart-mongo
+
 ## [1.7.8](https://github.com/zthun/dalmart/compare/v1.7.7...v1.7.8) (2026-12-27)
 
 **Note:** Version bump only for package @zthun/dalmart-mongo
