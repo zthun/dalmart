@@ -5,10 +5,6 @@ import type { IZDatabaseMigration } from "../migration/database-migration.mjs";
  */
 export type ZDatabaseRow = Record<string, any>;
 
-/** A single SQL value. Use an array buffer view for binary data. */
-export type ZDatabaseParameter =
-  null | number | bigint | string | NodeJS.ArrayBufferView;
-
 /**
  * An array binds values in placeholder order. An object binds values by name.
  * Placeholders represent values, not table names, column names, or SQL syntax.
@@ -17,7 +13,7 @@ export type ZDatabaseParameter =
  * includes a prefix such as `:` does not bind, and adapters reject it. Write
  * the key as `id`, not `:id`, even when the SQL placeholder is `:id`.
  */
-export type ZDatabaseParameters = ZDatabaseParameter[];
+export type ZDatabaseParameters = readonly unknown[];
 
 /**
  * A SQL statement prepared by {@link IZDatabaseRelational.sql}.
