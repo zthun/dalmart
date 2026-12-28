@@ -29,6 +29,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@zthun/dalmart-test": "^1.8.0",
     "@zthun/janitor-ts-config": "^21.3.3",
     "@zthun/janitor-vite": "^21.4.2",

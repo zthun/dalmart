@@ -909,6 +909,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@electric-sql/pglite@npm:^0.6.4":
+  version: 0.6.4
+  resolution: "@electric-sql/pglite@npm:0.6.4"
+  checksum: 10c0/98be612a794e53141af23a89afeb15543a7e81fa798112607866287798fc0a2a50e3fd3eb0f5129aa349847fef28fe9c65078e1d4fab8ad08dda4b01569373ca
+  languageName: node
+  linkType: hard
+
 "@emnapi/core@npm:1.11.3":
   version: 1.11.3
   resolution: "@emnapi/core@npm:1.11.3"
@@ -3397,6 +3404,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-postgres@workspace:packages/dalmart-postgres"
   dependencies:
+    "@electric-sql/pglite": "npm:^0.6.4"
     "@zthun/dalmart-db": "npm:^1.8.0"
     "@zthun/dalmart-test": "npm:^1.8.0"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
@@ -3467,6 +3475,7 @@ __metadata:
     "@zthun/dalmart-db": "npm:^1.8.0"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
+    lodash-es: "npm:^4.18.1"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
