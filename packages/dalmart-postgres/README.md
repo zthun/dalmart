@@ -1,15 +1,16 @@
 # PostgreSQL Database
 
-`ZDatabasePostgres` is a stub adapter for PostgreSQL. It implements the
-`IZDatabaseRelational` contract from `@zthun/dalmart-db`, but every operation
-throws `Error("Not yet implemented")` until the `pg` driver work lands. The
-package installs `pg` and `@types/pg` now so the implementation can build on
-them later.
+`ZDatabasePostgres` is a PostgreSQL adapter backed by the `pg` driver. It
+implements the `IZDatabaseRelational` contract from `@zthun/dalmart-db`: it
+opens a connection pool, prepares statements, executes scripts, runs schema
+migrations through Postgrator, and binds positional parameters.
 
-The shared relational tests in the private `@zthun/dalmart-test` package run
-against this adapter. They skip themselves while the adapter reports
-`Not yet implemented` and run without changes once the operations are
-implemented. Migration support is intentionally left out for now.
+PostgreSQL only supports positional parameters supplied as an array. `query` and
+`run` reject named parameters with an error until named parameters are removed
+from the interface entirely.
+
+Unit tests run the adapter against an embedded PGlite database through the
+node-postgres integration, so no PostgreSQL server is required to test it.
 
 ## Installation
 
@@ -29,5 +30,9 @@ yarn add @zthun/dalmart-postgres
 import { ZDatabasePostgres } from "@zthun/dalmart-postgres";
 
 const db = new ZDatabasePostgres({ url: "postgres://localhost/dalmart" });
-// Every operation rejects with Error("Not yet implemented") for now.
+
+const sql = await db.sql("SELECT id, name FROM pokemon WHERE id = $1");
+const rows = await db.query(sql, [1]);
+
+db.close();
 ```

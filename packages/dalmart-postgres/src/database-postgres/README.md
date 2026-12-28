@@ -1,20 +1,31 @@
 # PostgreSQL Database
 
 Use `ZDatabasePostgres` to run SQL against a PostgreSQL server through the `pg`
-driver. The adapter is a stub: `sql`, `exec`, `query`, and `run` throw
-`Error("Not yet implemented")` until the driver work lands.
+driver. The adapter opens a connection pool, prepares statements, executes
+scripts, and binds positional parameters to reads and writes.
+
+PostgreSQL only supports positional parameters supplied as an array. Named
+parameters are not supported: `query` and `run` reject them with an error until
+named parameters are removed from the interface entirely.
 
 ## Exports
 
 | Export                                         | Kind  | Description                                                     |
 | ---------------------------------------------- | ----- | --------------------------------------------------------------- |
-| [`ZDatabasePostgres`](./database-postgres.mts) | Class | Stub PostgreSQL connection implementing `IZDatabaseRelational`. |
+| [`ZDatabasePostgres`](./database-postgres.mts) | Class | PostgreSQL connection pool implementing `IZDatabaseRelational`. |
 
 ## Behavior
 
-The constructor accepts `IZDatabaseOptions` and stores them without opening a
-connection. Every interface operation throws `Error("Not yet implemented")`. The
-shared relational tests in `@zthun/dalmart-test` skip themselves on this error
-and run the same tests once the operations are implemented.
+The constructor accepts `IZDatabaseOptions`: set `url` to a PostgreSQL
+connection string, and use `database` and `timeout` to configure the pool. An
+optional second argument replaces the pool with an existing one; unit tests use
+this to run against an embedded PGlite database.
 
-Schema migrations are not implemented for this adapter yet.
+PostgreSQL has no client-side prepare step, so the statement handle is the SQL
+text itself. `query` returns the result rows and `run` returns the affected row
+count, reporting `0` for `SELECT` statements. `exec` runs a script from a
+readable stream. `migrator` builds a Postgrator migration for the adapter. Call
+`close` to end the pool when finished.
+
+The shared relational tests in `@zthun/dalmart-test` run against this adapter
+through PGlite in unit tests.
