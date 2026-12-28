@@ -1,9 +1,10 @@
 import { Readable } from "node:stream";
 
-import type { IZDatabaseMigration } from "@zthun/dalmart-db";
+import type {
+  IZDatabaseMigration,
+  IZDatabaseRelational,
+} from "@zthun/dalmart-db";
 import Postgrator from "postgrator";
-
-import type { ZDatabaseSqlite } from "./database-sqlite.mjs";
 
 /**
  * Runs Postgrator migrations on an existing SQLite connection and records
@@ -23,7 +24,7 @@ export class ZDatabaseSqliteMigrate implements IZDatabaseMigration {
    */
   public constructor(
     migrations: string,
-    private _db: ZDatabaseSqlite,
+    private _db: IZDatabaseRelational,
   ) {
     this._migrator = new Postgrator({
       migrationPattern: migrations,

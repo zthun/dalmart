@@ -1,12 +1,13 @@
 # Dalmart SQLite
 
 Use SQLite in Node.js to store relational data in a local file or run tests
-against a private in-memory database. The adapter uses `node:sqlite` and
+against a private in-memory database. The adapter uses `better-sqlite3` and
 includes Postgrator for versioned schema migrations.
 
 ## Installation
 
-Use Node.js 24 or later for built-in SQLite support with lock timeouts.
+`better-sqlite3` ships native bindings for the active Node.js version, so
+install the package with a normal `npm install` or `yarn add`.
 
 ```sh
 npm install @zthun/dalmart-sqlite
@@ -46,15 +47,21 @@ try {
 the affected row count or `query` for an array of rows. SQLite executes
 statements synchronously. The methods return promises that reject on errors.
 
+Unlike the driver default, integer results are always returned as `bigint`. Row
+fields therefore keep a deterministic type, and integers outside the JavaScript
+safe range are never silently rounded.
+
 ### Updating Existing Calls
 
 - Import `ZSqlStatement` from `@zthun/dalmart-db` if you need an explicit
-  statement type. If you previously called `node:sqlite` methods directly on the
+  statement type. If you previously called driver methods directly on the
   statement, use `statement.handle` for those calls.
 - Replace `db.transact(text, params)` with `db.run(await db.sql(text), params)`.
 - Pass `await db.sql(text)` instead of SQL text as the first argument to
   `query`.
 - Pass `Readable.from(script)` or a file stream to `exec`.
+- Use bare names for named binding keys. A key that includes a `:` prefix, such
+  as `{ ":id": 1 }`, rejects instead of binding. Write `{ id: 1 }`.
 
 Each `run` executes one statement. See
 [SQLite Database](./src/database-sqlite/README.md) for statement reuse, explicit

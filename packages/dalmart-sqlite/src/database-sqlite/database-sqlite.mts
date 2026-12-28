@@ -1,5 +1,3 @@
-import type { StatementSync } from "node:sqlite";
-import { DatabaseSync } from "node:sqlite";
 import { text } from "node:stream/consumers";
 
 import type {
@@ -10,20 +8,22 @@ import type {
   ZSqlStatement,
 } from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
+import Database from "better-sqlite3";
 
 /**
- * The `node:sqlite` handle wrapped by a {@link ZSqlStatement} from
+ * The `better-sqlite3` statement wrapped by a {@link ZSqlStatement} from
  * {@link ZDatabaseSqlite.sql}. It belongs to the connection that prepared it.
  */
-export type ZSqliteHandle = StatementSync;
+export type ZSqliteHandle = Database.Statement;
 
 /**
- * Opens one SQLite connection using Node's synchronous SQLite driver.
+ * Opens one SQLite connection using the better-sqlite3 driver.
  * Statements run synchronously and report results or errors through promises.
+ *
  * Call {@link ZDatabaseSqlite.close} when finished.
  */
 export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
-  private readonly _client: DatabaseSync;
+  private readonly _client: Database.Database;
 
   /**
    * Initializes a new instance of this object.
@@ -36,8 +36,11 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
    *        An error if SQLite cannot open the database.
    */
   public constructor(options: IZDatabaseOptions = {}) {
-    const { url = ":memory:", timeout } = options;
-    this._client = new DatabaseSync(url, { timeout });
+    const { url = ":memory:", timeout = 5000 } = options;
+    this._client = new Database(url, { timeout });
+    // Every integer result is read as bigint so row fields keep a
+    // deterministic type and out-of-range integers never lose precision.
+    this._client.defaultSafeIntegers();
   }
 
   /**
@@ -65,7 +68,9 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
 
   /** {@inheritdoc IZDatabaseRelational.exec} */
   public exec(stream: NodeJS.ReadableStream): Promise<void> {
-    return this._try(async () => this._client.exec(await text(stream)));
+    return this._try(async () => {
+      this._client.exec(await text(stream));
+    });
   }
 
   /** {@inheritDoc IZDatabaseRelational.query} */
@@ -73,7 +78,14 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     sql: ZSqlStatement<ZSqliteHandle>,
     params: ZDatabaseParameters = [],
   ): Promise<T[]> {
-    return this._try(() => {
+    return this._try(async () => {
+      if (!sql.handle.reader) {
+        // This is not a read query, so run the query for its side effects
+        // and return an empty array.
+        await this.run(sql, params);
+        return [];
+      }
+
       const result = Array.isArray(params)
         ? sql.handle.all(...params)
         : sql.handle.all(params);
