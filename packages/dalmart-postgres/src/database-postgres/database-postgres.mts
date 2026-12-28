@@ -9,7 +9,7 @@ import type {
   ZSqlStatement,
 } from "@zthun/dalmart-db";
 import { ZDatabaseMigrationPostgrator } from "@zthun/dalmart-db";
-import { createError } from "@zthun/helpful-fn";
+import { createError, firstDefined } from "@zthun/helpful-fn";
 import { Pool, Query, TypeOverrides, types } from "pg";
 
 /**
@@ -109,7 +109,8 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
   ): Promise<number> {
     return this._try(async () => {
       const result = await this._pool.query(sql.handle, [...params]);
-      return result.command === "SELECT" ? 0 : (result.rowCount ?? 0);
+      const rowCount = firstDefined(0, result.rowCount);
+      return result.command === "SELECT" ? 0 : rowCount;
     });
   }
 
