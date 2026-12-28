@@ -76,7 +76,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
   ): Promise<T[]> {
     return this._try(async () => {
       if (!sql.handle.reader) {
-        // This is not a read query, so run the query for it's side effects
+        // This is not a read query, so run the query for its side effects
         // and return an empty array.
         await this.run(sql, params);
         return [];
