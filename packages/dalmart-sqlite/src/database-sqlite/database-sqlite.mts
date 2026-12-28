@@ -90,10 +90,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
         return [];
       }
 
-      const result = Array.isArray(params)
-        ? sql.handle.all(...params)
-        : sql.handle.all(params);
-
+      const result = sql.handle.all(...params);
       return result as T[];
     });
   }
@@ -104,10 +101,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     params: ZDatabaseParameters = [],
   ): Promise<number> {
     return this._try(() => {
-      const { changes } = Array.isArray(params)
-        ? sql.handle.run(...params)
-        : sql.handle.run(params);
-
+      const { changes } = sql.handle.run(...params);
       return Number(changes);
     });
   }
