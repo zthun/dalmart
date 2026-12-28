@@ -2,25 +2,48 @@ import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
 import { Readable } from "node:stream";
 
+import type { IZDatabaseRelational } from "@zthun/dalmart-db";
 import { describe, expect, it, onTestFinished } from "vitest";
 
-import { ZDatabaseSqlite } from "./database-sqlite.mjs";
+/**
+ * Configures {@link ZDatabaseRelationalTest}.
+ */
+export interface ZDatabaseRelationalTestOptions {
+  /**
+   * Creates the database under test for each test. The suite prepares the
+   * schema and seed data before each test and calls `close` when the test
+   * finishes when the target provides one.
+   */
+  createTestTarget: () => IZDatabaseRelational & { close?: () => void };
+}
 
-describe("Sqlite", () => {
+/**
+ * Registers the shared relational database tests for an adapter. The suite
+ * covers preparing statements, executing scripts, reading rows, and writing
+ * rows through {@link IZDatabaseRelational}.
+ *
+ * Wrap the call in a `describe` block that names the adapter so test reports
+ * identify the implementation under test.
+ *
+ * @param options -
+ *        The factory that creates the database under test.
+ */
+export function ZDatabaseRelationalTest(
+  options: ZDatabaseRelationalTestOptions,
+): void {
   const createTestTarget = async () => {
-    const dirname = import.meta.dirname;
-    const target = new ZDatabaseSqlite();
-    onTestFinished(() => target.close());
+    const target = options.createTestTarget();
+    onTestFinished(() => target.close?.());
 
+    const dirname = import.meta.dirname;
     const create = "../../__test/migrations/20261219001.do.create-database.sql";
     const path = resolve(dirname, create);
     const script = createReadStream(path, { encoding: "utf-8" });
-
     await target.exec(script);
 
     const insert = `
-        INSERT INTO pokemon (id, name) 
-        VALUES (?, ?), (?, ?), (?, ?)`;
+          INSERT INTO pokemon (id, name) 
+          VALUES (?, ?), (?, ?), (?, ?)`;
 
     const params = [1n, "bulbasaur", 2n, "ivysaur", 3n, "venusaur"];
     await target.run(await target.sql(insert), params);
@@ -47,9 +70,10 @@ describe("Sqlite", () => {
       // Arrange.
       const target = await createTestTarget();
       const naughty = `SELECT * from pokemon_type`;
+      const stream = Readable.from(naughty);
 
       // Act.
-      const actual = target.exec(Readable.from(naughty));
+      const actual = target.exec(stream);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
@@ -211,4 +235,4 @@ describe("Sqlite", () => {
       await expect(actual).rejects.toThrow(Error);
     });
   });
-});
+}
