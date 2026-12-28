@@ -1,12 +1,5 @@
-import type {
-  IZDatabaseDocument,
-  IZDatabaseDocumentCollection,
-  IZDatabaseOptions,
-} from "@zthun/dalmart-db";
-import {
-  ZDatabaseDocumentCollectionBuilder,
-  ZDatabaseOptionsBuilder,
-} from "@zthun/dalmart-db";
+import type { IZDatabaseDocument, IZDatabaseOptions } from "@zthun/dalmart-db";
+import { ZDatabaseOptionsBuilder } from "@zthun/dalmart-db";
 import { createGuid } from "@zthun/helpful-fn";
 import type { IZDataRequest, IZFilter } from "@zthun/helpful-query";
 import type { Collection, Document, MongoClientOptions } from "mongodb";
@@ -64,10 +57,7 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
   }
 
   /** {@inheritDoc IZDatabaseDocument.count} */
-  public count(
-    source: string | IZDatabaseDocumentCollection,
-    scope?: IZFilter,
-  ): Promise<number> {
+  public count(source: string, scope?: IZFilter): Promise<number> {
     return this._do(source, async (docs: Collection<any>) => {
       const aggregate: Document[] = this._createCullAggregate(source, scope);
       aggregate.push({ $group: { _id: null, n: { $sum: 1 } } });
@@ -143,10 +133,7 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
   }
 
   /** {@inheritDoc IZDatabaseDocument.read} */
-  public read<T>(
-    source: string | IZDatabaseDocumentCollection,
-    request?: IZDataRequest,
-  ): Promise<T[]> {
+  public read<T>(source: string, request?: IZDataRequest): Promise<T[]> {
     return this._do(source, async (docs: Collection<any>) => {
       const aggregate: any[] = this._createCullAggregate(
         source,
@@ -177,27 +164,8 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
     });
   }
 
-  private _createCullAggregate(
-    source: string | IZDatabaseDocumentCollection,
-    filter?: IZFilter,
-  ): Document[] {
+  private _createCullAggregate(source: string, filter?: IZFilter): Document[] {
     const aggregate: Document[] = [];
-
-    const _source =
-      typeof source === "string"
-        ? new ZDatabaseDocumentCollectionBuilder(source).build()
-        : source;
-
-    _source.join.forEach((j) =>
-      aggregate.push({
-        $lookup: {
-          from: j.target,
-          localField: j.local,
-          foreignField: j.foreign,
-          as: j.as,
-        },
-      }),
-    );
 
     if (filter) {
       aggregate.push({ $match: toFilter(filter) });
@@ -207,7 +175,7 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
   }
 
   private async _do<T>(
-    collection: string | IZDatabaseDocumentCollection,
+    collection: string,
     fn: (col: Collection) => Promise<T>,
   ) {
     const options: MongoClientOptions = {};
@@ -219,12 +187,10 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
     const client = new MongoClient(this.$url, options);
 
     try {
-      const name =
-        typeof collection === "string" ? collection : collection.name;
       const connection = client.connect();
       const conn = await connection;
       const db = conn.db(this.$database);
-      const col = db.collection(name);
+      const col = db.collection(collection);
       const res: T = await fn(col);
       return res;
     } finally {
