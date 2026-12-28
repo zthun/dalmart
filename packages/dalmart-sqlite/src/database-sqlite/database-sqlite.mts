@@ -78,7 +78,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
       if (!sql.handle.reader) {
         // This is not a read query, so run the query for it's side effects
         // and return an empty array.
-        await this.run(sql);
+        await this.run(sql, params);
         return [];
       }
 
