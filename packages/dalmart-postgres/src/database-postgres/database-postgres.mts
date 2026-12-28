@@ -10,16 +10,11 @@ import type {
 } from "@zthun/dalmart-db";
 import { ZDatabaseMigrationPostgrator } from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
-import { Pool } from "pg";
+import { Pool, Query, TypeOverrides, types } from "pg";
 
 /**
- * Opens one PostgreSQL connection pool using the pg driver. Statements carry
- * the SQL text as their handle because PostgreSQL has no client-side prepare
- * step; bind values only when executing.
- *
- * PostgreSQL only supports positional parameters supplied as an array. Named
- * parameters are rejected with an error until they are removed from the
- * interface entirely.
+ * Opens a PostgreSQL pool and reads integer columns as bigint. Statements
+ * retain their validated SQL text so any pooled connection can execute them.
  *
  * Call {@link ZDatabasePostgres.close} when finished.
  */
@@ -34,13 +29,15 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
    * @param options -
    *        Set `url` to a PostgreSQL connection string. `database` and
    *        `timeout` configure the pool.
-   * @param pool -
-   *        Use an existing pool instead of building one from `options`. Unit
-   *        tests use this to run against an embedded PGlite database.
    */
   public constructor(options: IZDatabaseOptions = {}) {
     this._options = options;
+    const parsers = new TypeOverrides();
+    parsers.setTypeParser(types.builtins.INT2, BigInt);
+    parsers.setTypeParser(types.builtins.INT4, BigInt);
+    parsers.setTypeParser(types.builtins.INT8, BigInt);
     this._pool = new Pool({
+      types: parsers,
       connectionString: options.url,
       database: options.database,
       connectionTimeoutMillis: options.timeout,
@@ -66,7 +63,25 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
 
   /** {@inheritDoc IZDatabaseRelational.sql} */
   public sql(query: string): Promise<ZSqlStatement<string>> {
-    return this._try(() => ({ handle: query }));
+    return this._try(async () => {
+      const client = await this._pool.connect();
+      try {
+        // Send Parse and Sync only. Bind and Execute belong to query/run.
+        await new Promise<void>((resolve, reject) => {
+          const statement = new Query(query, (error) =>
+            error ? reject(error) : resolve(),
+          );
+          statement.submit = (connection) => {
+            connection.parse({ name: "", text: query, types: [] }, true);
+            connection.sync();
+          };
+          client.query(statement);
+        });
+        return { handle: query };
+      } finally {
+        client.release();
+      }
+    });
   }
 
   /** {@inheritdoc IZDatabaseRelational.exec} */
@@ -82,14 +97,8 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
     params: ZDatabaseParameters = [],
   ): Promise<T[]> {
     return this._try(async () => {
-      if (!Array.isArray(params)) {
-        throw new Error(
-          "PostgreSQL only supports positional parameters supplied as an array. Named parameters are not supported.",
-        );
-      }
-
-      const result = await this._pool.query(sql.handle, params);
-      return result.rows as T[];
+      const result = await this._pool.query<T>(sql.handle, [...params]);
+      return result.rows;
     });
   }
 
@@ -99,13 +108,7 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
     params: ZDatabaseParameters = [],
   ): Promise<number> {
     return this._try(async () => {
-      if (!Array.isArray(params)) {
-        throw new Error(
-          "PostgreSQL only supports positional parameters supplied as an array. Named parameters are not supported.",
-        );
-      }
-
-      const result = await this._pool.query(sql.handle, params);
+      const result = await this._pool.query(sql.handle, [...params]);
       return result.command === "SELECT" ? 0 : (result.rowCount ?? 0);
     });
   }

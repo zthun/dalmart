@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS types (
 );
 
 CREATE TABLE IF NOT EXISTS pokemon_types (
-  pokemon_id INTEGER REFERENCES pokemon(id),
+  pokemon_id BIGINT REFERENCES pokemon(id),
   type_id INTEGER REFERENCES types(id),
   PRIMARY KEY (pokemon_id, type_id)
 );
