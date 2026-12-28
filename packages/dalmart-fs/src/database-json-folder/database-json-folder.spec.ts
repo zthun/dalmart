@@ -2,10 +2,7 @@ import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import type { IZDatabaseOptions } from "@zthun/dalmart-db";
-import {
-  ZDatabaseDocumentCollectionBuilder,
-  ZDatabaseOptionsBuilder,
-} from "@zthun/dalmart-db";
+import { ZDatabaseOptionsBuilder } from "@zthun/dalmart-db";
 import type { IZBrand } from "@zthun/helpful-brands";
 import { ZBrandKnown } from "@zthun/helpful-brands";
 import { createGuid } from "@zthun/helpful-fn";
@@ -123,30 +120,6 @@ describe("ZDatabaseJsonFolder", () => {
       const target = createTestTarget();
       // Act.
       const actual = target.read("any");
-      // Assert.
-      await expect(actual).rejects.toBeTruthy();
-    });
-
-    it("should reject with not support for a join set while reading", async () => {
-      // Arrange.
-      const collection = new ZDatabaseDocumentCollectionBuilder(databaseBrands)
-        .join(databaseBrands, "owner", "_id", "owners")
-        .build();
-      const target = createTestTarget();
-      // Act.
-      const actual = target.read(collection);
-      // Assert.
-      await expect(actual).rejects.toBeTruthy();
-    });
-
-    it("should reject with not support for a join set while counting", async () => {
-      // Arrange.
-      const collection = new ZDatabaseDocumentCollectionBuilder(databaseBrands)
-        .join(databaseBrands, "owner", "_id", "owners")
-        .build();
-      const target = createTestTarget();
-      // Act.
-      const actual = target.count(collection);
       // Assert.
       await expect(actual).rejects.toBeTruthy();
     });

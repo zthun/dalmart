@@ -1,11 +1,7 @@
 import { accessSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 
-import type {
-  IZDatabaseDocument,
-  IZDatabaseDocumentCollection,
-  IZDatabaseOptions,
-} from "@zthun/dalmart-db";
+import type { IZDatabaseDocument, IZDatabaseOptions } from "@zthun/dalmart-db";
 import { createGuid } from "@zthun/helpful-fn";
 import type {
   IZDataRequest,
@@ -60,10 +56,7 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
    *        The promise rejects if a collection descriptor includes a `join`
    *        array or the root path is missing.
    */
-  public async count(
-    source: string | IZDatabaseDocumentCollection,
-    scope?: IZFilter,
-  ): Promise<number> {
+  public async count(source: string, scope?: IZFilter): Promise<number> {
     const dataSource = this._read(source);
     const request = new ZDataRequestBuilder().filter(scope).build();
     return dataSource.count(request);
@@ -193,10 +186,7 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
    *        The promise rejects if a collection descriptor includes a `join`
    *        array or the root path is missing.
    */
-  public async read<T>(
-    source: string | IZDatabaseDocumentCollection,
-    request?: IZDataRequest,
-  ): Promise<T[]> {
+  public async read<T>(source: string, request?: IZDataRequest): Promise<T[]> {
     const dataSource = this._read<T>(source);
     const _request = request || new ZDataRequestBuilder().build();
     return dataSource.retrieve(_request);
@@ -243,28 +233,18 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
     return resolve(folder, `${_id}.json`);
   }
 
-  private _read<T>(
-    source: string | IZDatabaseDocumentCollection,
-  ): IZDataSource<T> {
-    const _source = typeof source === "string" ? source : source.name;
-
-    if (typeof source === "object" && source.join != null) {
-      throw new Error(
-        "Joins with a file system document database are currently not supported",
-      );
+  private _read<T>(source: string): IZDataSource<T> {
+    if (Object.prototype.hasOwnProperty.call(this._sources, source)) {
+      return this._sources[source];
     }
 
-    if (Object.prototype.hasOwnProperty.call(this._sources, _source)) {
-      return this._sources[_source];
-    }
-
-    const path = this._folder(_source);
+    const path = this._folder(source);
     const files = sync(`${path}/**/*.json`);
     const contents = files.map((f) => tryReadJson<T>(f));
-    this._sources[_source] = new ZDataSourceStatic<T>(
+    this._sources[source] = new ZDataSourceStatic<T>(
       contents,
       this._staticOptions,
     );
-    return this._sources[_source];
+    return this._sources[source];
   }
 }
