@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.8.0](https://github.com/zthun/dalmart/compare/v1.7.10...v1.8.0) (2026-12-28)
+
+### Features
+
+- dalmart-sqlite now uses better-sqlite3 ([f4f88cf](https://github.com/zthun/dalmart/commit/f4f88cf43859cc9b5a6a778285df415dbf1feee0))
+
 ## [1.7.10](https://github.com/zthun/dalmart/compare/v1.7.9...v1.7.10) (2026-12-28)
 
 **Note:** Version bump only for package @zthun/dalmart
