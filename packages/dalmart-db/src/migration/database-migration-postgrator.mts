@@ -1,10 +1,9 @@
 import { Readable } from "node:stream";
 
-import type {
-  IZDatabaseMigration,
-  IZDatabaseRelational,
-} from "@zthun/dalmart-db";
 import Postgrator from "postgrator";
+
+import type { IZDatabaseRelational } from "../database/database-relational.mjs";
+import type { IZDatabaseMigration } from "./database-migration.mjs";
 
 /**
  * Postgrator migrator options.
