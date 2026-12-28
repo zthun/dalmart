@@ -1,21 +1,24 @@
 import { ZDatabaseRelationalTest } from "@zthun/dalmart-test";
 import { PostgresMemoryServer } from "postgres-memory-server";
-import { describe, onTestFinished } from "vitest";
+import { afterEach, beforeEach, describe } from "vitest";
 
 import { ZDatabasePostgres } from "./database-postgres.mjs";
 
 describe("Postgres", () => {
-  // PGlite stands in for a PostgreSQL server in unit tests. The pg pool talks
-  // to it through the node-postgres integration.
-  const createTestTarget = async () => {
-    const database = "dalmart";
-    const server = await PostgresMemoryServer.create({ database });
-    const url = server.getUri();
+  const database = "dalmart";
 
-    onTestFinished(() => server.stop());
+  let server: PostgresMemoryServer;
 
-    return new ZDatabasePostgres({ url, database });
-  };
+  beforeEach(async () => {
+    server = await PostgresMemoryServer.create();
+  });
+
+  afterEach(async () => {
+    await server.stop();
+  });
+
+  const createTestTarget = () =>
+    new ZDatabasePostgres({ url: server.getUri(), database });
 
   ZDatabaseRelationalTest({ createTestTarget });
 });
