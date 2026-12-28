@@ -22,7 +22,7 @@ describe("Sqlite", () => {
         INSERT INTO pokemon (id, name) 
         VALUES (?, ?), (?, ?), (?, ?)`;
 
-    const params = [1, "bulbasaur", 2, "ivysaur", 3, "venusaur"];
+    const params = [1n, "bulbasaur", 2n, "ivysaur", 3n, "venusaur"];
     await target.run(await target.sql(insert), params);
 
     return target;
@@ -93,9 +93,9 @@ describe("Sqlite", () => {
 
       // Assert.
       expect(actual).toEqual([
-        { id: 1, name: "bulbasaur" },
-        { id: 2, name: "ivysaur" },
-        { id: 3, name: "venusaur" },
+        { id: 1n, name: "bulbasaur" },
+        { id: 2n, name: "ivysaur" },
+        { id: 3n, name: "venusaur" },
       ]);
     });
 
@@ -111,6 +111,36 @@ describe("Sqlite", () => {
 
       // Assert.
       expect(actual).toEqual([]);
+    });
+
+    it("should read an integer that exceeds the safe range as a bigint", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const sql = await target.sql("SELECT ? AS id");
+
+      // Act.
+      const [actual] = await target.query(sql, [9007199254740993n]);
+
+      // Assert.
+      expect(actual["id"]).toBe(9007199254740993n);
+    });
+
+    it("should read back an out-of-range integer written from a bigint parameter", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const insert = await target.sql(`
+        INSERT INTO pokemon (id, name) 
+        VALUES (?, ?)`);
+      await target.run(insert, [9007199254740993n, "ganymede"]);
+
+      // Act.
+      const [actual] = await target.query(
+        await target.sql("SELECT id FROM pokemon WHERE name = ?"),
+        ["ganymede"],
+      );
+
+      // Assert.
+      expect(actual["id"]).toBe(9007199254740993n);
     });
   });
 
