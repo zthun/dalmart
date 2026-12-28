@@ -24,8 +24,10 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-angular": "^21.3.0",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "^5.1.2",
     "@zthun/janitor-eslint-config": "^21.4.2",
     "@zthun/janitor-ts-config": "^21.3.3",

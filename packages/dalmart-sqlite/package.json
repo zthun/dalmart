@@ -33,7 +33,7 @@
     "postgrator": "^8.0.1"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0",
+    "@zthun/dalmart-test": "^1.8.0",
     "@zthun/janitor-ts-config": "^21.3.3",
     "@zthun/janitor-vite": "^21.4.2",
     "typescript": "^6.0.3",
