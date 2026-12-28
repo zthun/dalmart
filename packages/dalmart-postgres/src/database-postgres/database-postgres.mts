@@ -26,6 +26,7 @@ import { Pool } from "pg";
 export class ZDatabasePostgres implements IZDatabaseRelational<string> {
   private readonly _options: IZDatabaseOptions;
   private readonly _pool: Pool;
+  public readonly driver = "pg";
 
   /**
    * Initializes a new instance of this object.

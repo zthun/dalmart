@@ -44,6 +44,11 @@ export interface ZSqlStatement<THandle = unknown> {
  */
 export interface IZDatabaseRelational<THandle = unknown> {
   /**
+   * The name of the driver for this relational database.
+   */
+  readonly driver: string;
+
+  /**
    * Gets the appropriate implementation of a migration that can be
    * used to migrate data between schema versions.
    *

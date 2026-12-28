@@ -26,6 +26,7 @@ export type ZSqliteHandle = Database.Statement;
  */
 export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
   private readonly _client: Database.Database;
+  public readonly driver = "sqlite3";
 
   /**
    * Initializes a new instance of this object.
@@ -43,14 +44,6 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     // Every integer result is read as bigint so row fields keep a
     // deterministic type and out-of-range integers never lose precision.
     this._client.defaultSafeIntegers();
-  }
-
-  /**
-   * Closes the connection and discards any in-memory database.
-   */
-  public close(): Promise<void> {
-    this._client.close();
-    return Promise.resolve();
   }
 
   private async _try<R>(doFn: () => R | Promise<R>) {
@@ -117,5 +110,13 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
 
       return Number(changes);
     });
+  }
+
+  /**
+   * Closes the connection and discards any in-memory database.
+   */
+  public close(): Promise<void> {
+    this._client.close();
+    return Promise.resolve();
   }
 }
