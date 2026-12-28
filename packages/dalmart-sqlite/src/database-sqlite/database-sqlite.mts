@@ -26,6 +26,8 @@ export type ZSqliteHandle = Database.Statement;
  */
 export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
   private readonly _client: Database.Database;
+
+  /** {@inheritDoc IZDatabaseRelational.driver} */
   public readonly driver = "sqlite3";
 
   /**
@@ -33,7 +35,8 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
    *
    * @param options -
    *        Set `url` to a database file path or omit it for a private
-   *        in-memory database. `timeout` sets the lock wait in milliseconds.
+   *        in-memory database. `timeout` sets the lock wait in milliseconds
+   *        and defaults to 5000.
    *
    * @throws
    *        An error if SQLite cannot open the database.
@@ -54,7 +57,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     }
   }
 
-  /** {@inheritdoc IZDatabaseRelations.migrator} */
+  /** {@inheritDoc IZDatabaseRelational.migrator} */
   public migrator(migrations: string): IZDatabaseMigration {
     return new ZDatabaseMigrationPostgrator(this, {
       migrations,
@@ -70,7 +73,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     });
   }
 
-  /** {@inheritdoc IZDatabaseRelational.exec} */
+  /** {@inheritDoc IZDatabaseRelational.exec} */
   public exec(stream: NodeJS.ReadableStream): Promise<void> {
     return this._try(async () => {
       this._client.exec(await text(stream));
@@ -106,9 +109,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     });
   }
 
-  /**
-   * Closes the connection and discards any in-memory database.
-   */
+  /** {@inheritDoc IZDatabaseRelational.close} */
   public close(): Promise<void> {
     this._client.close();
     return Promise.resolve();

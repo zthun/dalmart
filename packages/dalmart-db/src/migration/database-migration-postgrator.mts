@@ -6,23 +6,22 @@ import type { IZDatabaseRelational } from "../database/database-relational.mjs";
 import type { IZDatabaseMigration } from "./database-migration.mjs";
 
 /**
- * Postgrator migrator options.
+ * Configures Postgrator for an existing relational database.
  */
 export interface IZPostgratorMigrationOptions {
+  /** The SQL dialect used to manage the migration history table. */
   driver: "sqlite3" | "pg";
+  /** The database name used for PostgreSQL metadata queries. */
   database?: string;
+  /** File glob for the numbered scripts to load when calling `migrate`. */
   migrations?: string;
 }
 
 /**
- * Runs Postgrator migrations on an existing relational database connections and records
- * applied versions in `__dalmart_migrations`.
+ * Runs Postgrator migrations and records applied versions in `__dalmart_migrations`.
  *
- * This version of the migrator is decoupled from the adapter drivers.  You can use this
- * but if you do, you are responsible for matching the driver to the database implementation.
- *
- * A better approach is to construct one of these from the {@link IZDatabaseRelational.migration}
- * factory which will give you a migration object that will successfully migrate for you.
+ * Prefer {@link IZDatabaseRelational.migrator} to select the matching driver.
+ * When constructing this class directly, match `driver` to the supplied adapter.
  */
 export class ZDatabaseMigrationPostgrator implements IZDatabaseMigration {
   private _migrator: Postgrator;
@@ -30,13 +29,11 @@ export class ZDatabaseMigrationPostgrator implements IZDatabaseMigration {
   /**
    * Initializes a new instance of this object.
    *
-   * @param driver -
-   *        The database driver.
-   * @param migrations -
-   *        File glob matching numbered scripts such as `1.do.create.sql`
-   *        and `1.undo.create.sql`.
    * @param _db -
    *        The open connection to migrate. The caller owns the connection.
+   * @param options -
+   *        The driver, database name, and glob matching scripts such as
+   *        `1.do.create.sql` and `1.undo.create.sql`.
    */
   public constructor(
     private _db: IZDatabaseRelational,
@@ -68,12 +65,12 @@ export class ZDatabaseMigrationPostgrator implements IZDatabaseMigration {
     });
   }
 
-  /** @inheritdoc  */
+  /** {@inheritDoc IZDatabaseMigration.migrate} */
   public async migrate(version: string = "max"): Promise<void> {
     await this._migrator.migrate(version);
   }
 
-  /** @inheritdoc */
+  /** {@inheritDoc IZDatabaseMigration.version} */
   public async version(): Promise<bigint> {
     return BigInt(await this._migrator.getDatabaseVersion());
   }

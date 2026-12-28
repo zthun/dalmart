@@ -53,8 +53,7 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
    *        A promise that resolves to the number of matching documents.
    *
    * @throws
-   *        The promise rejects if a collection descriptor includes a `join`
-   *        array or the root path is missing.
+   *        The promise rejects if the root path is missing or counting fails.
    */
   public async count(source: string, scope?: IZFilter): Promise<number> {
     const dataSource = this._read(source);
@@ -183,8 +182,7 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
    *        A promise that resolves to the requested documents.
    *
    * @throws
-   *        The promise rejects if a collection descriptor includes a `join`
-   *        array or the root path is missing.
+   *        The promise rejects if the root path is missing or retrieval fails.
    */
   public async read<T>(source: string, request?: IZDataRequest): Promise<T[]> {
     const dataSource = this._read<T>(source);

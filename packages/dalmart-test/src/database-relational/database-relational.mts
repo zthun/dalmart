@@ -22,9 +22,9 @@ import { describe, expect, it, onTestFinished } from "vitest";
  */
 export interface ZDatabaseRelationalTestOptions {
   /**
-   * Creates the database under test for each test. The suite prepares the
-   * schema and seed data before each test and calls `close` when the test
-   * finishes when the target provides one.
+   * Supplies a fresh, isolated database for each test, directly or through
+   * a promise. The suite migrates and seeds it, then calls `close` at teardown.
+   * A rejected factory promise fails the test.
    */
   createTestTarget: () => Promise<IZDatabaseRelational> | IZDatabaseRelational;
 }
@@ -32,7 +32,7 @@ export interface ZDatabaseRelationalTestOptions {
 /**
  * Registers the shared relational database tests for an adapter. The suite
  * covers preparing statements, executing scripts, reading rows, and writing
- * rows through {@link IZDatabaseRelational}.
+ * rows, and applying and undoing migrations through {@link IZDatabaseRelational}.
  *
  * Wrap the call in a `describe` block that names the adapter so test reports
  * identify the implementation under test.

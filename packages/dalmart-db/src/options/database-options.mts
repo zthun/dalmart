@@ -14,8 +14,8 @@ export interface IZDatabaseOptions {
   url?: string;
 
   /**
-   * The timeout in milliseconds for server selection or
-   *  waiting for a database lock.
+   * How long to wait in milliseconds for server selection,
+   * server connection, or database lock.
    */
   timeout?: number;
 }
@@ -55,7 +55,7 @@ export class ZDatabaseOptionsBuilder {
   }
 
   /**
-   * Sets the timeout for server selection or lock contention.
+   * Sets the adapter's connection, server selection, or lock timeout.
    *
    * @param val -
    *        The timeout in milliseconds.

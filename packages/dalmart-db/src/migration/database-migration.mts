@@ -8,15 +8,17 @@ export interface IZDatabaseMigration {
    * The promise rejects if a migration fails.
    *
    * @param version -
-   *        The target schema version. Omit it to apply all pending migrations.
+   *        The target version as a string. Omit it to apply all pending
+   *        migrations or pass `"0"` to undo all applied migrations.
    */
   migrate(version?: string): Promise<void>;
 
   /**
-   * The current version of the database.
+   * Reads the current schema version.
    *
    * @returns
-   *        The current numeric version of the database.
+   *        A promise that resolves to the latest applied version or `0n`
+   *        if none are applied. It rejects if the version cannot be read.
    */
   version(): Promise<bigint>;
 }

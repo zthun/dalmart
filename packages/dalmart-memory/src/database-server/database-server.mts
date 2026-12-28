@@ -12,7 +12,7 @@ export interface IZDatabaseServer<TDatabase> {
    *
    * @returns
    *        A promise that resolves to `true` when the server reports that it
-   *        is running.
+   *        is running. It rejects if the status check fails.
    */
   running(): Promise<boolean>;
   /**
@@ -23,7 +23,7 @@ export interface IZDatabaseServer<TDatabase> {
    *        uses.
    *
    * @returns
-   *        A promise that resolves to the client.
+   *        A promise that resolves to the client or rejects if startup fails.
    */
   start(options?: IZDatabaseOptions): Promise<TDatabase>;
   /**
@@ -32,7 +32,8 @@ export interface IZDatabaseServer<TDatabase> {
    * @returns
    *        A promise that resolves to `true` when the server reports that it
    *        has stopped.
-   *        A server that stays available returns `false`.
+   *        A server that stays available returns `false`. The promise
+   *        rejects if shutdown or cleanup fails.
    */
   stop(): Promise<boolean>;
 }

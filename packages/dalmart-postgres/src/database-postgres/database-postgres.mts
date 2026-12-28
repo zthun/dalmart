@@ -21,14 +21,17 @@ import { Pool, Query, TypeOverrides, types } from "pg";
 export class ZDatabasePostgres implements IZDatabaseRelational<string> {
   private readonly _options: IZDatabaseOptions;
   private readonly _pool: Pool;
+
+  /** {@inheritDoc IZDatabaseRelational.driver} */
   public readonly driver = "pg";
 
   /**
    * Initializes a new instance of this object.
    *
    * @param options -
-   *        Set `url` to a PostgreSQL connection string. `database` and
-   *        `timeout` configure the pool.
+   *        Set `url` to a PostgreSQL connection string, `database` to the
+   *        database name for the pool and migrations, and `timeout` to the
+   *        connection timeout in milliseconds.
    */
   public constructor(options: IZDatabaseOptions = {}) {
     this._options = options;
@@ -84,7 +87,7 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
     });
   }
 
-  /** {@inheritdoc IZDatabaseRelational.exec} */
+  /** {@inheritDoc IZDatabaseRelational.exec} */
   public exec(stream: NodeJS.ReadableStream): Promise<void> {
     return this._try(async () => {
       await this._pool.query(await text(stream));
@@ -114,6 +117,7 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
     });
   }
 
+  /** {@inheritDoc IZDatabaseRelational.close} */
   public async close(): Promise<void> {
     await this._pool.end();
   }

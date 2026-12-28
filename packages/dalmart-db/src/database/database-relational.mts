@@ -6,12 +6,9 @@ import type { IZDatabaseMigration } from "../migration/database-migration.mjs";
 export type ZDatabaseRow = Record<string, any>;
 
 /**
- * An array binds values in placeholder order. An object binds values by name.
+ * Positional values for `query` and `run`. Use `?` placeholders in SQLite
+ * or `$1`, `$2`, and so on in PostgreSQL. The driver determines valid values.
  * Placeholders represent values, not table names, column names, or SQL syntax.
- *
- * Object keys are the bare parameter name without a driver prefix. A key that
- * includes a prefix such as `:` does not bind, and adapters reject it. Write
- * the key as `id`, not `:id`, even when the SQL placeholder is `:id`.
  */
 export type ZDatabaseParameters = readonly unknown[];
 
@@ -20,8 +17,8 @@ export type ZDatabaseParameters = readonly unknown[];
  * Pass the statement to `query` or `run` on the connection that prepared it.
  *
  * @typeParam THandle -
- *            The adapter's native statement type. Defaults to `unknown` so
- *            clients can use the statement without depending on the driver.
+ *        The adapter's statement type. Defaults to `unknown` so clients
+ *        can use the statement without depending on the driver.
  */
 export interface ZSqlStatement<THandle = unknown> {
   /**
@@ -34,8 +31,8 @@ export interface ZSqlStatement<THandle = unknown> {
  * Executes SQL scripts and parameterized statements against a relational database.
  *
  * @typeParam THandle -
- *            The handle type wrapped by {@link ZSqlStatement}. Leave it as
- *            `unknown` unless you need access to driver-specific operations.
+ *        The handle type wrapped by {@link ZSqlStatement}. Leave it as
+ *        `unknown` unless you need access to driver-specific operations.
  */
 export interface IZDatabaseRelational<THandle = unknown> {
   /**
@@ -44,16 +41,13 @@ export interface IZDatabaseRelational<THandle = unknown> {
   readonly driver: string;
 
   /**
-   * Gets the appropriate implementation of a migration that can be
-   * used to migrate data between schema versions.
+   * Creates a schema migrator for this database without running any scripts.
    *
    * @param migrations -
-   *        Where the migration scripts live.
+   *        A file glob matching numbered migration scripts.
    *
    * @returns
-   *        A migration object that can be used to migrate
-   *        schemas across versions for the given database
-   *        implementation.
+   *        A migrator configured for this adapter's driver.
    */
   migrator(migrations: string): IZDatabaseMigration;
 
@@ -119,7 +113,7 @@ export interface IZDatabaseRelational<THandle = unknown> {
   ): Promise<number>;
 
   /**
-   * Closes the connection to the database.
+   * Releases the connection or pool. The promise rejects if shutdown fails.
    */
   close(): Promise<void>;
 }

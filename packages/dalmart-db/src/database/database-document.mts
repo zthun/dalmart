@@ -14,7 +14,8 @@ export interface IZDatabaseDocument {
    *        collection.
    *
    * @returns
-   *        A promise that resolves to the number of matching documents.
+   *        A promise that resolves to the number of matching documents or
+   *        rejects if the collection cannot be queried.
    */
   count(source: string, scope?: IZFilter): Promise<number>;
 
@@ -29,7 +30,8 @@ export interface IZDatabaseDocument {
    *
    * @returns
    *        A promise that resolves to the inserted documents, including any
-   *        generated identifiers.
+   *        generated identifiers. It rejects if insertion fails, for example
+   *        because an identifier already exists.
    */
   create<T>(source: string, template: T[]): Promise<T[]>;
 
@@ -46,7 +48,7 @@ export interface IZDatabaseDocument {
    *
    * @returns
    *        A promise that resolves to the number of documents the backend
-   *        reports as updated.
+   *        reports as updated. It rejects if the changes cannot be applied.
    */
   update<T>(
     source: string,
@@ -64,7 +66,8 @@ export interface IZDatabaseDocument {
    *        entire collection.
    *
    * @returns
-   *        A promise that resolves to the requested documents.
+   *        A promise that resolves to the requested documents or rejects
+   *        if the query fails.
    */
   read<T>(source: string, request?: IZDataRequest): Promise<T[]>;
 
@@ -78,7 +81,8 @@ export interface IZDatabaseDocument {
    *        collection.
    *
    * @returns
-   *        A promise that resolves to the number of deleted documents.
+   *        A promise that resolves to the number of deleted documents or
+   *        rejects if deletion fails.
    */
   delete(source: string, scope?: IZFilter): Promise<number>;
 }
