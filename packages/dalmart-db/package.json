@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@zthun/janitor-ts-config": "^21.3.3",
-    "@zthun/janitor-vite": "^21.3.3",
+    "@zthun/janitor-vite": "^21.4.2",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",

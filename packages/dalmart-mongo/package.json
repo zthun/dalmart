@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@zthun/janitor-ts-config": "^21.3.3",
-    "@zthun/janitor-vite": "^21.3.3",
+    "@zthun/janitor-vite": "^21.4.2",
     "mongodb-memory-server": "^12.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
