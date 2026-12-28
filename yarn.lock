@@ -3368,6 +3368,7 @@ __metadata:
     "@zthun/helpful-query": "npm:^11.3.4"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
+    kysely: "npm:^0.29.10"
     lodash-es: "npm:^4.18.1"
     postgrator: "npm:^8.0.1"
     typescript: "npm:^6.0.3"
@@ -3403,7 +3404,7 @@ __metadata:
     "@zthun/helpful-query": "npm:^11.3.4"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
-    glob: "npm:^15.0.16"
+    glob: "npm:^15.0.17"
     lodash-es: "npm:^4.18.1"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.6"
@@ -5617,7 +5618,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^15.0.16, glob@npm:^15.0.9":
+"glob@npm:^15.0.17":
+  version: 15.0.17
+  resolution: "glob@npm:15.0.17"
+  dependencies:
+    minimatch: "npm:^11.0.28"
+    path-scurry: "npm:^4.1.6"
+  checksum: 10c0/52b5b4fee72f08d2b2c5cad6974bf8d7886fe8ad847f104767f133eda590832ba6bf9ed0eb0176e1802619629253c1cf3ae161819d80f538c1477cdec8223208
+  languageName: node
+  linkType: hard
+
+"glob@npm:^15.0.9":
   version: 15.0.16
   resolution: "glob@npm:15.0.16"
   dependencies:
