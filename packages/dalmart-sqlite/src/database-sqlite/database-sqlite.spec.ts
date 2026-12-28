@@ -128,5 +128,31 @@ describe("Sqlite", () => {
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
     });
+
+    it("should return the total number of rows affected", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const sql = await target.sql(`
+        INSERT INTO pokemon (id, name) 
+        VALUES (4, 'squirtle')`);
+
+      // Act.
+      const actual = await target.run(sql);
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should return 0 for a select statement", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const sql = await target.sql("SELECT * FROM pokemon");
+
+      // Act.
+      const actual = await target.run(sql);
+
+      // Assert.
+      expect(actual).toEqual(0);
+    });
   });
 });
