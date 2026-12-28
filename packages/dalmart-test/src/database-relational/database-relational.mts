@@ -31,7 +31,7 @@ export function ZDatabaseRelationalTest(
   options: ZDatabaseRelationalTestOptions,
 ): void {
   const dirname = import.meta.dirname;
-  const scripts = "../../__test/migrations/20261219001.do.create-database.sql";
+  const scripts = "../../__test/migrations/*.sql";
   const migrations = resolve(dirname, scripts);
 
   const createTestTarget = async () => {
@@ -237,22 +237,20 @@ export function ZDatabaseRelationalTest(
   });
 
   describe("Migrate", () => {
-    const query = "SELECT * from __dalmart_migrations";
-
     describe("Forward", () => {
       it("should migrate the database and add the necessary tables", async () => {
         // Arrange.
         const target = await createTestTarget();
         const migrator = target.migrator(migrations);
+        const expected = 20261228001n;
 
         // Act.
         await migrator.migrate("0");
         await migrator.migrate();
-        const sql = await target.sql(query);
-        const [actual] = await target.query(sql);
+        const actual = await migrator.version();
 
         // Assert.
-        expect(actual.version).toEqual(0n);
+        expect(actual).toEqual(expected);
       });
     });
 
@@ -264,11 +262,10 @@ export function ZDatabaseRelationalTest(
 
         // Act.
         await migrator.migrate("0");
-        const sql = await target.sql(query);
-        const actual = await target.query(sql);
+        const actual = await migrator.version();
 
         // Assert.
-        expect(actual.length).toEqual(0);
+        expect(actual).toEqual(0n);
       });
     });
   });
