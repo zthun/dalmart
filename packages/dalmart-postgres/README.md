@@ -5,12 +5,11 @@ implements the `IZDatabaseRelational` contract from `@zthun/dalmart-db`: it
 opens a connection pool, prepares statements, executes scripts, runs schema
 migrations through Postgrator, and binds positional parameters.
 
-PostgreSQL only supports positional parameters supplied as an array. `query` and
-`run` reject named parameters with an error until named parameters are removed
-from the interface entirely.
+Use Node.js with access to a PostgreSQL database. Pass values for `$1`, `$2`,
+and subsequent placeholders as an array. Integer columns return as `bigint`.
 
-Unit tests run the adapter against an embedded PGlite database through the
-node-postgres integration, so no PostgreSQL server is required to test it.
+The shared tests start a temporary PostgreSQL server for each test using
+`postgres-memory-server`.
 
 ## Installation
 
@@ -29,10 +28,22 @@ yarn add @zthun/dalmart-postgres
 ```ts
 import { ZDatabasePostgres } from "@zthun/dalmart-postgres";
 
-const db = new ZDatabasePostgres({ url: "postgres://localhost/dalmart" });
-
-const sql = await db.sql("SELECT id, name FROM pokemon WHERE id = $1");
-const rows = await db.query(sql, [1]);
-
-db.close();
+const db = new ZDatabasePostgres({
+  url: "postgres://localhost/dalmart",
+  database: "dalmart",
+});
+try {
+  const sql = await db.sql("SELECT $1::bigint AS id, $2::text AS name");
+  const rows = await db.query<{ id: bigint; name: string }>(sql, [
+    1n,
+    "bulbasaur",
+  ]);
+  console.log(rows[0]); // { id: 1n, name: "bulbasaur" }
+} finally {
+  await db.close();
+}
 ```
+
+For [schema migrations](../dalmart-db/src/migration/README.md), pass a glob to
+`db.migrator("migrations/*.sql")` and call `await migrator.migrate()` on the
+returned object before running queries that depend on the schema.

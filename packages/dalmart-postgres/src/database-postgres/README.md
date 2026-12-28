@@ -4,9 +4,9 @@ Use `ZDatabasePostgres` to run SQL against a PostgreSQL server through the `pg`
 driver. The adapter opens a connection pool, prepares statements, executes
 scripts, and binds positional parameters to reads and writes.
 
-PostgreSQL only supports positional parameters supplied as an array. Named
-parameters are not supported: `query` and `run` reject them with an error until
-named parameters are removed from the interface entirely.
+Use `$1`, `$2`, and so on for placeholders and pass an array of values to
+`query` or `run`. The adapter reads `smallint`, `integer`, and `bigint` columns
+as JavaScript `bigint` values.
 
 ## Exports
 
@@ -17,15 +17,12 @@ named parameters are removed from the interface entirely.
 ## Behavior
 
 The constructor accepts `IZDatabaseOptions`: set `url` to a PostgreSQL
-connection string, and use `database` and `timeout` to configure the pool. An
-optional second argument replaces the pool with an existing one; unit tests use
-this to run against an embedded PGlite database.
+connection string, `database` to the database name, and `timeout` to the
+connection timeout in milliseconds.
 
-PostgreSQL has no client-side prepare step, so the statement handle is the SQL
-text itself. `query` returns the result rows and `run` returns the affected row
-count, reporting `0` for `SELECT` statements. `exec` runs a script from a
-readable stream. `migrator` builds a Postgrator migration for the adapter. Call
-`close` to end the pool when finished.
-
-The shared relational tests in `@zthun/dalmart-test` run against this adapter
-through PGlite in unit tests.
+`sql` asks PostgreSQL to parse the statement without executing it, then releases
+the client. The handle contains SQL text so any pooled connection can execute
+it. `query` returns the result rows and `run` returns the affected row count,
+reporting `0` for `SELECT` statements. `exec` runs a script from a readable
+stream. Use [`migrator`](../../../dalmart-db/src/migration/README.md) for schema
+changes. Call `await db.close()` to end the pool when finished.

@@ -5,8 +5,9 @@ database. The adapter opens and closes a client for each operation. Set `url`
 and `database` to choose the connection and database. Set `timeout` to configure
 server selection in milliseconds.
 
-Reads and counts accept a collection descriptor to apply left outer joins before
-filtering. Reads also support sorting and pagination.
+Pass a collection name to each operation. `count` accepts a filter directly;
+`read` accepts a request with a filter, sort order, and one-based page and page
+size. `update` returns the number of documents actually modified.
 
 ## Exports
 

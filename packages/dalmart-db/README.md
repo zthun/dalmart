@@ -18,6 +18,7 @@ The document example directly imports query builders from
 ## Features
 
 - [Database interfaces](./src/database/README.md)
+- [Schema migrations](./src/migration/README.md)
 - [Database options](./src/options/README.md)
 
 ## Relational Database
@@ -32,7 +33,7 @@ executing the query.
 ```ts
 import type { IZDatabaseRelational } from "@zthun/dalmart-db";
 
-type Pokemon = { id: number; name: string };
+type Pokemon = { id: bigint; name: string };
 
 export async function findPokemon(db: IZDatabaseRelational, name: string) {
   const select = await db.sql("SELECT id, name FROM pokemon WHERE name = ?");
@@ -45,8 +46,12 @@ affected row count. For a script, pass a Node.js readable stream to `exec`. See
 the [SQLite example](../dalmart-sqlite/README.md#read-and-write-rows) for both
 operations.
 
-Use `IZDatabaseMigration` for schema changes. Call `migrate()` for the latest
-version or `migrate(version)` for a specific target.
+Both SQLite and PostgreSQL return integer columns as `bigint`. PostgreSQL uses
+numbered placeholders such as `$1` instead of `?`.
+
+Call `db.migrator("migrations/*.sql")` to get an `IZDatabaseMigration`. Use
+`migrate()` for the latest version, `migrate("1")` for a specific target, and
+`version()` to read the current version as a `bigint`.
 
 ## Document Database
 
@@ -60,10 +65,9 @@ Omitting the filter updates or deletes all documents in the collection.
 
 Dalmart uses request, filter, and sort types from `@zthun/helpful-query` to
 provide a common API across implementations. Reads accept a data request for
-filtering, sorting, and pagination. Counts accept a filter. MongoDB supports
-collection descriptors for joins, but `IZDatabaseDocumentCollection` is
-deprecated. For new code that needs joins, use a relational database. Pass a
-string collection name for the JSON folder backend.
+filtering, sorting, and pagination. Counts accept a filter. Both MongoDB and the
+JSON folder adapter take a string collection name. Use a relational adapter for
+SQL joins.
 
 ### Document Database Example
 
@@ -147,8 +151,9 @@ export class PokemonService {
 The `IZDatabaseMemory` interface represents key-value storage, including Redis,
 browser local and session storage, localForage, and JSON files. It provides
 `read`, `upsert`, and `delete` operations. Reading a missing key returns `null`
-unless you supply a fallback. Whether the adapter saves the fallback depends on
-the backend. Deleting without a key clears all keys in the underlying store.
+unless you supply a fallback. Redis, Web Storage, and localForage save a
+non-null fallback. The JSON file adapter returns it without writing the file.
+Deleting without a key clears all keys in the underlying store.
 
 ### Memory Database Example
 
