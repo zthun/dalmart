@@ -29,6 +29,7 @@
     "@zthun/helpful-fn": "^11.3.4",
     "@zthun/helpful-query": "^11.3.4",
     "better-sqlite3": "^13.2.0",
+    "kysely": "^0.29.10",
     "lodash-es": "^4.18.1"
   },
   "devDependencies": {
