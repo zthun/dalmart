@@ -9,7 +9,7 @@ Pass the same connection to `ZDatabaseSqliteMigrate` to manage its schema.
 | --------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
 | [`ZDatabaseSqlite`](./database-sqlite.mts)                | Class      | Opens a SQLite connection, executes scripts, and binds parameters to reads and writes. |
 | [`ZDatabaseSqliteMigrate`](./database-sqlite-migrate.mts) | Class      | Applies or undoes versioned scripts with Postgrator.                                   |
-| [`ZSqliteHandle`](./database-sqlite.mts)                  | Type alias | The `node:sqlite` `StatementSync` wrapped by a prepared statement.                     |
+| [`ZSqliteHandle`](./database-sqlite.mts)                  | Type alias | The `better-sqlite3` statement wrapped by a prepared statement.                        |
 
 ## Statements and Transactions
 
