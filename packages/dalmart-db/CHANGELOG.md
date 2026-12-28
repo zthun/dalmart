@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.0.0](https://github.com/zthun/dalmart/compare/v1.8.0...v2.0.0) (2026-12-28)
+
+### Code Refactoring
+
+- remove object parameters ([f772ea8](https://github.com/zthun/dalmart/commit/f772ea84505756f9a2388503ec5f2d5be16bae2d))
+
+### Features
+
+- database relational now exposes close ([219d29c](https://github.com/zthun/dalmart/commit/219d29cd2dfa544e737a9acfa4a245e2ff062bb8))
+- database-relational now acts as a factory for its migration ([c1a7962](https://github.com/zthun/dalmart/commit/c1a7962eafc267e1ccb990e11e5b5d5d2cd98b6c))
+- document collection joins are no longer supported ([eb65ace](https://github.com/zthun/dalmart/commit/eb65ace045f425e323e979859206277b8312d86f))
+- postgrator implementation has been moved to dalmart-db ([a5bb972](https://github.com/zthun/dalmart/commit/a5bb972460b34d1733e8949208187a5e4d69ada9))
+- relational databases now expose their drivers ([b8fd842](https://github.com/zthun/dalmart/commit/b8fd8423293ba72e1a0aaa0fe2f38d52dee32181))
+
+### BREAKING CHANGES
+
+- document collection joins are no longer supported. Use a relational database for related data.
+- parameters now must be an array. This is to support sqlite and postgres and future database drivers.
+
 # [1.8.0](https://github.com/zthun/dalmart/compare/v1.7.10...v1.8.0) (2026-12-28)
 
 **Note:** Version bump only for package @zthun/dalmart-db

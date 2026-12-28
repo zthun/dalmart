@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.0.0](https://github.com/zthun/dalmart/compare/v1.8.0...v2.0.0) (2026-12-28)
+
+### Code Refactoring
+
+- class, ZDatabaseSqliteMigrate has been removed ([fa31f6d](https://github.com/zthun/dalmart/commit/fa31f6dec5cca77c48c39248e818ab122dd55e2a))
+
+### Features
+
+- database relational now exposes close ([219d29c](https://github.com/zthun/dalmart/commit/219d29cd2dfa544e737a9acfa4a245e2ff062bb8))
+- database-relational now acts as a factory for its migration ([c1a7962](https://github.com/zthun/dalmart/commit/c1a7962eafc267e1ccb990e11e5b5d5d2cd98b6c))
+- postgrator implementation has been moved to dalmart-db ([a5bb972](https://github.com/zthun/dalmart/commit/a5bb972460b34d1733e8949208187a5e4d69ada9))
+- relational databases now expose their drivers ([b8fd842](https://github.com/zthun/dalmart/commit/b8fd8423293ba72e1a0aaa0fe2f38d52dee32181))
+
+### BREAKING CHANGES
+
+- ZDatabaseSqliteMigrate has been removed. Use ZDatabaseSqlite.migrator instead
+
 # [1.8.0](https://github.com/zthun/dalmart/compare/v1.7.10...v1.8.0) (2026-12-28)
 
 ### Features

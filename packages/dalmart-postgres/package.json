@@ -1,6 +1,6 @@
 {
   "name": "@zthun/dalmart-postgres",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "description": "A database interface to PostgreSQL",
   "author": "Anthony Bonta",
   "license": "MIT",
@@ -25,12 +25,12 @@
     "access": "public"
   },
   "dependencies": {
-    "@zthun/dalmart-db": "^1.8.0",
+    "@zthun/dalmart-db": "^2.0.0",
     "@zthun/helpful-fn": "^11.3.4",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@zthun/dalmart-test": "^1.8.0",
+    "@zthun/dalmart-test": "^2.0.0",
     "@zthun/janitor-ts-config": "^21.3.3",
     "@zthun/janitor-vite": "^21.4.2",
     "postgres-memory-server": "^0.3.0",

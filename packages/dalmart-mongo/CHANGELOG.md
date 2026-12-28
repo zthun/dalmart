@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.0.0](https://github.com/zthun/dalmart/compare/v1.8.0...v2.0.0) (2026-12-28)
+
+### Build System
+
+- remove join support ([fff3acb](https://github.com/zthun/dalmart/commit/fff3acb2d02b6957f6bf94859b5290dd1618ea5f))
+
+### BREAKING CHANGES
+
+- database mongo no longer supports joins
+
 # [1.8.0](https://github.com/zthun/dalmart/compare/v1.7.10...v1.8.0) (2026-12-28)
 
 **Note:** Version bump only for package @zthun/dalmart-mongo
