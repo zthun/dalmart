@@ -1,4 +1,3 @@
-import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
 import { Readable } from "node:stream";
 
@@ -31,15 +30,16 @@ export interface ZDatabaseRelationalTestOptions {
 export function ZDatabaseRelationalTest(
   options: ZDatabaseRelationalTestOptions,
 ): void {
+  const dirname = import.meta.dirname;
+  const scripts = "../../__test/migrations/20261219001.do.create-database.sql";
+  const migrations = resolve(dirname, scripts);
+
   const createTestTarget = async () => {
     const target = options.createTestTarget();
     onTestFinished(() => target.close?.());
 
-    const dirname = import.meta.dirname;
-    const create = "../../__test/migrations/20261219001.do.create-database.sql";
-    const path = resolve(dirname, create);
-    const script = createReadStream(path, { encoding: "utf-8" });
-    await target.exec(script);
+    const migration = target.migrator(migrations);
+    await migration.migrate();
 
     const insert = `
           INSERT INTO pokemon (id, name) 
@@ -233,6 +233,43 @@ export function ZDatabaseRelationalTest(
 
       // Assert.
       await expect(actual).rejects.toThrow(Error);
+    });
+  });
+
+  describe("Migrate", () => {
+    const query = "SELECT * from __dalmart_migrations";
+
+    describe("Forward", () => {
+      it("should migrate the database and add the necessary tables", async () => {
+        // Arrange.
+        const target = await createTestTarget();
+        const migrator = target.migrator(migrations);
+
+        // Act.
+        await migrator.migrate("0");
+        await migrator.migrate();
+        const sql = await target.sql(query);
+        const [actual] = await target.query(sql);
+
+        // Assert.
+        expect(actual.version).toEqual(0n);
+      });
+    });
+
+    describe("Backward", () => {
+      it("should revert the migrations", async () => {
+        // Arrange.
+        const target = await createTestTarget();
+        const migrator = target.migrator(migrations);
+
+        // Act.
+        await migrator.migrate("0");
+        const sql = await target.sql(query);
+        const actual = await target.query(sql);
+
+        // Assert.
+        expect(actual.length).toEqual(0);
+      });
     });
   });
 }
