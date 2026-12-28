@@ -17,16 +17,18 @@ without defining an ORM model schema.
 
 ## Packages
 
-| Package                                                          | Purpose                                                                       |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [`@zthun/dalmart-db`](./packages/dalmart-db/README.md)           | Database and migration interfaces, SQL parameter types, and options builders. |
-| [`@zthun/dalmart-sqlite`](./packages/dalmart-sqlite/README.md)   | SQLite for Node.js with parameterized SQL and Postgrator migrations.          |
-| [`@zthun/dalmart-mongo`](./packages/dalmart-mongo/README.md)     | MongoDB document database with support for collection joins.                  |
-| [`@zthun/dalmart-redis`](./packages/dalmart-redis/README.md)     | Redis key-value database for JSON values.                                     |
-| [`@zthun/dalmart-fs`](./packages/dalmart-fs/README.md)           | Key-value storage in one JSON file and document storage in folders.           |
-| [`@zthun/dalmart-storage`](./packages/dalmart-storage/README.md) | Key-value storage through browser local storage or session storage.           |
-| [`@zthun/dalmart-forage`](./packages/dalmart-forage/README.md)   | Browser key-value storage through localForage.                                |
-| [`@zthun/dalmart-memory`](./packages/dalmart-memory/README.md)   | Temporary MongoDB and in-memory key-value servers for testing.                |
+| Package                                                            | Purpose                                                                       |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| [`@zthun/dalmart-db`](./packages/dalmart-db/README.md)             | Database and migration interfaces, SQL parameter types, and options builders. |
+| [`@zthun/dalmart-sqlite`](./packages/dalmart-sqlite/README.md)     | SQLite for Node.js with parameterized SQL and Postgrator migrations.          |
+| [`@zthun/dalmart-postgres`](./packages/dalmart-postgres/README.md) | PostgreSQL stub adapter; operations report `Not yet implemented` for now.     |
+| [`@zthun/dalmart-mongo`](./packages/dalmart-mongo/README.md)       | MongoDB document database with support for collection joins.                  |
+| [`@zthun/dalmart-redis`](./packages/dalmart-redis/README.md)       | Redis key-value database for JSON values.                                     |
+| [`@zthun/dalmart-fs`](./packages/dalmart-fs/README.md)             | Key-value storage in one JSON file and document storage in folders.           |
+| [`@zthun/dalmart-storage`](./packages/dalmart-storage/README.md)   | Key-value storage through browser local storage or session storage.           |
+| [`@zthun/dalmart-forage`](./packages/dalmart-forage/README.md)     | Browser key-value storage through localForage.                                |
+| [`@zthun/dalmart-memory`](./packages/dalmart-memory/README.md)     | Temporary MongoDB and in-memory key-value servers for testing.                |
+| [`@zthun/dalmart-test`](./packages/dalmart-test/README.md)         | Private reusable test suites that validate the database adapters.             |
 
 ## License
 

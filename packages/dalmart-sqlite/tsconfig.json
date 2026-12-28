@@ -3,7 +3,8 @@
   "extends": ["@zthun/janitor-ts-config/base", "@zthun/janitor-ts-config/node"],
   "compilerOptions": {
     "paths": {
-      "@zthun/dalmart-db": ["../dalmart-db/src/index.mts"]
+      "@zthun/dalmart-db": ["../dalmart-db/src/index.mts"],
+      "@zthun/dalmart-test": ["../dalmart-test/src/index.mts"]
     },
     "types": ["node"]
   },

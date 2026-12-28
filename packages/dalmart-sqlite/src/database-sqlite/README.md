@@ -61,13 +61,3 @@ import { createReadStream } from "node:fs";
 
 await db.exec(createReadStream("schema.sql"));
 ```
-
-## Schema Versions
-
-Give each migration a numeric version and matching `do` and `undo` scripts. See
-the
-[creation script](../../__test/migrations/20261219001.do.create-database.sql)
-and [undo script](../../__test/migrations/20261219001.undo.create-database.sql).
-Postgrator records applied versions in `__dalmart_migrations`. When targeting an
-earlier version, it runs the available undo scripts above that version in
-descending order. `migrate("0")` leaves the tracking table in place.
