@@ -98,6 +98,20 @@ describe("Sqlite", () => {
         { id: 3, name: "venusaur" },
       ]);
     });
+
+    it("should return an empty list of rows if a non read query is given", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const sql = await target.sql(`
+        INSERT INTO pokemon (id, name) 
+        VALUES (4, 'squirtle')`);
+
+      // Act.
+      const actual = await target.query(sql);
+
+      // Assert.
+      expect(actual).toEqual([]);
+    });
   });
 
   describe("Run", () => {
