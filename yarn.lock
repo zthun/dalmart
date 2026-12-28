@@ -909,10 +909,59 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@electric-sql/pglite@npm:^0.6.4":
-  version: 0.6.4
-  resolution: "@electric-sql/pglite@npm:0.6.4"
-  checksum: 10c0/98be612a794e53141af23a89afeb15543a7e81fa798112607866287798fc0a2a50e3fd3eb0f5129aa349847fef28fe9c65078e1d4fab8ad08dda4b01569373ca
+"@embedded-postgres/darwin-arm64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/darwin-arm64@npm:18.3.0-beta.17"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/darwin-x64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/darwin-x64@npm:18.3.0-beta.17"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-arm64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-arm64@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-arm@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-arm@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=arm
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-ia32@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-ia32@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=ia32
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-ppc64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-ppc64@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=ppc64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-x64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-x64@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/windows-x64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/windows-x64@npm:18.3.0-beta.17"
+  conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
@@ -3404,12 +3453,13 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-postgres@workspace:packages/dalmart-postgres"
   dependencies:
-    "@electric-sql/pglite": "npm:^0.6.4"
     "@zthun/dalmart-db": "npm:^1.8.0"
     "@zthun/dalmart-test": "npm:^1.8.0"
+    "@zthun/helpful-fn": "npm:^11.3.4"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
     pg: "npm:^8.23.1"
+    postgres-memory-server: "npm:^0.3.0"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
@@ -3754,6 +3804,13 @@ __metadata:
     estree-walker: "npm:^3.0.3"
     js-tokens: "npm:^10.0.2"
   checksum: 10c0/c5af2c60d9c6aba6f9cfdbfb6db7b2fe23af213522851c4602f3e722f6a4e8a3e4ce3280e96690e27fda468debc0bbc4f00bbc45efc9db1910da285961a3bedc
+  languageName: node
+  linkType: hard
+
+"async-exit-hook@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "async-exit-hook@npm:2.0.1"
+  checksum: 10c0/81407a440ef0aab328df2369f1a9d957ee53e9a5a43e3b3dcb2be05151a68de0e4ff5e927f4718c88abf85800731f5b3f69a47a6642ce135f5e7d43ca0fce41d
   languageName: node
   linkType: hard
 
@@ -4588,6 +4645,41 @@ __metadata:
   bin:
     ejs: bin/cli.js
   checksum: 10c0/7791e4d621e1c050b4310b87b75b43bb18de20cbe4560ee4640693ec052a19ae884df838ed4e391c26ec25530af90b58c35a3465462b6b1734e4b084ce45f872
+  languageName: node
+  linkType: hard
+
+"embedded-postgres@npm:^18.3.0-beta.16":
+  version: 18.3.0-beta.17
+  resolution: "embedded-postgres@npm:18.3.0-beta.17"
+  dependencies:
+    "@embedded-postgres/darwin-arm64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/darwin-x64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-arm": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-arm64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-ia32": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-ppc64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-x64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/windows-x64": "npm:^18.3.0-beta.17"
+    async-exit-hook: "npm:^2.0.1"
+    pg: "npm:^8.7.3"
+  dependenciesMeta:
+    "@embedded-postgres/darwin-arm64":
+      optional: true
+    "@embedded-postgres/darwin-x64":
+      optional: true
+    "@embedded-postgres/linux-arm":
+      optional: true
+    "@embedded-postgres/linux-arm64":
+      optional: true
+    "@embedded-postgres/linux-ia32":
+      optional: true
+    "@embedded-postgres/linux-ppc64":
+      optional: true
+    "@embedded-postgres/linux-x64":
+      optional: true
+    "@embedded-postgres/windows-x64":
+      optional: true
+  checksum: 10c0/807f8799511122ce7310644634ff3a3475829db47dffc2a91c5dc7e7dde1a8fe4b8ad67843527d377d5d81e9ac4feed61da812759d799294c167a768e1451094
   languageName: node
   linkType: hard
 
@@ -8025,7 +8117,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pg@npm:^8.23.1":
+"pg@npm:^8.20.0, pg@npm:^8.23.1, pg@npm:^8.7.3":
   version: 8.23.1
   resolution: "pg@npm:8.23.1"
   dependencies:
@@ -8157,6 +8249,18 @@ __metadata:
   dependencies:
     xtend: "npm:^4.0.0"
   checksum: 10c0/c1734c3cb79e7f22579af0b268a463b1fa1d084e742a02a7a290c4f041e349456f3bee3b4ee0bb3f226828597f7b76deb615c1b857db9a742c45520100456272
+  languageName: node
+  linkType: hard
+
+"postgres-memory-server@npm:^0.3.0":
+  version: 0.3.0
+  resolution: "postgres-memory-server@npm:0.3.0"
+  dependencies:
+    embedded-postgres: "npm:^18.3.0-beta.16"
+    pg: "npm:^8.20.0"
+  bin:
+    postgres-memory-server: dist/cli.js
+  checksum: 10c0/0b06c28f70113dd25486217e9247cc7af7b0183488ac1c9c07210f690ee368908958f2ea64af10076c87c4edf32ce82bd2a63813e9231ff73dc42b1eaad2a3a4
   languageName: node
   linkType: hard
 
