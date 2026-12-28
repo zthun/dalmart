@@ -60,6 +60,8 @@ safe range are never silently rounded.
 - Pass `await db.sql(text)` instead of SQL text as the first argument to
   `query`.
 - Pass `Readable.from(script)` or a file stream to `exec`.
+- Use bare names for named binding keys. A key that includes a `:` prefix, such
+  as `{ ":id": 1 }`, rejects instead of binding. Write `{ id: 1 }`.
 
 Each `run` executes one statement. See
 [SQLite Database](./src/database-sqlite/README.md) for statement reuse, explicit

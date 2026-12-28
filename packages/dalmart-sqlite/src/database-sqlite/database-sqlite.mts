@@ -20,9 +20,6 @@ export type ZSqliteHandle = Database.Statement;
  * Opens one SQLite connection using the better-sqlite3 driver.
  * Statements run synchronously and report results or errors through promises.
  *
- * Integer results are always returned as `bigint`, so fields have a
- * deterministic type and out-of-range integers never lose precision.
- *
  * Call {@link ZDatabaseSqlite.close} when finished.
  */
 export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {

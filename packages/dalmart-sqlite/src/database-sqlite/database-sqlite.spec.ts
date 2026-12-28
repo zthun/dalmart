@@ -142,6 +142,18 @@ describe("Sqlite", () => {
       // Assert.
       expect(actual["id"]).toBe(9007199254740993n);
     });
+
+    it("should reject a named binding that includes a ':' prefix", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const sql = await target.sql("SELECT :id AS id");
+
+      // Act.
+      const actual = target.query(sql, { ":id": 7 });
+
+      // Assert.
+      await expect(actual).rejects.toThrow(Error);
+    });
   });
 
   describe("Run", () => {
@@ -183,6 +195,20 @@ describe("Sqlite", () => {
 
       // Assert.
       expect(actual).toEqual(0);
+    });
+
+    it("should reject a named binding that includes a ':' prefix", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const sql = await target.sql(`
+        INSERT INTO pokemon (id, name) 
+        VALUES (:id, :name)`);
+
+      // Act.
+      const actual = target.run(sql, { ":id": 83, name: "bulbasaur" });
+
+      // Assert.
+      await expect(actual).rejects.toThrow(Error);
     });
   });
 });

@@ -18,7 +18,9 @@ statement to `query` or `run` and reuse it on the same open connection.
 
 Pass an array for `?` placeholders or an object for named placeholders such as
 `:id` each time you call `query` or `run`. Bind values only; table and column
-names belong in the SQL.
+names belong in the SQL. Named binding keys are the bare parameter name, such as
+`id`, and never include the `:` prefix. A prefixed key such as `:id` does not
+bind, so `query` and `run` reject it instead of reporting a missing parameter.
 
 `sql` rejects if SQLite cannot prepare the statement, for example if a table is
 missing. `query` and `run` reject on binding or execution errors, such as a
