@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type {
+  IZDatabaseMigration,
   IZDatabaseOptions,
   IZDatabaseRelational,
   ZDatabaseParameters,
@@ -26,6 +27,11 @@ export class ZDatabasePostgres implements IZDatabaseRelational {
    */
   public constructor(options: IZDatabaseOptions = {}) {
     this._options = options;
+  }
+
+  /** {@inheritDoc IZDatabaseRelational.migrator} */
+  public migrator(migrations: string): IZDatabaseMigration {
+    throw new Error("Not yet implemented");
   }
 
   /** {@inheritDoc IZDatabaseRelational.sql} */
