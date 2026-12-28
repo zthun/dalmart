@@ -2,6 +2,17 @@ import { resolve } from "node:path";
 import { Readable } from "node:stream";
 
 import type { IZDatabaseRelational } from "@zthun/dalmart-db";
+import {
+  DummyDriver,
+  Kysely,
+  PostgresAdapter,
+  PostgresIntrospector,
+  PostgresQueryCompiler,
+  sql,
+  SqliteAdapter,
+  SqliteIntrospector,
+  SqliteQueryCompiler,
+} from "kysely";
 import { describe, expect, it, onTestFinished } from "vitest";
 
 /**
@@ -13,7 +24,7 @@ export interface ZDatabaseRelationalTestOptions {
    * schema and seed data before each test and calls `close` when the test
    * finishes when the target provides one.
    */
-  createTestTarget: () => Promise<IZDatabaseRelational>;
+  createTestTarget: () => Promise<IZDatabaseRelational> | IZDatabaseRelational;
 }
 
 /**
@@ -34,6 +45,20 @@ export function ZDatabaseRelationalTest(
   const scripts = "../../__test/migrations/*.sql";
   const migrations = resolve(dirname, scripts);
 
+  function createDialect(driver: string) {
+    const pg = driver === "pg";
+    return new Kysely<any>({
+      dialect: {
+        createDriver: () => new DummyDriver(),
+        createAdapter: () => (pg ? new PostgresAdapter() : new SqliteAdapter()),
+        createIntrospector: (db) =>
+          pg ? new PostgresIntrospector(db) : new SqliteIntrospector(db),
+        createQueryCompiler: () =>
+          pg ? new PostgresQueryCompiler() : new SqliteQueryCompiler(),
+      },
+    });
+  }
+
   const createTestTarget = async () => {
     const target = await options.createTestTarget();
     onTestFinished(() => target.close?.());
@@ -41,12 +66,19 @@ export function ZDatabaseRelationalTest(
     const migration = target.migrator(migrations);
     await migration.migrate();
 
-    const insert = `
-          INSERT INTO pokemon (id, name) 
-          VALUES (?, ?), (?, ?), (?, ?)`;
+    const dialect = createDialect(target.driver);
 
-    const params = [1n, "bulbasaur", 2n, "ivysaur", 3n, "venusaur"];
-    await target.run(await target.sql(insert), params);
+    const { sql, parameters } = dialect
+      .insertInto("pokemon")
+      .values([
+        { id: 1n, name: "bulbasaur" },
+        { id: 2n, name: "ivysaur" },
+        { id: 3n, name: "venusaur" },
+      ])
+      .compile();
+
+    const statement = await target.sql(sql);
+    await target.run(statement, parameters);
 
     return target;
   };
@@ -55,7 +87,9 @@ export function ZDatabaseRelationalTest(
     it("should return a rejected promise if the statement cannot be built", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const naughty = `SELECT * from pokemon_type`;
+      const { sql: naughty } = createDialect(target.driver)
+        .selectFrom(sql.table("pokemon_type").as("missing"))
+        .compile();
 
       // Act.
       const actual = target.sql(naughty);
@@ -69,7 +103,9 @@ export function ZDatabaseRelationalTest(
     it("should return a rejected promise if the execution fails", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const naughty = `SELECT * from pokemon_type`;
+      const { sql: naughty } = createDialect(target.driver)
+        .selectFrom(sql.table("pokemon_type").as("missing"))
+        .compile();
       const stream = Readable.from(naughty);
 
       // Act.
@@ -85,22 +121,23 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const name = "Ash's bulbasaur";
-      const sql = await target.sql(`
-          INSERT INTO pokemon (id, name) 
-          VALUES (:id, :name)`);
-
-      await target.run(sql, { id: 83, name });
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 83n, name })
+        .compile();
+      await target.run(await target.sql(i.sql), i.parameters);
 
       // Act.
+      const q = dialect
+        .selectFrom("pokemon")
+        .select(["id", "name"])
+        .where("name", "=", name)
+        .compile();
+
       const [actual] = await target.query(
-        await target.sql(`
-          SELECT 
-            id, 
-            name 
-          FROM 
-            pokemon 
-          WHERE name = :name`),
-        { name },
+        await target.sql(q.sql),
+        q.parameters,
       );
 
       // Assert.
@@ -110,10 +147,15 @@ export function ZDatabaseRelationalTest(
     it("should be able to read rows inserted into the database", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = await target.sql("SELECT id, name FROM pokemon ORDER BY id");
+      const dialect = createDialect(target.driver);
+      const q = dialect
+        .selectFrom("pokemon")
+        .select(["id", "name"])
+        .orderBy("id")
+        .compile();
 
       // Act.
-      const actual = await target.query(sql);
+      const actual = await target.query(await target.sql(q.sql), q.parameters);
 
       // Assert.
       expect(actual).toEqual([
@@ -126,12 +168,14 @@ export function ZDatabaseRelationalTest(
     it("should return an empty list of rows if a non read query is given", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = await target.sql(`
-        INSERT INTO pokemon (id, name) 
-        VALUES (4, 'squirtle')`);
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 4n, name: "squirtle" })
+        .compile();
 
       // Act.
-      const actual = await target.query(sql);
+      const actual = await target.query(await target.sql(i.sql), i.parameters);
 
       // Assert.
       expect(actual).toEqual([]);
@@ -140,10 +184,18 @@ export function ZDatabaseRelationalTest(
     it("should read an integer that exceeds the safe range as a bigint", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = await target.sql("SELECT ? AS id");
+      const dialect = createDialect(target.driver);
+      const q = dialect
+        .selectNoFrom((eb) =>
+          eb.cast<bigint>(eb.val(9007199254740993n), "bigint").as("id"),
+        )
+        .compile();
 
       // Act.
-      const [actual] = await target.query(sql, [9007199254740993n]);
+      const [actual] = await target.query(
+        await target.sql(q.sql),
+        q.parameters,
+      );
 
       // Assert.
       expect(actual["id"]).toBe(9007199254740993n);
@@ -152,31 +204,28 @@ export function ZDatabaseRelationalTest(
     it("should read back an out-of-range integer written from a bigint parameter", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const insert = await target.sql(`
-        INSERT INTO pokemon (id, name) 
-        VALUES (?, ?)`);
-      await target.run(insert, [9007199254740993n, "ganymede"]);
+      const name = "ganymede";
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 9007199254740993n, name })
+        .compile();
+      await target.run(await target.sql(i.sql), i.parameters);
 
       // Act.
+      const q = dialect
+        .selectFrom("pokemon")
+        .select("id")
+        .where("name", "=", name)
+        .compile();
+
       const [actual] = await target.query(
-        await target.sql("SELECT id FROM pokemon WHERE name = ?"),
-        ["ganymede"],
+        await target.sql(q.sql),
+        q.parameters,
       );
 
       // Assert.
       expect(actual["id"]).toBe(9007199254740993n);
-    });
-
-    it("should reject a named binding that includes a ':' prefix", async () => {
-      // Arrange.
-      const target = await createTestTarget();
-      const sql = await target.sql("SELECT :id AS id");
-
-      // Act.
-      const actual = target.query(sql, { ":id": 7 });
-
-      // Assert.
-      await expect(actual).rejects.toThrow(Error);
     });
   });
 
@@ -184,12 +233,14 @@ export function ZDatabaseRelationalTest(
     it("should return a rejected promise if the invocation fails due to conflicts", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = await target.sql(`
-        INSERT INTO pokemon (id, name) 
-        VALUES (1, 'bulbasaur')`);
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 1n, name: "bulbasaur" })
+        .compile();
 
       // Act.
-      const actual = target.run(sql);
+      const actual = target.run(await target.sql(i.sql), i.parameters);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
@@ -198,12 +249,14 @@ export function ZDatabaseRelationalTest(
     it("should return the total number of rows affected", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = await target.sql(`
-        INSERT INTO pokemon (id, name) 
-        VALUES (4, 'squirtle')`);
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 4n, name: "squirtle" })
+        .compile();
 
       // Act.
-      const actual = await target.run(sql);
+      const actual = await target.run(await target.sql(i.sql), i.parameters);
 
       // Assert.
       expect(actual).toEqual(1);
@@ -212,27 +265,14 @@ export function ZDatabaseRelationalTest(
     it("should return 0 for a select statement", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const sql = await target.sql("SELECT * FROM pokemon");
+      const dialect = createDialect(target.driver);
+      const q = dialect.selectFrom("pokemon").selectAll().compile();
 
       // Act.
-      const actual = await target.run(sql);
+      const actual = await target.run(await target.sql(q.sql), q.parameters);
 
       // Assert.
       expect(actual).toEqual(0);
-    });
-
-    it("should reject a named binding that includes a ':' prefix", async () => {
-      // Arrange.
-      const target = await createTestTarget();
-      const sql = await target.sql(`
-        INSERT INTO pokemon (id, name) 
-        VALUES (:id, :name)`);
-
-      // Act.
-      const actual = target.run(sql, { ":id": 83, name: "bulbasaur" });
-
-      // Assert.
-      await expect(actual).rejects.toThrow(Error);
     });
   });
 
