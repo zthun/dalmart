@@ -11,4 +11,12 @@ export interface IZDatabaseMigration {
    *        The target schema version. Omit it to apply all pending migrations.
    */
   migrate(version?: string): Promise<void>;
+
+  /**
+   * The current version of the database.
+   *
+   * @returns
+   *        The current numeric version of the database.
+   */
+  version(): Promise<bigint>;
 }

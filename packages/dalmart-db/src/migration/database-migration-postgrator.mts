@@ -52,22 +52,29 @@ export class ZDatabaseMigrationPostgrator implements IZDatabaseMigration {
         return this._db.exec(stream);
       },
       execQuery: async (query) => {
+        type T = { version: bigint };
         const sql = await this._db.sql(query);
-        const rows = await this._db.query(sql);
+        const migrations = await this._db.query<T>(sql);
+
+        // In our system, integers are expected to be bigint.
+        // So we're going to need to handle that properly.
+        const rows = migrations.map((m) => ({
+          ...m,
+          version: Number(m.version),
+        }));
+
         return { rows };
       },
     });
   }
 
-  /**
-   * Runs the scripts needed to reach a target schema version. The promise
-   * rejects if Postgrator cannot validate or execute a migration.
-   *
-   * @param version -
-   *        A numeric version string or `"max"` (the default) for the latest
-   *        version. Use `"0"` to run all applicable undo scripts.
-   */
+  /** @inheritdoc  */
   public async migrate(version: string = "max"): Promise<void> {
     await this._migrator.migrate(version);
+  }
+
+  /** @inheritdoc */
+  public async version(): Promise<bigint> {
+    return BigInt(await this._migrator.getDatabaseVersion());
   }
 }
