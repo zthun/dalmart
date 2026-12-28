@@ -17,8 +17,7 @@ export type ZDatabaseParameter =
  * includes a prefix such as `:` does not bind, and adapters reject it. Write
  * the key as `id`, not `:id`, even when the SQL placeholder is `:id`.
  */
-export type ZDatabaseParameters =
-  ZDatabaseParameter[] | Record<string, ZDatabaseParameter>;
+export type ZDatabaseParameters = ZDatabaseParameter[];
 
 /**
  * A SQL statement prepared by {@link IZDatabaseRelational.sql}.
