@@ -24,6 +24,11 @@ names belong in the SQL.
 missing. `query` and `run` reject on binding or execution errors, such as a
 duplicate primary key.
 
+Integer results are always returned as `bigint` because safe integer reads are
+enabled on the connection. Row fields keep a deterministic type, and integers
+outside the JavaScript safe range never lose precision to a rounded number.
+Values bound as `bigint` follow the same rule when read back.
+
 SQLite normally commits each successful write outside an explicit transaction. A
 later failure does not undo those writes. To group writes, use the same
 connection for the entire transaction and keep unrelated operations off it until

@@ -47,6 +47,10 @@ try {
 the affected row count or `query` for an array of rows. SQLite executes
 statements synchronously. The methods return promises that reject on errors.
 
+Unlike the driver default, integer results are always returned as `bigint`. Row
+fields therefore keep a deterministic type, and integers outside the JavaScript
+safe range are never silently rounded.
+
 ### Updating Existing Calls
 
 - Import `ZSqlStatement` from `@zthun/dalmart-db` if you need an explicit
