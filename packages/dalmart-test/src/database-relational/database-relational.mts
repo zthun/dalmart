@@ -13,7 +13,7 @@ export interface ZDatabaseRelationalTestOptions {
    * schema and seed data before each test and calls `close` when the test
    * finishes when the target provides one.
    */
-  createTestTarget: () => IZDatabaseRelational & { close?: () => void };
+  createTestTarget: () => Promise<IZDatabaseRelational>;
 }
 
 /**
@@ -35,7 +35,7 @@ export function ZDatabaseRelationalTest(
   const migrations = resolve(dirname, scripts);
 
   const createTestTarget = async () => {
-    const target = options.createTestTarget();
+    const target = await options.createTestTarget();
     onTestFinished(() => target.close?.());
 
     const migration = target.migrator(migrations);
