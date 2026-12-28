@@ -1,3 +1,5 @@
+/* v8 ignore file -- @preserve */
+
 import { resolve } from "node:path";
 import { Readable } from "node:stream";
 
