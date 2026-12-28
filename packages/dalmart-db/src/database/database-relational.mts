@@ -1,3 +1,5 @@
+import type { IZDatabaseMigration } from "../migration/database-migration.mjs";
+
 /**
  * Represents a single row in a relational database.
  */
@@ -41,6 +43,20 @@ export interface ZSqlStatement<THandle = unknown> {
  *            `unknown` unless you need access to driver-specific operations.
  */
 export interface IZDatabaseRelational<THandle = unknown> {
+  /**
+   * Gets the appropriate implementation of a migration that can be
+   * used to migrate data between schema versions.
+   *
+   * @param migrations -
+   *        Where the migration scripts live.
+   *
+   * @returns
+   *        A migration object that can be used to migrate
+   *        schemas across versions for the given database
+   *        implementation.
+   */
+  migrator(migrations: string): IZDatabaseMigration;
+
   /**
    * Prepares one SQL statement for use with `query` or `run` without executing it.
    *

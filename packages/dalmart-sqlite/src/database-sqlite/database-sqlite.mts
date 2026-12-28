@@ -1,12 +1,14 @@
 import { text } from "node:stream/consumers";
 
 import type {
+  IZDatabaseMigration,
   IZDatabaseOptions,
   IZDatabaseRelational,
   ZDatabaseParameters,
   ZDatabaseRow,
   ZSqlStatement,
 } from "@zthun/dalmart-db";
+import { ZDatabaseMigrationPostgrator } from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
 import Database from "better-sqlite3";
 
@@ -56,6 +58,14 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     } catch (e) {
       return Promise.reject(createError(e));
     }
+  }
+
+  /** {@inheritdoc IZDatabaseRelations.migrator} */
+  public migrator(migrations: string): IZDatabaseMigration {
+    return new ZDatabaseMigrationPostgrator(this, {
+      migrations,
+      driver: "sqlite3",
+    });
   }
 
   /** {@inheritDoc IZDatabaseRelational.sql} */
