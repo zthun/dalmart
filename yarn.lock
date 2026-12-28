@@ -3525,6 +3525,7 @@ __metadata:
     "@zthun/dalmart-db": "npm:^1.8.0"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
+    kysely: "npm:^0.29.10"
     lodash-es: "npm:^4.18.1"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.6"
@@ -6194,6 +6195,13 @@ __metadata:
   version: 1.8.0
   resolution: "kolorist@npm:1.8.0"
   checksum: 10c0/73075db44a692bf6c34a649f3b4b3aea4993b84f6b754cbf7a8577e7c7db44c0bad87752bd23b0ce533f49de2244ce2ce03b7b1b667a85ae170a94782cc50f9b
+  languageName: node
+  linkType: hard
+
+"kysely@npm:^0.29.10":
+  version: 0.29.10
+  resolution: "kysely@npm:0.29.10"
+  checksum: 10c0/626beaea5ef352ae9f08d582cc43b1a9ab0c41718f777a03bd7d62692531efce9e95f36ecbcd76c7a09ef4b6de0ec70fed87f91194dce53a89c70c0b5fd60d9f
   languageName: node
   linkType: hard
 
