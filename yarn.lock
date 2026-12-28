@@ -909,6 +909,62 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@embedded-postgres/darwin-arm64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/darwin-arm64@npm:18.3.0-beta.17"
+  conditions: os=darwin & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/darwin-x64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/darwin-x64@npm:18.3.0-beta.17"
+  conditions: os=darwin & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-arm64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-arm64@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-arm@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-arm@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=arm
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-ia32@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-ia32@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=ia32
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-ppc64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-ppc64@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=ppc64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/linux-x64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/linux-x64@npm:18.3.0-beta.17"
+  conditions: os=linux & cpu=x64
+  languageName: node
+  linkType: hard
+
+"@embedded-postgres/windows-x64@npm:^18.3.0-beta.17":
+  version: 18.3.0-beta.17
+  resolution: "@embedded-postgres/windows-x64@npm:18.3.0-beta.17"
+  conditions: os=win32 & cpu=x64
+  languageName: node
+  linkType: hard
+
 "@emnapi/core@npm:1.11.3":
   version: 1.11.3
   resolution: "@emnapi/core@npm:1.11.3"
@@ -2791,6 +2847,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/pg@npm:^8.23.1":
+  version: 8.23.1
+  resolution: "@types/pg@npm:8.23.1"
+  dependencies:
+    "@types/node": "npm:*"
+    pg-protocol: "npm:*"
+    pg-types: "npm:^2.2.0"
+  checksum: 10c0/0e39ff7dbe233e1e50b172d87fe84cca086a52e255adb104ef1d60619cded356c4414427ffbea58e70a5a985c3036603c8e544ca2937fc1cf4050185109973be
+  languageName: node
+  linkType: hard
+
 "@types/unist@npm:*, @types/unist@npm:^3.0.0":
   version: 3.0.3
   resolution: "@types/unist@npm:3.0.3"
@@ -3302,6 +3369,7 @@ __metadata:
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
     lodash-es: "npm:^4.18.1"
+    postgrator: "npm:^8.0.1"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
@@ -3381,6 +3449,24 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@zthun/dalmart-postgres@workspace:packages/dalmart-postgres":
+  version: 0.0.0-use.local
+  resolution: "@zthun/dalmart-postgres@workspace:packages/dalmart-postgres"
+  dependencies:
+    "@zthun/dalmart-db": "npm:^1.8.0"
+    "@zthun/dalmart-test": "npm:^1.8.0"
+    "@zthun/helpful-fn": "npm:^11.3.4"
+    "@zthun/janitor-ts-config": "npm:^21.3.3"
+    "@zthun/janitor-vite": "npm:^21.4.2"
+    pg: "npm:^8.23.1"
+    postgres-memory-server: "npm:^0.3.0"
+    typescript: "npm:^6.0.3"
+    vite: "npm:^8.4.6"
+    vitest: "npm:^5.1.2"
+    vitest-mock-extended: "npm:^6.0.1"
+  languageName: unknown
+  linkType: soft
+
 "@zthun/dalmart-redis@workspace:packages/dalmart-redis":
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-redis@workspace:packages/dalmart-redis"
@@ -3402,15 +3488,14 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart-sqlite@workspace:packages/dalmart-sqlite"
   dependencies:
-    "@types/better-sqlite3": "npm:^9.6.0"
     "@zthun/dalmart-db": "npm:^1.8.0"
+    "@zthun/dalmart-test": "npm:^1.8.0"
     "@zthun/helpful-fn": "npm:^11.3.4"
     "@zthun/helpful-query": "npm:^11.3.4"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
     better-sqlite3: "npm:^13.2.0"
     lodash-es: "npm:^4.18.1"
-    postgrator: "npm:^8.0.1"
     typescript: "npm:^6.0.3"
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
@@ -3433,14 +3518,32 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@zthun/dalmart-test@npm:^1.8.0, @zthun/dalmart-test@workspace:packages/dalmart-test":
+  version: 0.0.0-use.local
+  resolution: "@zthun/dalmart-test@workspace:packages/dalmart-test"
+  dependencies:
+    "@zthun/dalmart-db": "npm:^1.8.0"
+    "@zthun/janitor-ts-config": "npm:^21.3.3"
+    "@zthun/janitor-vite": "npm:^21.4.2"
+    kysely: "npm:^0.29.10"
+    lodash-es: "npm:^4.18.1"
+    typescript: "npm:^6.0.3"
+    vite: "npm:^8.4.6"
+    vitest: "npm:^5.1.2"
+    vitest-mock-extended: "npm:^6.0.1"
+  languageName: unknown
+  linkType: soft
+
 "@zthun/dalmart@workspace:.":
   version: 0.0.0-use.local
   resolution: "@zthun/dalmart@workspace:."
   dependencies:
     "@commitlint/cli": "npm:^21.3.0"
     "@commitlint/config-angular": "npm:^21.3.0"
+    "@types/better-sqlite3": "npm:^9.6.0"
     "@types/lodash-es": "npm:^4.17.12"
     "@types/node": "npm:^26.6.12"
+    "@types/pg": "npm:^8.23.1"
     "@vitest/coverage-v8": "npm:^5.1.2"
     "@zthun/janitor-eslint-config": "npm:^21.4.2"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
@@ -3702,6 +3805,13 @@ __metadata:
     estree-walker: "npm:^3.0.3"
     js-tokens: "npm:^10.0.2"
   checksum: 10c0/c5af2c60d9c6aba6f9cfdbfb6db7b2fe23af213522851c4602f3e722f6a4e8a3e4ce3280e96690e27fda468debc0bbc4f00bbc45efc9db1910da285961a3bedc
+  languageName: node
+  linkType: hard
+
+"async-exit-hook@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "async-exit-hook@npm:2.0.1"
+  checksum: 10c0/81407a440ef0aab328df2369f1a9d957ee53e9a5a43e3b3dcb2be05151a68de0e4ff5e927f4718c88abf85800731f5b3f69a47a6642ce135f5e7d43ca0fce41d
   languageName: node
   linkType: hard
 
@@ -4536,6 +4646,41 @@ __metadata:
   bin:
     ejs: bin/cli.js
   checksum: 10c0/7791e4d621e1c050b4310b87b75b43bb18de20cbe4560ee4640693ec052a19ae884df838ed4e391c26ec25530af90b58c35a3465462b6b1734e4b084ce45f872
+  languageName: node
+  linkType: hard
+
+"embedded-postgres@npm:^18.3.0-beta.16":
+  version: 18.3.0-beta.17
+  resolution: "embedded-postgres@npm:18.3.0-beta.17"
+  dependencies:
+    "@embedded-postgres/darwin-arm64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/darwin-x64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-arm": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-arm64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-ia32": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-ppc64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/linux-x64": "npm:^18.3.0-beta.17"
+    "@embedded-postgres/windows-x64": "npm:^18.3.0-beta.17"
+    async-exit-hook: "npm:^2.0.1"
+    pg: "npm:^8.7.3"
+  dependenciesMeta:
+    "@embedded-postgres/darwin-arm64":
+      optional: true
+    "@embedded-postgres/darwin-x64":
+      optional: true
+    "@embedded-postgres/linux-arm":
+      optional: true
+    "@embedded-postgres/linux-arm64":
+      optional: true
+    "@embedded-postgres/linux-ia32":
+      optional: true
+    "@embedded-postgres/linux-ppc64":
+      optional: true
+    "@embedded-postgres/linux-x64":
+      optional: true
+    "@embedded-postgres/windows-x64":
+      optional: true
+  checksum: 10c0/807f8799511122ce7310644634ff3a3475829db47dffc2a91c5dc7e7dde1a8fe4b8ad67843527d377d5d81e9ac4feed61da812759d799294c167a768e1451094
   languageName: node
   linkType: hard
 
@@ -6050,6 +6195,13 @@ __metadata:
   version: 1.8.0
   resolution: "kolorist@npm:1.8.0"
   checksum: 10c0/73075db44a692bf6c34a649f3b4b3aea4993b84f6b754cbf7a8577e7c7db44c0bad87752bd23b0ce533f49de2244ce2ce03b7b1b667a85ae170a94782cc50f9b
+  languageName: node
+  linkType: hard
+
+"kysely@npm:^0.29.10":
+  version: 0.29.10
+  resolution: "kysely@npm:0.29.10"
+  checksum: 10c0/626beaea5ef352ae9f08d582cc43b1a9ab0c41718f777a03bd7d62692531efce9e95f36ecbcd76c7a09ef4b6de0ec70fed87f91194dce53a89c70c0b5fd60d9f
   languageName: node
   linkType: hard
 
@@ -7923,6 +8075,87 @@ __metadata:
   languageName: node
   linkType: hard
 
+"pg-cloudflare@npm:^1.4.1":
+  version: 1.4.1
+  resolution: "pg-cloudflare@npm:1.4.1"
+  checksum: 10c0/32e62c987073472e81c0dc218f850b1212b4e2c1f35d50433d87d054fe268f549ebaf8fc6c1227ab24c12b318f3e3a2a191ffbdfb2daa30b39aa6802ab8fe2f6
+  languageName: node
+  linkType: hard
+
+"pg-connection-string@npm:^2.14.1":
+  version: 2.14.1
+  resolution: "pg-connection-string@npm:2.14.1"
+  checksum: 10c0/7321eed97579b4972a714909e7a444beb2186780fe7fd86ea719ff7c8f1fad07d7e5f85722c4992245b23683ed7d2fe2bdda8f7469fed4c016bb5c3379c575ca
+  languageName: node
+  linkType: hard
+
+"pg-int8@npm:1.0.1":
+  version: 1.0.1
+  resolution: "pg-int8@npm:1.0.1"
+  checksum: 10c0/be6a02d851fc2a4ae3e9de81710d861de3ba35ac927268973eb3cb618873a05b9424656df464dd43bd7dc3fc5295c3f5b3c8349494f87c7af50ec59ef14e0b98
+  languageName: node
+  linkType: hard
+
+"pg-pool@npm:^3.14.0":
+  version: 3.14.0
+  resolution: "pg-pool@npm:3.14.0"
+  peerDependencies:
+    pg: ">=8.0"
+  checksum: 10c0/3dd706e67e3b317e29409d9eb3bd44e960eabd86db2a9711a9391bbd43881f8ce7a5f7054a341509558ee05e9bf0a3cc7aef037039da0790ce1e16762ade3ba6
+  languageName: node
+  linkType: hard
+
+"pg-protocol@npm:*, pg-protocol@npm:^1.16.1":
+  version: 1.16.1
+  resolution: "pg-protocol@npm:1.16.1"
+  checksum: 10c0/84e8bf05c3548c8ffcad29247c075f8f1cf477600c92a7eb0ab27c6c4cbdbe1280433582bfba91f629b1f68bcaf4ae26436a898f430e884d7887543931e8ade6
+  languageName: node
+  linkType: hard
+
+"pg-types@npm:2.2.0, pg-types@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "pg-types@npm:2.2.0"
+  dependencies:
+    pg-int8: "npm:1.0.1"
+    postgres-array: "npm:~2.0.0"
+    postgres-bytea: "npm:~1.0.0"
+    postgres-date: "npm:~1.0.4"
+    postgres-interval: "npm:^1.1.0"
+  checksum: 10c0/ab3f8069a323f601cd2d2279ca8c425447dab3f9b61d933b0601d7ffc00d6200df25e26a4290b2b0783b59278198f7dd2ed03e94c4875797919605116a577c65
+  languageName: node
+  linkType: hard
+
+"pg@npm:^8.20.0, pg@npm:^8.23.1, pg@npm:^8.7.3":
+  version: 8.23.1
+  resolution: "pg@npm:8.23.1"
+  dependencies:
+    pg-cloudflare: "npm:^1.4.1"
+    pg-connection-string: "npm:^2.14.1"
+    pg-pool: "npm:^3.14.0"
+    pg-protocol: "npm:^1.16.1"
+    pg-types: "npm:2.2.0"
+    pgpass: "npm:1.0.5"
+  peerDependencies:
+    pg-native: ">=3.0.1"
+  dependenciesMeta:
+    pg-cloudflare:
+      optional: true
+  peerDependenciesMeta:
+    pg-native:
+      optional: true
+  checksum: 10c0/084ce2bcd025705105d4d9a4c4438b178117acbaae5c766e3d3c9fb812cc55d826a212189e19937b8e3b0a8914a3c3e4ba78ad62af73890f37406a676c1f9e0c
+  languageName: node
+  linkType: hard
+
+"pgpass@npm:1.0.5":
+  version: 1.0.5
+  resolution: "pgpass@npm:1.0.5"
+  dependencies:
+    split2: "npm:^4.1.0"
+  checksum: 10c0/5ea6c9b2de04c33abb08d33a2dded303c4a3c7162a9264519cbe85c0a9857d712463140ba42fad0c7cd4b21f644dd870b45bb2e02fcbe505b4de0744fd802c1d
+  languageName: node
+  linkType: hard
+
 "picocolors@npm:1.1.1, picocolors@npm:^1.1.1":
   version: 1.1.1
   resolution: "picocolors@npm:1.1.1"
@@ -7994,6 +8227,48 @@ __metadata:
   dependencies:
     glob: "npm:^14.0.3"
   checksum: 10c0/8cf26890b50e5c688701b312686a18ad9eb4c3a372ad7bf08d4c859ae31ae2da609841b6b7c74a29c2f33fb30f08a27e29c55f86d97c55a3046e004ebfb349b9
+  languageName: node
+  linkType: hard
+
+"postgres-array@npm:~2.0.0":
+  version: 2.0.0
+  resolution: "postgres-array@npm:2.0.0"
+  checksum: 10c0/cbd56207e4141d7fbf08c86f2aebf21fa7064943d3f808ec85f442ff94b48d891e7a144cc02665fb2de5dbcb9b8e3183a2ac749959e794b4a4cfd379d7a21d08
+  languageName: node
+  linkType: hard
+
+"postgres-bytea@npm:~1.0.0":
+  version: 1.0.1
+  resolution: "postgres-bytea@npm:1.0.1"
+  checksum: 10c0/10b28a27c9d703d5befd97c443e62b551096d1014bc59ab574c65bf0688de7f3f068003b2aea8dcff83cf0f6f9a35f9f74457c38856cf8eb81b00cf3fb44f164
+  languageName: node
+  linkType: hard
+
+"postgres-date@npm:~1.0.4":
+  version: 1.0.7
+  resolution: "postgres-date@npm:1.0.7"
+  checksum: 10c0/0ff91fccc64003e10b767fcfeefb5eaffbc522c93aa65d5051c49b3c4ce6cb93ab091a7d22877a90ad60b8874202c6f1d0f935f38a7235ed3b258efd54b97ca9
+  languageName: node
+  linkType: hard
+
+"postgres-interval@npm:^1.1.0":
+  version: 1.2.0
+  resolution: "postgres-interval@npm:1.2.0"
+  dependencies:
+    xtend: "npm:^4.0.0"
+  checksum: 10c0/c1734c3cb79e7f22579af0b268a463b1fa1d084e742a02a7a290c4f041e349456f3bee3b4ee0bb3f226828597f7b76deb615c1b857db9a742c45520100456272
+  languageName: node
+  linkType: hard
+
+"postgres-memory-server@npm:^0.3.0":
+  version: 0.3.0
+  resolution: "postgres-memory-server@npm:0.3.0"
+  dependencies:
+    embedded-postgres: "npm:^18.3.0-beta.16"
+    pg: "npm:^8.20.0"
+  bin:
+    postgres-memory-server: dist/cli.js
+  checksum: 10c0/0b06c28f70113dd25486217e9247cc7af7b0183488ac1c9c07210f690ee368908958f2ea64af10076c87c4edf32ce82bd2a63813e9231ff73dc42b1eaad2a3a4
   languageName: node
   linkType: hard
 
@@ -8490,6 +8765,13 @@ __metadata:
   version: 3.0.24
   resolution: "spdx-license-ids@npm:3.0.24"
   checksum: 10c0/645db2663d5e8cf6478e1285372df10d915b4a7dd0e61594794e357a02ca39a9bca6b019e712fbd8611515675170d78667a4fd4d8b5e525b91872ef6bb749d0c
+  languageName: node
+  linkType: hard
+
+"split2@npm:^4.1.0":
+  version: 4.2.0
+  resolution: "split2@npm:4.2.0"
+  checksum: 10c0/b292beb8ce9215f8c642bb68be6249c5a4c7f332fc8ecadae7be5cbdf1ea95addc95f0459ef2e7ad9d45fd1064698a097e4eb211c83e772b49bc0ee423e91534
   languageName: node
   linkType: hard
 
@@ -9547,6 +9829,13 @@ __metadata:
   version: 5.1.0
   resolution: "xdg-basedir@npm:5.1.0"
   checksum: 10c0/c88efabc71ffd996ba9ad8923a8cc1c7c020a03e2c59f0ffa72e06be9e724ad2a0fccef488757bc6ed3d8849d753dd25082d1035d95cb179e79eae4d034d0b80
+  languageName: node
+  linkType: hard
+
+"xtend@npm:^4.0.0":
+  version: 4.0.2
+  resolution: "xtend@npm:4.0.2"
+  checksum: 10c0/366ae4783eec6100f8a02dff02ac907bf29f9a00b82ac0264b4d8b832ead18306797e283cf19de776538babfdcb2101375ec5646b59f08c52128ac4ab812ed0e
   languageName: node
   linkType: hard
 

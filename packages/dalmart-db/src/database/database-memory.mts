@@ -11,7 +11,7 @@ export interface IZDatabaseMemory {
    *
    * @returns
    *        A promise that resolves to the value, or `null` if the key is
-   *        missing.
+   *        missing. It rejects if the backend cannot retrieve the value.
    */
   read<T>(key: string): Promise<T | null>;
 
@@ -27,6 +27,7 @@ export interface IZDatabaseMemory {
    *
    * @returns
    *        A promise that resolves to the stored value or the fallback.
+   *        It rejects if reading or saving the fallback fails.
    */
   read<T>(key: string, fallback: T): Promise<T>;
 
@@ -39,12 +40,13 @@ export interface IZDatabaseMemory {
    *        The value to store, in a format supported by the backend.
    *
    * @returns
-   *        A promise that resolves to the value written.
+   *        A promise that resolves to the value written or rejects if the
+   *        backend cannot store it.
    */
   upsert<T>(key: string, value: T): Promise<T>;
 
   /**
-   * Deletes a key or clears the store.
+   * Deletes a key or clears the store. The promise rejects if deletion fails.
    *
    * @param key -
    *        The key to delete. Omit it to clear all keys in the underlying

@@ -1,0 +1,36 @@
+# Dalmart Test
+
+This private package provides a shared Vitest suite for SQLite and PostgreSQL
+adapters. It checks statement preparation, scripts, parameter binding, row
+counts, integer precision, and forward and backward migrations.
+
+## Installation
+
+The package is private to the Dalmart monorepo. Install it as a development
+dependency of an adapter package:
+
+```sh
+yarn workspace @zthun/dalmart-postgres add --dev '@zthun/dalmart-test@workspace:^'
+```
+
+## Features
+
+- [Relational database tests](./src/database-relational/README.md)
+
+## Usage
+
+Wrap the suite in a `describe` block that names the adapter. Pass a factory that
+creates an isolated database for each test. The suite applies the
+[fixture migrations](./__test/migrations/), seeds the database, and calls
+`close` at teardown. Migration tests undo the schema, so use a disposable
+database.
+
+```ts
+import { ZDatabaseSqlite } from "@zthun/dalmart-sqlite";
+import { ZDatabaseRelationalTest } from "@zthun/dalmart-test";
+import { describe } from "vitest";
+
+describe("Sqlite", () => {
+  ZDatabaseRelationalTest({ createTestTarget: () => new ZDatabaseSqlite() });
+});
+```

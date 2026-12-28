@@ -1,8 +1,8 @@
 # Dalmart Mongo
 
 This package implements the Dalmart document database interface for MongoDB. It
-supports bulk inserts, filtered updates and deletes, counts, sorting,
-pagination, and collection joins. Run it in Node.js with access to a MongoDB
+supports bulk inserts, filtered updates and deletes, counts, sorting, and
+pagination within a named collection. Run it in Node.js with access to a MongoDB
 server. The `timeout` option sets the server selection timeout in milliseconds.
 
 ## Installation

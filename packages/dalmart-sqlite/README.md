@@ -6,8 +6,9 @@ includes Postgrator for versioned schema migrations.
 
 ## Installation
 
-`better-sqlite3` ships native bindings for the active Node.js version, so
-install the package with a normal `npm install` or `yarn add`.
+`better-sqlite3` requires native bindings. If a prebuilt binary is unavailable
+for your platform and Node.js version, installation requires a native build
+toolchain.
 
 ```sh
 npm install @zthun/dalmart-sqlite
@@ -35,11 +36,11 @@ try {
   const insert = await db.sql("INSERT INTO pokemon (id, name) VALUES (?, ?)");
   const changes = await db.run(insert, [1, "bulbasaur"]);
 
-  const select = await db.sql("SELECT name FROM pokemon WHERE id = :id");
-  const rows = await db.query<{ name: string }>(select, { id: 1 });
+  const select = await db.sql("SELECT name FROM pokemon WHERE id = ?");
+  const rows = await db.query<{ name: string }>(select, [1]);
   console.log(changes, rows[0]?.name); // 1, "bulbasaur"
 } finally {
-  db.close();
+  await db.close();
 }
 ```
 
@@ -60,8 +61,8 @@ safe range are never silently rounded.
 - Pass `await db.sql(text)` instead of SQL text as the first argument to
   `query`.
 - Pass `Readable.from(script)` or a file stream to `exec`.
-- Use bare names for named binding keys. A key that includes a `:` prefix, such
-  as `{ ":id": 1 }`, rejects instead of binding. Write `{ id: 1 }`.
+- Replace named placeholders with `?` and pass values as an array in placeholder
+  order.
 
 Each `run` executes one statement. See
 [SQLite Database](./src/database-sqlite/README.md) for statement reuse, explicit
@@ -85,14 +86,15 @@ Pass a glob that matches both files. Relative patterns resolve from the process
 working directory.
 
 ```ts
-import { ZDatabaseSqlite, ZDatabaseSqliteMigrate } from "@zthun/dalmart-sqlite";
+import { ZDatabaseSqlite } from "@zthun/dalmart-sqlite";
 
 const db = new ZDatabaseSqlite({ url: "pokemon.db" });
 try {
-  const schema = new ZDatabaseSqliteMigrate("migrations/*.sql", db);
+  const schema = db.migrator("migrations/*.sql");
   await schema.migrate();
+  console.log(await schema.version()); // 1n
 } finally {
-  db.close();
+  await db.close();
 }
 ```
 

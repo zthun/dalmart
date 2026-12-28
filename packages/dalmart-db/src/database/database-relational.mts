@@ -1,30 +1,24 @@
+import type { IZDatabaseMigration } from "../migration/database-migration.mjs";
+
 /**
  * Represents a single row in a relational database.
  */
 export type ZDatabaseRow = Record<string, any>;
 
-/** A single SQL value. Use an array buffer view for binary data. */
-export type ZDatabaseParameter =
-  null | number | bigint | string | NodeJS.ArrayBufferView;
-
 /**
- * An array binds values in placeholder order. An object binds values by name.
+ * Positional values for `query` and `run`. Use `?` placeholders in SQLite
+ * or `$1`, `$2`, and so on in PostgreSQL. The driver determines valid values.
  * Placeholders represent values, not table names, column names, or SQL syntax.
- *
- * Object keys are the bare parameter name without a driver prefix. A key that
- * includes a prefix such as `:` does not bind, and adapters reject it. Write
- * the key as `id`, not `:id`, even when the SQL placeholder is `:id`.
  */
-export type ZDatabaseParameters =
-  ZDatabaseParameter[] | Record<string, ZDatabaseParameter>;
+export type ZDatabaseParameters = readonly unknown[];
 
 /**
  * A SQL statement prepared by {@link IZDatabaseRelational.sql}.
  * Pass the statement to `query` or `run` on the connection that prepared it.
  *
  * @typeParam THandle -
- *            The adapter's native statement type. Defaults to `unknown` so
- *            clients can use the statement without depending on the driver.
+ *        The adapter's statement type. Defaults to `unknown` so clients
+ *        can use the statement without depending on the driver.
  */
 export interface ZSqlStatement<THandle = unknown> {
   /**
@@ -37,10 +31,26 @@ export interface ZSqlStatement<THandle = unknown> {
  * Executes SQL scripts and parameterized statements against a relational database.
  *
  * @typeParam THandle -
- *            The handle type wrapped by {@link ZSqlStatement}. Leave it as
- *            `unknown` unless you need access to driver-specific operations.
+ *        The handle type wrapped by {@link ZSqlStatement}. Leave it as
+ *        `unknown` unless you need access to driver-specific operations.
  */
 export interface IZDatabaseRelational<THandle = unknown> {
+  /**
+   * The name of the driver for this relational database.
+   */
+  readonly driver: string;
+
+  /**
+   * Creates a schema migrator for this database without running any scripts.
+   *
+   * @param migrations -
+   *        A file glob matching numbered migration scripts.
+   *
+   * @returns
+   *        A migrator configured for this adapter's driver.
+   */
+  migrator(migrations: string): IZDatabaseMigration;
+
   /**
    * Prepares one SQL statement for use with `query` or `run` without executing it.
    *
@@ -101,4 +111,9 @@ export interface IZDatabaseRelational<THandle = unknown> {
     sql: ZSqlStatement<THandle>,
     params?: ZDatabaseParameters,
   ): Promise<number>;
+
+  /**
+   * Releases the connection or pool. The promise rejects if shutdown fails.
+   */
+  close(): Promise<void>;
 }

@@ -1,0 +1,314 @@
+/* v8 ignore file -- @preserve */
+
+import { resolve } from "node:path";
+import { Readable } from "node:stream";
+
+import type { IZDatabaseRelational } from "@zthun/dalmart-db";
+import {
+  DummyDriver,
+  Kysely,
+  PostgresAdapter,
+  PostgresIntrospector,
+  PostgresQueryCompiler,
+  sql,
+  SqliteAdapter,
+  SqliteIntrospector,
+  SqliteQueryCompiler,
+} from "kysely";
+import { describe, expect, it, onTestFinished } from "vitest";
+
+/**
+ * Configures {@link ZDatabaseRelationalTest}.
+ */
+export interface ZDatabaseRelationalTestOptions {
+  /**
+   * Supplies a fresh, isolated database for each test, directly or through
+   * a promise. The suite migrates and seeds it, then calls `close` at teardown.
+   * A rejected factory promise fails the test.
+   */
+  createTestTarget: () => Promise<IZDatabaseRelational> | IZDatabaseRelational;
+}
+
+/**
+ * Registers the shared relational database tests for an adapter. The suite
+ * covers preparing statements, executing scripts, reading rows, and writing
+ * rows, and applying and undoing migrations through {@link IZDatabaseRelational}.
+ *
+ * Wrap the call in a `describe` block that names the adapter so test reports
+ * identify the implementation under test.
+ *
+ * @param options -
+ *        The factory that creates the database under test.
+ */
+export function ZDatabaseRelationalTest(
+  options: ZDatabaseRelationalTestOptions,
+): void {
+  const dirname = import.meta.dirname;
+  const scripts = "../../__test/migrations/*.sql";
+  const migrations = resolve(dirname, scripts);
+
+  function createDialect(driver: string) {
+    const pg = driver === "pg";
+    return new Kysely<any>({
+      dialect: {
+        createDriver: () => new DummyDriver(),
+        createAdapter: () => (pg ? new PostgresAdapter() : new SqliteAdapter()),
+        createIntrospector: (db) =>
+          pg ? new PostgresIntrospector(db) : new SqliteIntrospector(db),
+        createQueryCompiler: () =>
+          pg ? new PostgresQueryCompiler() : new SqliteQueryCompiler(),
+      },
+    });
+  }
+
+  const createTestTarget = async () => {
+    const target = await options.createTestTarget();
+    onTestFinished(() => target.close?.());
+
+    const migration = target.migrator(migrations);
+    await migration.migrate();
+
+    const dialect = createDialect(target.driver);
+
+    const { sql, parameters } = dialect
+      .insertInto("pokemon")
+      .values([
+        { id: 1n, name: "bulbasaur" },
+        { id: 2n, name: "ivysaur" },
+        { id: 3n, name: "venusaur" },
+      ])
+      .compile();
+
+    const statement = await target.sql(sql);
+    await target.run(statement, parameters);
+
+    return target;
+  };
+
+  describe("Sql", () => {
+    it("should return a rejected promise if the statement cannot be built", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const { sql: naughty } = createDialect(target.driver)
+        .selectFrom(sql.table("pokemon_type").as("missing"))
+        .compile();
+
+      // Act.
+      const actual = target.sql(naughty);
+
+      // Assert.
+      await expect(actual).rejects.toBeInstanceOf(Error);
+    });
+  });
+
+  describe("Exec", () => {
+    it("should return a rejected promise if the execution fails", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const { sql: naughty } = createDialect(target.driver)
+        .selectFrom(sql.table("pokemon_type").as("missing"))
+        .compile();
+      const stream = Readable.from(naughty);
+
+      // Act.
+      const actual = target.exec(stream);
+
+      // Assert.
+      await expect(actual).rejects.toBeInstanceOf(Error);
+    });
+  });
+
+  describe("Query", () => {
+    it("should insert parameterized data with proper escaping", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const name = "Ash's bulbasaur";
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 83n, name })
+        .compile();
+      await target.run(await target.sql(i.sql), i.parameters);
+
+      // Act.
+      const q = dialect
+        .selectFrom("pokemon")
+        .select(["id", "name"])
+        .where("name", "=", name)
+        .compile();
+
+      const [actual] = await target.query(
+        await target.sql(q.sql),
+        q.parameters,
+      );
+
+      // Assert.
+      expect(actual["name"]).toEqual(name);
+    });
+
+    it("should be able to read rows inserted into the database", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = createDialect(target.driver);
+      const q = dialect
+        .selectFrom("pokemon")
+        .select(["id", "name"])
+        .orderBy("id")
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(q.sql), q.parameters);
+
+      // Assert.
+      expect(actual).toEqual([
+        { id: 1n, name: "bulbasaur" },
+        { id: 2n, name: "ivysaur" },
+        { id: 3n, name: "venusaur" },
+      ]);
+    });
+
+    it("should return an empty list of rows if a non read query is given", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 4n, name: "squirtle" })
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(i.sql), i.parameters);
+
+      // Assert.
+      expect(actual).toEqual([]);
+    });
+
+    it("should read an integer that exceeds the safe range as a bigint", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = createDialect(target.driver);
+      const q = dialect
+        .selectNoFrom((eb) =>
+          eb.cast<bigint>(eb.val(9007199254740993n), "bigint").as("id"),
+        )
+        .compile();
+
+      // Act.
+      const [actual] = await target.query(
+        await target.sql(q.sql),
+        q.parameters,
+      );
+
+      // Assert.
+      expect(actual["id"]).toBe(9007199254740993n);
+    });
+
+    it("should read back an out-of-range integer written from a bigint parameter", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const name = "ganymede";
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 9007199254740993n, name })
+        .compile();
+      await target.run(await target.sql(i.sql), i.parameters);
+
+      // Act.
+      const q = dialect
+        .selectFrom("pokemon")
+        .select("id")
+        .where("name", "=", name)
+        .compile();
+
+      const [actual] = await target.query(
+        await target.sql(q.sql),
+        q.parameters,
+      );
+
+      // Assert.
+      expect(actual["id"]).toBe(9007199254740993n);
+    });
+  });
+
+  describe("Run", () => {
+    it("should return a rejected promise if the invocation fails due to conflicts", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 1n, name: "bulbasaur" })
+        .compile();
+
+      // Act.
+      const actual = target.run(await target.sql(i.sql), i.parameters);
+
+      // Assert.
+      await expect(actual).rejects.toBeInstanceOf(Error);
+    });
+
+    it("should return the total number of rows affected", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = createDialect(target.driver);
+      const i = dialect
+        .insertInto("pokemon")
+        .values({ id: 4n, name: "squirtle" })
+        .compile();
+
+      // Act.
+      const actual = await target.run(await target.sql(i.sql), i.parameters);
+
+      // Assert.
+      expect(actual).toEqual(1);
+    });
+
+    it("should return 0 for a select statement", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = createDialect(target.driver);
+      const q = dialect.selectFrom("pokemon").selectAll().compile();
+
+      // Act.
+      const actual = await target.run(await target.sql(q.sql), q.parameters);
+
+      // Assert.
+      expect(actual).toEqual(0);
+    });
+  });
+
+  describe("Migrate", () => {
+    describe("Forward", () => {
+      it("should migrate the database and add the necessary tables", async () => {
+        // Arrange.
+        const target = await createTestTarget();
+        const migrator = target.migrator(migrations);
+        const expected = 20261228001n;
+
+        // Act.
+        await migrator.migrate("0");
+        await migrator.migrate();
+        const actual = await migrator.version();
+
+        // Assert.
+        expect(actual).toEqual(expected);
+      });
+    });
+
+    describe("Backward", () => {
+      it("should revert the migrations", async () => {
+        // Arrange.
+        const target = await createTestTarget();
+        const migrator = target.migrator(migrations);
+
+        // Act.
+        await migrator.migrate("0");
+        const actual = await migrator.version();
+
+        // Assert.
+        expect(actual).toEqual(0n);
+      });
+    });
+  });
+}

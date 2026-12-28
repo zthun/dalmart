@@ -1,26 +1,23 @@
 # SQLite Database
 
 Use `ZDatabaseSqlite` to run SQL against a file or a private in-memory database.
-Pass the same connection to `ZDatabaseSqliteMigrate` to manage its schema.
+Call [`db.migrator(pattern)`](../../../dalmart-db/src/migration/README.md) to
+manage the schema on that connection.
 
 ## Exports
 
-| Export                                                    | Kind       | Description                                                                            |
-| --------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
-| [`ZDatabaseSqlite`](./database-sqlite.mts)                | Class      | Opens a SQLite connection, executes scripts, and binds parameters to reads and writes. |
-| [`ZDatabaseSqliteMigrate`](./database-sqlite-migrate.mts) | Class      | Applies or undoes versioned scripts with Postgrator.                                   |
-| [`ZSqliteHandle`](./database-sqlite.mts)                  | Type alias | The `better-sqlite3` statement wrapped by a prepared statement.                        |
+| Export                                     | Kind       | Description                                                                            |
+| ------------------------------------------ | ---------- | -------------------------------------------------------------------------------------- |
+| [`ZDatabaseSqlite`](./database-sqlite.mts) | Class      | Opens a SQLite connection, executes scripts, and binds parameters to reads and writes. |
+| [`ZSqliteHandle`](./database-sqlite.mts)   | Type alias | The `better-sqlite3` statement wrapped by a prepared statement.                        |
 
 ## Statements and Transactions
 
 `await db.sql(text)` returns a `ZSqlStatement<ZSqliteHandle>`. Pass the whole
 statement to `query` or `run` and reuse it on the same open connection.
 
-Pass an array for `?` placeholders or an object for named placeholders such as
-`:id` each time you call `query` or `run`. Bind values only; table and column
-names belong in the SQL. Named binding keys are the bare parameter name, such as
-`id`, and never include the `:` prefix. A prefixed key such as `:id` does not
-bind, so `query` and `run` reject it instead of reporting a missing parameter.
+Pass an array of values in `?` placeholder order each time you call `query` or
+`run`. Bind values only; table and column names belong in the SQL.
 
 `sql` rejects if SQLite cannot prepare the statement, for example if a table is
 missing. `query` and `run` reject on binding or execution errors, such as a
@@ -61,13 +58,3 @@ import { createReadStream } from "node:fs";
 
 await db.exec(createReadStream("schema.sql"));
 ```
-
-## Schema Versions
-
-Give each migration a numeric version and matching `do` and `undo` scripts. See
-the
-[creation script](../../__test/migrations/20261219001.do.create-database.sql)
-and [undo script](../../__test/migrations/20261219001.undo.create-database.sql).
-Postgrator records applied versions in `__dalmart_migrations`. When targeting an
-earlier version, it runs the available undo scripts above that version in
-descending order. `migrate("0")` leaves the tracking table in place.

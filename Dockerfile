@@ -1,7 +1,9 @@
 FROM node:lts AS setup
 RUN npm install --global corepack && corepack enable
 WORKDIR /usr/dev
-COPY . .
+RUN chown node:node .
+USER node
+COPY --chown=node:node . .
 RUN yarn install
 
 FROM setup AS check
@@ -17,8 +19,9 @@ FROM setup AS build
 RUN yarn build
 
 FROM build AS release
-USER root 
-RUN git config --global credential.helper store && \
+USER root
+RUN git config --global --add safe.directory /usr/dev && \
+    git config --global credential.helper store && \
     git config --global user.name "Circle CI" && \
     git config --global user.email "circle-ci@zthunworks.com"
 RUN --mount=type=secret,id=GIT_CREDENTIALS,dst=/root/.git-credentials,required=true \

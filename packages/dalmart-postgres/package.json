@@ -1,0 +1,46 @@
+{
+  "name": "@zthun/dalmart-postgres",
+  "version": "1.8.0",
+  "description": "A database interface to PostgreSQL",
+  "author": "Anthony Bonta",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zthun/dalmart",
+    "directory": "packages/dalmart-postgres"
+  },
+  "type": "module",
+  "types": "./dist/index.d.mts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "exports": {
+    "types": "./dist/index.d.mts",
+    "require": "./dist/index.cjs",
+    "import": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@zthun/dalmart-db": "^1.8.0",
+    "@zthun/helpful-fn": "^11.3.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@zthun/dalmart-test": "^1.8.0",
+    "@zthun/janitor-ts-config": "^21.3.3",
+    "@zthun/janitor-vite": "^21.4.2",
+    "postgres-memory-server": "^0.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vitest-mock-extended": "^6.0.1"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false
+}

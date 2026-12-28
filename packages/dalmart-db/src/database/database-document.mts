@@ -1,7 +1,5 @@
 import type { IZDataRequest, IZFilter } from "@zthun/helpful-query";
 
-import type { IZDatabaseDocumentCollection } from "./database-document-collection.mjs";
-
 /**
  * Provides bulk document operations on named collections.
  */
@@ -10,19 +8,16 @@ export interface IZDatabaseDocument {
    * Counts documents in a collection.
    *
    * @param source -
-   *        The collection name or a collection descriptor for a backend that
-   *        supports joins.
+   *        The collection name.
    * @param scope -
    *        An optional filter. Omit it to count all documents in the
    *        collection.
    *
    * @returns
-   *        A promise that resolves to the number of matching documents.
+   *        A promise that resolves to the number of matching documents or
+   *        rejects if the collection cannot be queried.
    */
-  count(
-    source: string | IZDatabaseDocumentCollection,
-    scope?: IZFilter,
-  ): Promise<number>;
+  count(source: string, scope?: IZFilter): Promise<number>;
 
   /**
    * Inserts a batch of documents into a collection.
@@ -35,7 +30,8 @@ export interface IZDatabaseDocument {
    *
    * @returns
    *        A promise that resolves to the inserted documents, including any
-   *        generated identifiers.
+   *        generated identifiers. It rejects if insertion fails, for example
+   *        because an identifier already exists.
    */
   create<T>(source: string, template: T[]): Promise<T[]>;
 
@@ -52,7 +48,7 @@ export interface IZDatabaseDocument {
    *
    * @returns
    *        A promise that resolves to the number of documents the backend
-   *        reports as updated.
+   *        reports as updated. It rejects if the changes cannot be applied.
    */
   update<T>(
     source: string,
@@ -64,19 +60,16 @@ export interface IZDatabaseDocument {
    * Reads documents from a collection.
    *
    * @param source -
-   *        The collection name or a collection descriptor for a backend that
-   *        supports joins.
+   *        The collection name.
    * @param request -
    *        Optional filter, sort, and pagination settings. Omit it to read the
    *        entire collection.
    *
    * @returns
-   *        A promise that resolves to the requested documents.
+   *        A promise that resolves to the requested documents or rejects
+   *        if the query fails.
    */
-  read<T>(
-    source: string | IZDatabaseDocumentCollection,
-    request?: IZDataRequest,
-  ): Promise<T[]>;
+  read<T>(source: string, request?: IZDataRequest): Promise<T[]>;
 
   /**
    * Deletes matching documents from a collection.
@@ -88,7 +81,8 @@ export interface IZDatabaseDocument {
    *        collection.
    *
    * @returns
-   *        A promise that resolves to the number of deleted documents.
+   *        A promise that resolves to the number of deleted documents or
+   *        rejects if deletion fails.
    */
   delete(source: string, scope?: IZFilter): Promise<number>;
 }
