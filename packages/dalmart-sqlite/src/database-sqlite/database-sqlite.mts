@@ -48,8 +48,9 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
   /**
    * Closes the connection and discards any in-memory database.
    */
-  public close(): void {
+  public close(): Promise<void> {
     this._client.close();
+    return Promise.resolve();
   }
 
   private async _try<R>(doFn: () => R | Promise<R>) {

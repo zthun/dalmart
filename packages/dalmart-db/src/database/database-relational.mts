@@ -117,4 +117,9 @@ export interface IZDatabaseRelational<THandle = unknown> {
     sql: ZSqlStatement<THandle>,
     params?: ZDatabaseParameters,
   ): Promise<number>;
+
+  /**
+   * Closes the connection to the database.
+   */
+  close(): Promise<void>;
 }
