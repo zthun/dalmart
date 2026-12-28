@@ -1,0 +1,74 @@
+import { Readable } from "node:stream";
+
+import type {
+  IZDatabaseMigration,
+  IZDatabaseRelational,
+} from "@zthun/dalmart-db";
+import Postgrator from "postgrator";
+
+/**
+ * Postgrator migrator options.
+ */
+export interface IZPostgratorMigrationOptions {
+  driver: "sqlite3" | "pg";
+  database?: string;
+  migrations?: string;
+}
+
+/**
+ * Runs Postgrator migrations on an existing relational database connections and records
+ * applied versions in `__dalmart_migrations`.
+ *
+ * This version of the migrator is decoupled from the adapter drivers.  You can use this
+ * but if you do, you are responsible for matching the driver to the database implementation.
+ *
+ * A better approach is to construct one of these from the {@link IZDatabaseRelational.migration}
+ * factory which will give you a migration object that will successfully migrate for you.
+ */
+export class ZDatabaseMigrationPostgrator implements IZDatabaseMigration {
+  private _migrator: Postgrator;
+
+  /**
+   * Initializes a new instance of this object.
+   *
+   * @param driver -
+   *        The database driver.
+   * @param migrations -
+   *        File glob matching numbered scripts such as `1.do.create.sql`
+   *        and `1.undo.create.sql`.
+   * @param _db -
+   *        The open connection to migrate. The caller owns the connection.
+   */
+  public constructor(
+    private _db: IZDatabaseRelational,
+    { driver, database, migrations }: IZPostgratorMigrationOptions,
+  ) {
+    this._migrator = new Postgrator({
+      migrationPattern: migrations,
+      driver,
+      database,
+      schemaTable: "__dalmart_migrations",
+      execSqlScript: async (query) => {
+        const stream = Readable.from(query);
+        return this._db.exec(stream);
+      },
+      execQuery: async (query) => {
+        const sql = await this._db.sql(query);
+        const rows = await this._db.query(sql);
+        return { rows };
+      },
+    });
+  }
+
+  /**
+   * Runs the scripts needed to reach a target schema version. The promise
+   * rejects if Postgrator cannot validate or execute a migration.
+   *
+   * @param version -
+   *        A numeric version string or `"max"` (the default) for the latest
+   *        version. Use `"0"` to run all applicable undo scripts.
+   */
+  public async migrate(version: string = "max"): Promise<void> {
+    await this._migrator.migrate(version);
+  }
+}
