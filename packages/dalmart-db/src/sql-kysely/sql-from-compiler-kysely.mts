@@ -1,9 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { IZFilter, IZSort } from "@zthun/helpful-query";
 import type { SelectQueryBuilder } from "kysely";
+import { castArray } from "lodash-es";
 
 import type { ZSqlSelectExpression } from "../sql/sql-expression.mjs";
 import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
+import { orderBySort } from "./order-by-sort.mjs";
 import { whereFilter } from "./where-filter.mjs";
 
 export class ZSqlFromCompilerKysely<
@@ -17,12 +18,11 @@ export class ZSqlFromCompilerKysely<
   public select(
     columns: ZSqlSelectExpression<TSchema, TTable>,
   ): IZSqlFromCompiler<TSchema, TTable> {
-    if (columns === "*") {
-      return new ZSqlFromCompilerKysely(this._kysely.selectAll());
-    }
-
-    const selections = Array.isArray(columns) ? columns : [columns];
-    return new ZSqlFromCompilerKysely(this._kysely.select(selections));
+    return new ZSqlFromCompilerKysely(
+      columns === "*"
+        ? this._kysely.selectAll()
+        : this._kysely.select(castArray(columns)),
+    );
   }
 
   public filter(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable> {
@@ -43,7 +43,7 @@ export class ZSqlFromCompilerKysely<
   }
 
   public sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable> {
-    throw new Error("Method not implemented.");
+    return new ZSqlFromCompilerKysely(orderBySort(this._kysely, sort));
   }
 
   public compile() {
