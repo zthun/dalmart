@@ -8,6 +8,7 @@ import type { IZFilter } from "@zthun/helpful-query";
 import {
   ZFilterBinaryBuilder,
   ZFilterCollectionBuilder,
+  ZFilterLogicBuilder,
   ZFilterUnaryBuilder,
 } from "@zthun/helpful-query";
 import {
@@ -341,6 +342,69 @@ export function ZDatabaseRelationalTest(
       // Assert.
       expect(actual).toEqual(expected);
     };
+
+    describe("Logic", () => {
+      const firstTwo = new ZFilterBinaryBuilder()
+        .subject("id")
+        .lessThan()
+        .value(3n)
+        .build();
+      const missingNickname = new ZFilterUnaryBuilder()
+        .subject("nickname")
+        .isNull()
+        .build();
+      const firstAndLast = new ZFilterCollectionBuilder()
+        .subject("name")
+        .in()
+        .values(["bulbasaur", "venusaur"])
+        .build();
+
+      it("should require every clause in an AND group", async () => {
+        const filter = new ZFilterLogicBuilder()
+          .and()
+          .clauses([firstTwo, firstAndLast])
+          .build();
+        await shouldMatch([{ name: "bulbasaur" }], filter);
+      });
+
+      it("should match either clause in an OR group", async () => {
+        const first = new ZFilterBinaryBuilder()
+          .subject("id")
+          .equal()
+          .value(1n)
+          .build();
+        const filter = new ZFilterLogicBuilder()
+          .or()
+          .clauses([missingNickname, first])
+          .build();
+        await shouldMatch([{ name: "bulbasaur" }, { name: "ivysaur" }], filter);
+      });
+
+      it("should group nested OR clauses before applying AND", async () => {
+        const group = new ZFilterLogicBuilder()
+          .or()
+          .clauses([firstAndLast, missingNickname])
+          .build();
+        const filter = new ZFilterLogicBuilder()
+          .and()
+          .clauses([group, firstTwo])
+          .build();
+        await shouldMatch([{ name: "bulbasaur" }, { name: "ivysaur" }], filter);
+      });
+
+      it("should match every row for an empty AND group", async () => {
+        const filter = new ZFilterLogicBuilder().and().build();
+        await shouldMatch(
+          [{ name: "bulbasaur" }, { name: "ivysaur" }, { name: "venusaur" }],
+          filter,
+        );
+      });
+
+      it("should match no rows for an empty OR group", async () => {
+        const filter = new ZFilterLogicBuilder().or().build();
+        await shouldMatch([], filter);
+      });
+    });
 
     describe("Binary", () => {
       it("should restrict the results to only those matching on equals", async () => {
