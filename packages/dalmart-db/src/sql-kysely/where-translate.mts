@@ -76,29 +76,8 @@ function whereCollectionTranslate<S, T extends keyof S>(
 }
 
 /**
- * Keep each guard paired with the action that accepts its narrowed filter.
- */
-function createWhereTranslator<F extends IZFilter>(
-  test: (filter: IZFilter) => filter is F,
-  action: <S, T extends keyof S>(
-    kysely: SelectQueryBuilder<S, T, unknown>,
-    filter: F,
-  ) => SelectQueryBuilder<S, T, unknown>,
-) {
-  return <S, T extends keyof S>(
-    kysely: SelectQueryBuilder<S, T, unknown>,
-    filter: IZFilter,
-  ) => (test(filter) ? action(kysely, filter) : undefined);
-}
-
-const WhereTranslators = [
-  createWhereTranslator(isBinaryFilter, whereBinaryTranslate),
-  createWhereTranslator(isCollectionFilter, whereCollectionTranslate),
-];
-
-/**
- * Applies a filter to a Kysely select query builder. Filters that have no
- * registered translation are passed through unchanged.
+ * Applies a filter to a Kysely select query builder. Unsupported filters
+ * leave the query unchanged.
  *
  * @param kysely -
  *        The query builder to filter.
@@ -113,11 +92,12 @@ export function whereTranslate<S, T extends keyof S>(
   kysely: SelectQueryBuilder<S, T, unknown>,
   filter: IZFilter,
 ): SelectQueryBuilder<S, T, unknown> {
-  for (const translate of WhereTranslators) {
-    const query = translate(kysely, filter);
-    if (query) {
-      return query;
-    }
+  if (isBinaryFilter(filter)) {
+    return whereBinaryTranslate(kysely, filter);
+  }
+
+  if (isCollectionFilter(filter)) {
+    return whereCollectionTranslate(kysely, filter);
   }
 
   return kysely;
