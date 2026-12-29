@@ -8,6 +8,7 @@ import type { IZFilter } from "@zthun/helpful-query";
 import {
   ZFilterBinaryBuilder,
   ZFilterCollectionBuilder,
+  ZFilterUnaryBuilder,
 } from "@zthun/helpful-query";
 import {
   DummyDriver,
@@ -77,9 +78,9 @@ export function ZDatabaseRelationalTest(
     const { sql, parameters } = dialect
       .insert("pokemon")
       .values([
-        { id: 1n, name: "bulbasaur" },
-        { id: 2n, name: "ivysaur" },
-        { id: 3n, name: "venusaur" },
+        { id: 1n, name: "bulbasaur", nickname: "Bud" },
+        { id: 2n, name: "ivysaur", nickname: null },
+        { id: 3n, name: "venusaur", nickname: "" },
       ])
       .compile();
 
@@ -423,6 +424,27 @@ export function ZDatabaseRelationalTest(
           .value("ysaur")
           .build();
         await shouldMatch([{ name: "ivysaur" }], filter);
+      });
+    });
+
+    describe("Unary", () => {
+      it("should return rows with a null nickname", async () => {
+        const filter = new ZFilterUnaryBuilder()
+          .subject("nickname")
+          .isNull()
+          .build();
+        await shouldMatch([{ name: "ivysaur" }], filter);
+      });
+
+      it("should include empty strings when filtering for non-null nicknames", async () => {
+        const filter = new ZFilterUnaryBuilder()
+          .subject("nickname")
+          .isNotNull()
+          .build();
+        await shouldMatch(
+          [{ name: "bulbasaur" }, { name: "venusaur" }],
+          filter,
+        );
       });
     });
 

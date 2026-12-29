@@ -3,12 +3,15 @@ import type {
   IZFilter,
   IZFilterBinary,
   IZFilterCollection,
+  IZFilterUnary,
 } from "@zthun/helpful-query";
 import {
   isBinaryFilter,
   isCollectionFilter,
+  isUnaryFilter,
   ZOperatorBinary,
   ZOperatorCollection,
+  ZOperatorUnary,
 } from "@zthun/helpful-query";
 import type { ComparisonOperatorExpression, SelectQueryBuilder } from "kysely";
 import { identity } from "lodash-es";
@@ -47,6 +50,11 @@ const CollectionOperatorMap: Record<
   [ZOperatorCollection.NotIn]: "not in",
 };
 
+const UnaryOperatorMap: Record<ZOperatorUnary, ComparisonOperatorExpression> = {
+  [ZOperatorUnary.IsNull]: "is",
+  [ZOperatorUnary.IsNotNull]: "is not",
+};
+
 function whereFilterBinary<S, T extends keyof S>(
   kysely: SelectQueryBuilder<S, T, unknown>,
   filter: IZFilterBinary,
@@ -75,6 +83,19 @@ function whereFilterCollection<S, T extends keyof S>(
   );
 }
 
+function whereFilterUnary<S, T extends keyof S>(
+  kysely: SelectQueryBuilder<S, T, unknown>,
+  filter: IZFilterUnary,
+): SelectQueryBuilder<S, T, unknown> {
+  const { subject, operator } = filter;
+
+  return kysely.where(
+    subject as keyof S[T] & string,
+    UnaryOperatorMap[operator],
+    null,
+  );
+}
+
 /**
  * Applies a filter to a Kysely select query builder. Unsupported filters
  * leave the query unchanged.
@@ -98,6 +119,10 @@ export function whereFilter<S, T extends keyof S>(
 
   if (isCollectionFilter(filter)) {
     return whereFilterCollection(kysely, filter);
+  }
+
+  if (isUnaryFilter(filter)) {
+    return whereFilterUnary(kysely, filter);
   }
 
   return kysely;

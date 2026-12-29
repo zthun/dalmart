@@ -1,4 +1,5 @@
 CREATE TABLE IF NOT EXISTS pokemon (
   id BIGINT PRIMARY KEY NOT NULL,
-  name TEXT NOT NULL
+  name TEXT NOT NULL,
+  nickname TEXT
 );
