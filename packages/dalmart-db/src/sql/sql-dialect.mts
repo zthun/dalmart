@@ -1,13 +1,13 @@
 import type { ZSqlTableExpression } from "./sql-expression.mjs";
-import type { IZSqlFrom } from "./sql-from.mjs";
-import type { IZSqlInsert } from "./sql-insert.mjs";
+import type { IZSqlFromCompiler } from "./sql-from-compiler.mjs";
+import type { IZSqlInsertCompiler } from "./sql-insert-compiler.mjs";
 
 export interface IZSqlDialect<TSchema> {
-  from<TTable extends keyof TSchema>(
-    table: ZSqlTableExpression<TSchema, TTable>,
-  ): IZSqlFrom<TSchema>;
+  from<TTable extends ZSqlTableExpression<TSchema>>(
+    table: TTable,
+  ): IZSqlFromCompiler<TSchema, TTable>;
 
-  insert<TTable extends keyof TSchema>(
-    table: ZSqlTableExpression<TSchema, TTable>,
-  ): IZSqlInsert<TSchema>;
+  insert<TTable extends ZSqlTableExpression<TSchema>>(
+    table: TTable,
+  ): IZSqlInsertCompiler<TSchema, TTable>;
 }
