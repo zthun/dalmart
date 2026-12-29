@@ -320,7 +320,7 @@ export function ZDatabaseRelationalTest(
     });
   });
 
-  describe("Where", () => {
+  describe("Filter", () => {
     const shouldMatch = async (expected: ZDatabaseRow[], filter: IZFilter) => {
       // Arrange.
       const target = await createTestTarget();
@@ -328,7 +328,7 @@ export function ZDatabaseRelationalTest(
         .dialect()
         .from("pokemon")
         .select("name")
-        .where(filter)
+        .filter(filter)
         .compile();
 
       // Act.
@@ -355,6 +355,71 @@ export function ZDatabaseRelationalTest(
           .value("bulbasaur")
           .build();
         await shouldMatch([{ name: "ivysaur" }, { name: "venusaur" }], filter);
+      });
+
+      it("should return rows with an id less than the given value", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("id")
+          .lessThan()
+          .value(2n)
+          .build();
+        await shouldMatch([{ name: "bulbasaur" }], filter);
+      });
+
+      it("should return rows with an id less than or equal to the given value", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("id")
+          .lessThanEqualTo()
+          .value(2n)
+          .build();
+        await shouldMatch([{ name: "bulbasaur" }, { name: "ivysaur" }], filter);
+      });
+
+      it("should return rows with an id greater than the given value", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("id")
+          .greaterThan()
+          .value(2n)
+          .build();
+        await shouldMatch([{ name: "venusaur" }], filter);
+      });
+
+      it("should return rows with an id greater than or equal to the given value", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("id")
+          .greaterThanEqualTo()
+          .value(2n)
+          .build();
+        await shouldMatch([{ name: "ivysaur" }, { name: "venusaur" }], filter);
+      });
+
+      it("should return names matching a LIKE pattern", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("name")
+          .like()
+          .value("%ba%")
+          .build();
+        await shouldMatch([{ name: "bulbasaur" }], filter);
+      });
+
+      it("should return names starting with the given prefix", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("name")
+          .startsWith()
+          .value("v")
+          .build();
+        await shouldMatch([{ name: "venusaur" }], filter);
+      });
+
+      it("should return names ending with the given suffix", async () => {
+        // cspell:ignore ysaur
+
+        const filter = new ZFilterBinaryBuilder()
+          .subject("name")
+          .endsWith()
+          .value("ysaur")
+          .build();
+        await shouldMatch([{ name: "ivysaur" }], filter);
       });
     });
   });
