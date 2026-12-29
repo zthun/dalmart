@@ -11,7 +11,7 @@ export interface IZSqlFromCompiler<
     columns: ZSqlSelectExpression<TSchema, TTable>,
   ): IZSqlFromCompiler<TSchema, TTable>;
 
-  where(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable>;
+  filter(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable>;
 
-  orderBy(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable>;
+  sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable>;
 }

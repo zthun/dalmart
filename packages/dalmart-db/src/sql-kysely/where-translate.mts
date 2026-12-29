@@ -47,7 +47,7 @@ const CollectionOperatorMap: Record<
   [ZOperatorCollection.NotIn]: "not in",
 };
 
-function whereBinaryTranslate<S, T extends keyof S>(
+function whereFilterBinary<S, T extends keyof S>(
   kysely: SelectQueryBuilder<S, T, unknown>,
   filter: IZFilterBinary,
 ): SelectQueryBuilder<S, T, unknown> {
@@ -62,7 +62,7 @@ function whereBinaryTranslate<S, T extends keyof S>(
   );
 }
 
-function whereCollectionTranslate<S, T extends keyof S>(
+function whereFilterCollection<S, T extends keyof S>(
   kysely: SelectQueryBuilder<S, T, unknown>,
   filter: IZFilterCollection,
 ): SelectQueryBuilder<S, T, unknown> {
@@ -88,16 +88,16 @@ function whereCollectionTranslate<S, T extends keyof S>(
  * @returns
  *        The query builder with the filter applied.
  */
-export function whereTranslate<S, T extends keyof S>(
+export function whereFilter<S, T extends keyof S>(
   kysely: SelectQueryBuilder<S, T, unknown>,
   filter: IZFilter,
 ): SelectQueryBuilder<S, T, unknown> {
   if (isBinaryFilter(filter)) {
-    return whereBinaryTranslate(kysely, filter);
+    return whereFilterBinary(kysely, filter);
   }
 
   if (isCollectionFilter(filter)) {
-    return whereCollectionTranslate(kysely, filter);
+    return whereFilterCollection(kysely, filter);
   }
 
   return kysely;

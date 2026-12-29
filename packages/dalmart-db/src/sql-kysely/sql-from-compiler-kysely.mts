@@ -4,7 +4,7 @@ import type { SelectQueryBuilder } from "kysely";
 
 import type { ZSqlSelectExpression } from "../sql/sql-expression.mjs";
 import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
-import { whereTranslate } from "./where-translate.mjs";
+import { whereFilter } from "./where-translate.mjs";
 
 export class ZSqlFromCompilerKysely<
   TSchema,
@@ -25,11 +25,11 @@ export class ZSqlFromCompilerKysely<
     return new ZSqlFromCompilerKysely(this._kysely.select(selections));
   }
 
-  public where(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable> {
-    return new ZSqlFromCompilerKysely(whereTranslate(this._kysely, filter));
+  public filter(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable> {
+    return new ZSqlFromCompilerKysely(whereFilter(this._kysely, filter));
   }
 
-  public orderBy(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable> {
+  public sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable> {
     throw new Error("Method not implemented.");
   }
 
