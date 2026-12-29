@@ -332,7 +332,7 @@ export function ZDatabaseRelationalTest(
         .compile();
 
       // Act.
-      const [actual] = await target.query(await target.sql(sql), parameters);
+      const actual = await target.query(await target.sql(sql), parameters);
 
       // Assert.
       expect(actual).toEqual(expected);
