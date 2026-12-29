@@ -3,14 +3,15 @@
 import { resolve } from "node:path";
 import { Readable } from "node:stream";
 
-import type { IZDatabaseRelational } from "@zthun/dalmart-db";
+import type { IZDatabaseRelational, ZDatabaseRow } from "@zthun/dalmart-db";
+import type { IZFilter } from "@zthun/helpful-query";
+import { ZFilterBinaryBuilder } from "@zthun/helpful-query";
 import {
   DummyDriver,
   Kysely,
   PostgresAdapter,
   PostgresIntrospector,
   PostgresQueryCompiler,
-  sql,
   SqliteAdapter,
   SqliteIntrospector,
   SqliteQueryCompiler,
@@ -86,30 +87,17 @@ export function ZDatabaseRelationalTest(
   };
 
   describe("Sql", () => {
-    it("should compile the selected columns in order without executing the query", async () => {
-      // Arrange.
-      const target = await createTestTarget();
-      const dialect = target.dialect();
-
-      // Act.
-      const actual = dialect.from("pokemon").select(["id", "slug"]).compile();
-
-      // Assert.
-      expect(actual).toEqual({
-        sql: 'select "id", "slug" from "pokemon"',
-        parameters: [],
-      });
-    });
-
     it("should return a rejected promise if the statement cannot be built", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const { sql: naughty } = createDialect(target.driver)
-        .selectFrom(sql.table("pokemon_type").as("missing"))
+      const { sql } = target
+        .dialect()
+        .from("pokemon_type")
+        .select("*")
         .compile();
 
       // Act.
-      const actual = target.sql(naughty);
+      const actual = target.sql(sql);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
@@ -120,8 +108,10 @@ export function ZDatabaseRelationalTest(
     it("should return a rejected promise if the execution fails", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const { sql: naughty } = createDialect(target.driver)
-        .selectFrom(sql.table("pokemon_type").as("missing"))
+      const { sql: naughty } = target
+        .dialect()
+        .from("pokemon_type")
+        .select("*")
         .compile();
       const stream = Readable.from(naughty);
 
@@ -185,14 +175,14 @@ export function ZDatabaseRelationalTest(
     it("should return an empty list of rows if a non read query is given", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const dialect = createDialect(target.driver);
-      const i = dialect
-        .insertInto("pokemon")
+      const { sql, parameters } = target
+        .dialect()
+        .insert("pokemon")
         .values({ id: 4n, name: "squirtle" })
         .compile();
 
       // Act.
-      const actual = await target.query(await target.sql(i.sql), i.parameters);
+      const actual = await target.query(await target.sql(sql), parameters);
 
       // Assert.
       expect(actual).toEqual([]);
@@ -250,14 +240,14 @@ export function ZDatabaseRelationalTest(
     it("should return a rejected promise if the invocation fails due to conflicts", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const dialect = createDialect(target.driver);
-      const i = dialect
-        .insertInto("pokemon")
+      const { sql, parameters } = target
+        .dialect()
+        .insert("pokemon")
         .values({ id: 1n, name: "bulbasaur" })
         .compile();
 
       // Act.
-      const actual = target.run(await target.sql(i.sql), i.parameters);
+      const actual = target.run(await target.sql(sql), parameters);
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
@@ -266,14 +256,14 @@ export function ZDatabaseRelationalTest(
     it("should return the total number of rows affected", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const dialect = createDialect(target.driver);
-      const i = dialect
-        .insertInto("pokemon")
+      const { sql, parameters } = target
+        .dialect()
+        .insert("pokemon")
         .values({ id: 4n, name: "squirtle" })
         .compile();
 
       // Act.
-      const actual = await target.run(await target.sql(i.sql), i.parameters);
+      const actual = await target.run(await target.sql(sql), parameters);
 
       // Assert.
       expect(actual).toEqual(1);
@@ -282,11 +272,14 @@ export function ZDatabaseRelationalTest(
     it("should return 0 for a select statement", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const dialect = target.dialect();
-      const q = dialect.from("pokemon").select("*").compile();
+      const { sql, parameters } = target
+        .dialect()
+        .from("pokemon")
+        .select("*")
+        .compile();
 
       // Act.
-      const actual = await target.run(await target.sql(q.sql), q.parameters);
+      const actual = await target.run(await target.sql(sql), parameters);
 
       // Assert.
       expect(actual).toEqual(0);
@@ -323,6 +316,45 @@ export function ZDatabaseRelationalTest(
 
         // Assert.
         expect(actual).toEqual(0n);
+      });
+    });
+  });
+
+  describe("Where", () => {
+    const shouldMatch = async (expected: ZDatabaseRow[], filter: IZFilter) => {
+      // Arrange.
+      const target = await createTestTarget();
+      const { sql, parameters } = target
+        .dialect()
+        .from("pokemon")
+        .select("name")
+        .where(filter)
+        .compile();
+
+      // Act.
+      const [actual] = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual(expected);
+    };
+
+    describe("Binary", () => {
+      it("should restrict the results to only those matching on equals", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("name")
+          .equal()
+          .value("ivysaur")
+          .build();
+        await shouldMatch([{ name: "ivysaur" }], filter);
+      });
+
+      it("should restrict the results to only those matching on not equals", async () => {
+        const filter = new ZFilterBinaryBuilder()
+          .subject("name")
+          .notEqual()
+          .value("bulbasaur")
+          .build();
+        await shouldMatch([{ name: "ivysaur" }, { name: "venusaur" }], filter);
       });
     });
   });

@@ -3526,6 +3526,8 @@ __metadata:
   resolution: "@zthun/dalmart-test@workspace:packages/dalmart-test"
   dependencies:
     "@zthun/dalmart-db": "npm:^2.0.0"
+    "@zthun/helpful-fn": "npm:^11.3.4"
+    "@zthun/helpful-query": "npm:^11.3.4"
     "@zthun/janitor-ts-config": "npm:^21.3.3"
     "@zthun/janitor-vite": "npm:^21.4.2"
     kysely: "npm:^0.29.10"
@@ -3534,6 +3536,8 @@ __metadata:
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
     vitest-mock-extended: "npm:^6.0.1"
+  peerDependencies:
+    vitest: ^5
   languageName: unknown
   linkType: soft
 
