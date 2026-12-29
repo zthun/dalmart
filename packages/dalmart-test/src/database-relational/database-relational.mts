@@ -10,17 +10,8 @@ import {
   ZFilterCollectionBuilder,
   ZFilterLogicBuilder,
   ZFilterUnaryBuilder,
+  ZSortBuilder,
 } from "@zthun/helpful-query";
-import {
-  DummyDriver,
-  Kysely,
-  PostgresAdapter,
-  PostgresIntrospector,
-  PostgresQueryCompiler,
-  SqliteAdapter,
-  SqliteIntrospector,
-  SqliteQueryCompiler,
-} from "kysely";
 import { describe, expect, it, onTestFinished } from "vitest";
 
 /**
@@ -52,20 +43,7 @@ export function ZDatabaseRelationalTest(
   const dirname = import.meta.dirname;
   const scripts = "../../__test/migrations/*.sql";
   const migrations = resolve(dirname, scripts);
-
-  function createDialect(driver: string) {
-    const pg = driver === "pg";
-    return new Kysely<any>({
-      dialect: {
-        createDriver: () => new DummyDriver(),
-        createAdapter: () => (pg ? new PostgresAdapter() : new SqliteAdapter()),
-        createIntrospector: (db) =>
-          pg ? new PostgresIntrospector(db) : new SqliteIntrospector(db),
-        createQueryCompiler: () =>
-          pg ? new PostgresQueryCompiler() : new SqliteQueryCompiler(),
-      },
-    });
-  }
+  const byId = new ZSortBuilder().ascending("id").build();
 
   const createTestTarget = async () => {
     const target = await options.createTestTarget();
@@ -166,11 +144,11 @@ export function ZDatabaseRelationalTest(
     it("should be able to read rows inserted into the database", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const dialect = createDialect(target.driver);
-      const q = dialect
-        .selectFrom("pokemon")
+      const q = target
+        .dialect()
+        .from("pokemon")
         .select(["id", "name"])
-        .orderBy("id")
+        .sort(byId)
         .compile();
 
       // Act.
@@ -328,6 +306,7 @@ export function ZDatabaseRelationalTest(
         .from("pokemon")
         .select("name")
         .filter(filter)
+        .sort(byId)
         .compile();
 
       // Act.
@@ -530,6 +509,35 @@ export function ZDatabaseRelationalTest(
     });
   });
 
+  describe("Sort", () => {
+    it("should break ties in ascending name order by descending id", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = target.dialect();
+      const insert = dialect
+        .insert("pokemon")
+        .values({ id: 4n, name: "bulbasaur" })
+        .compile();
+      await target.run(await target.sql(insert.sql), insert.parameters);
+      const sort = new ZSortBuilder()
+        .descending("") // should be ignored
+        .ascending("name")
+        .descending("id")
+        .build();
+
+      // Act.
+      const { sql, parameters } = dialect
+        .from("pokemon")
+        .select("id")
+        .sort(sort)
+        .compile();
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([{ id: 4n }, { id: 1n }, { id: 2n }, { id: 3n }]);
+    });
+  });
+
   describe("Pagination", () => {
     it("should return the given page for a given size", async () => {
       // Arrange.
@@ -540,6 +548,7 @@ export function ZDatabaseRelationalTest(
         .dialect()
         .from("pokemon")
         .select("name")
+        .sort(byId)
         .limit(size)
         .offset(offset)
         .compile();
@@ -558,6 +567,7 @@ export function ZDatabaseRelationalTest(
         .dialect()
         .from("pokemon")
         .select("name")
+        .sort(byId)
         .limit(1)
         .offset(2)
         .limit()
