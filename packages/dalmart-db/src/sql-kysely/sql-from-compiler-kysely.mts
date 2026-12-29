@@ -4,7 +4,7 @@ import type { SelectQueryBuilder } from "kysely";
 
 import type { ZSqlSelectExpression } from "../sql/sql-expression.mjs";
 import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
-import { whereFilter } from "./where-translate.mjs";
+import { whereFilter } from "./where-filter.mjs";
 
 export class ZSqlFromCompilerKysely<
   TSchema,
