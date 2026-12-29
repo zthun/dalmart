@@ -26,7 +26,8 @@ export class ZSqlFromCompilerKysely<
   }
 
   public filter(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable> {
-    return new ZSqlFromCompilerKysely(whereFilter(this._kysely, filter));
+    const where = this._kysely.where((eb) => whereFilter(eb, filter));
+    return new ZSqlFromCompilerKysely(where);
   }
 
   public sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable> {

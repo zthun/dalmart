@@ -1,19 +1,20 @@
 import { firstDefined } from "@zthun/helpful-fn";
-import type {
-  IZFilter,
-  IZFilterBinary,
-  IZFilterCollection,
-  IZFilterUnary,
-} from "@zthun/helpful-query";
+import type { IZFilter } from "@zthun/helpful-query";
 import {
   isBinaryFilter,
   isCollectionFilter,
-  isUnaryFilter,
+  isLogicFilter,
   ZOperatorBinary,
   ZOperatorCollection,
+  ZOperatorLogic,
   ZOperatorUnary,
 } from "@zthun/helpful-query";
-import type { ComparisonOperatorExpression, SelectQueryBuilder } from "kysely";
+import type {
+  ComparisonOperatorExpression,
+  Expression,
+  ExpressionBuilder,
+  SqlBool,
+} from "kysely";
 import { identity } from "lodash-es";
 
 /**
@@ -55,75 +56,29 @@ const UnaryOperatorMap: Record<ZOperatorUnary, ComparisonOperatorExpression> = {
   [ZOperatorUnary.IsNotNull]: "is not",
 };
 
-function whereFilterBinary<S, T extends keyof S>(
-  kysely: SelectQueryBuilder<S, T, unknown>,
-  filter: IZFilterBinary,
-): SelectQueryBuilder<S, T, unknown> {
-  const { subject, operator, value } = filter;
-
-  const mapping = firstDefined(identity, BinaryValueMap[operator]);
-
-  return kysely.where(
-    subject as keyof S[T] & string,
-    BinaryOperatorMap[operator],
-    mapping(value),
-  );
-}
-
-function whereFilterCollection<S, T extends keyof S>(
-  kysely: SelectQueryBuilder<S, T, unknown>,
-  filter: IZFilterCollection,
-): SelectQueryBuilder<S, T, unknown> {
-  const { subject, operator, values } = filter;
-
-  return kysely.where(
-    subject as keyof S[T] & string,
-    CollectionOperatorMap[operator],
-    values,
-  );
-}
-
-function whereFilterUnary<S, T extends keyof S>(
-  kysely: SelectQueryBuilder<S, T, unknown>,
-  filter: IZFilterUnary,
-): SelectQueryBuilder<S, T, unknown> {
-  const { subject, operator } = filter;
-
-  return kysely.where(
-    subject as keyof S[T] & string,
-    UnaryOperatorMap[operator],
-    null,
-  );
-}
-
-/**
- * Applies a filter to a Kysely select query builder. Unsupported filters
- * leave the query unchanged.
- *
- * @param kysely -
- *        The query builder to filter.
- *
- * @param filter -
- *        The filter to apply.
- *
- * @returns
- *        The query builder with the filter applied.
- */
 export function whereFilter<S, T extends keyof S>(
-  kysely: SelectQueryBuilder<S, T, unknown>,
+  eb: ExpressionBuilder<S, T>,
   filter: IZFilter,
-): SelectQueryBuilder<S, T, unknown> {
+): Expression<SqlBool> {
+  if (isLogicFilter(filter)) {
+    const clauses = filter.clauses.map((clause) => whereFilter(eb, clause));
+
+    return filter.operator === ZOperatorLogic.And
+      ? eb.and(clauses)
+      : eb.or(clauses);
+  }
+
+  const column = filter.subject as keyof S[T] & string;
+
   if (isBinaryFilter(filter)) {
-    return whereFilterBinary(kysely, filter);
+    const { operator, value } = filter;
+    const mapping = firstDefined(identity, BinaryValueMap[operator]);
+    return eb(column, BinaryOperatorMap[operator], mapping(value));
   }
 
   if (isCollectionFilter(filter)) {
-    return whereFilterCollection(kysely, filter);
+    return eb(column, CollectionOperatorMap[filter.operator], filter.values);
   }
 
-  if (isUnaryFilter(filter)) {
-    return whereFilterUnary(kysely, filter);
-  }
-
-  return kysely;
+  return eb(column, UnaryOperatorMap[filter.operator], null);
 }
