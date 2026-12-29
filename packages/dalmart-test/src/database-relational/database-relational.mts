@@ -133,18 +133,25 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const name = "Ash's bulbasaur";
-      const dialect = createDialect(target.driver);
-      const i = dialect
-        .insertInto("pokemon")
+      const i = target
+        .dialect()
+        .insert("pokemon")
         .values({ id: 83n, name })
         .compile();
       await target.run(await target.sql(i.sql), i.parameters);
 
       // Act.
-      const q = dialect
-        .selectFrom("pokemon")
+      const q = target
+        .dialect()
+        .from("pokemon")
         .select(["id", "name"])
-        .where("name", "=", name)
+        .filter(
+          new ZFilterBinaryBuilder()
+            .subject("name")
+            .equal()
+            .value(name)
+            .build(),
+        )
         .compile();
 
       const [actual] = await target.query(
@@ -193,42 +200,29 @@ export function ZDatabaseRelationalTest(
       expect(actual).toEqual([]);
     });
 
-    it("should read an integer that exceeds the safe range as a bigint", async () => {
-      // Arrange.
-      const target = await createTestTarget();
-      const dialect = createDialect(target.driver);
-      const q = dialect
-        .selectNoFrom((eb) =>
-          eb.cast<bigint>(eb.val(9007199254740993n), "bigint").as("id"),
-        )
-        .compile();
-
-      // Act.
-      const [actual] = await target.query(
-        await target.sql(q.sql),
-        q.parameters,
-      );
-
-      // Assert.
-      expect(actual["id"]).toBe(9007199254740993n);
-    });
-
     it("should read back an out-of-range integer written from a bigint parameter", async () => {
       // Arrange.
       const target = await createTestTarget();
       const name = "ganymede";
-      const dialect = createDialect(target.driver);
-      const i = dialect
-        .insertInto("pokemon")
+      const i = target
+        .dialect()
+        .insert("pokemon")
         .values({ id: 9007199254740993n, name })
         .compile();
       await target.run(await target.sql(i.sql), i.parameters);
 
       // Act.
-      const q = dialect
-        .selectFrom("pokemon")
+      const q = target
+        .dialect()
+        .from("pokemon")
         .select("id")
-        .where("name", "=", name)
+        .filter(
+          new ZFilterBinaryBuilder()
+            .subject("name")
+            .equal()
+            .value(name)
+            .build(),
+        )
         .compile();
 
       const [actual] = await target.query(
