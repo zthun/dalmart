@@ -68,10 +68,10 @@ export function ZDatabaseRelationalTest(
     const migration = target.migrator(migrations);
     await migration.migrate();
 
-    const dialect = createDialect(target.driver);
+    const dialect = target.dialect();
 
     const { sql, parameters } = dialect
-      .insertInto("pokemon")
+      .insert("pokemon")
       .values([
         { id: 1n, name: "bulbasaur" },
         { id: 2n, name: "ivysaur" },
@@ -86,6 +86,21 @@ export function ZDatabaseRelationalTest(
   };
 
   describe("Sql", () => {
+    it("should compile the selected columns in order without executing the query", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = target.dialect();
+
+      // Act.
+      const actual = dialect.from("pokemon").select(["id", "slug"]).compile();
+
+      // Assert.
+      expect(actual).toEqual({
+        sql: 'select "id", "slug" from "pokemon"',
+        parameters: [],
+      });
+    });
+
     it("should return a rejected promise if the statement cannot be built", async () => {
       // Arrange.
       const target = await createTestTarget();
@@ -267,8 +282,8 @@ export function ZDatabaseRelationalTest(
     it("should return 0 for a select statement", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const dialect = createDialect(target.driver);
-      const q = dialect.selectFrom("pokemon").selectAll().compile();
+      const dialect = target.dialect();
+      const q = dialect.from("pokemon").select("*").compile();
 
       // Act.
       const actual = await target.run(await target.sql(q.sql), q.parameters);

@@ -68,7 +68,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     }
   }
 
-  public dialect<TSchema>(): IZSqlDialect<TSchema> {
+  public dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema> {
     const kysely = new Kysely<TSchema>({
       dialect: {
         createDriver: () => new DummyDriver(),

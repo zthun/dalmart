@@ -47,7 +47,7 @@ export interface IZDatabaseRelational<THandle = unknown> {
    * @returns
    *        The dialect that can be used to build a compatible query for this database.
    */
-  dialect<TSchema>(): IZSqlDialect<TSchema>;
+  dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema>;
 
   /**
    * Creates a schema migrator for this database without running any scripts.
