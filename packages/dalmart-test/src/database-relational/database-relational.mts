@@ -529,4 +529,50 @@ export function ZDatabaseRelationalTest(
       });
     });
   });
+
+  describe("Pagination", () => {
+    it("should return the given page for a given size", async () => {
+      // Arrange.
+      const offset = 1;
+      const size = 1n;
+      const target = await createTestTarget();
+      const { sql, parameters } = target
+        .dialect()
+        .from("pokemon")
+        .select("name")
+        .limit(size)
+        .offset(offset)
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([{ name: "ivysaur" }]);
+    });
+
+    it("should clear all pagination", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const { sql, parameters } = target
+        .dialect()
+        .from("pokemon")
+        .select("name")
+        .limit(1)
+        .offset(2)
+        .limit()
+        .offset()
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([
+        { name: "bulbasaur" },
+        { name: "ivysaur" },
+        { name: "venusaur" },
+      ]);
+    });
+  });
 }

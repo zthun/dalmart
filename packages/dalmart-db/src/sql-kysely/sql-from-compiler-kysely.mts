@@ -30,6 +30,18 @@ export class ZSqlFromCompilerKysely<
     return new ZSqlFromCompilerKysely(where);
   }
 
+  public limit(size?: bigint | number) {
+    return new ZSqlFromCompilerKysely(
+      size == null ? this._kysely.clearLimit() : this._kysely.limit(size),
+    );
+  }
+
+  public offset(rows?: bigint | number) {
+    return new ZSqlFromCompilerKysely(
+      rows == null ? this._kysely.clearOffset() : this._kysely.offset(rows),
+    );
+  }
+
   public sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable> {
     throw new Error("Method not implemented.");
   }

@@ -14,4 +14,8 @@ export interface IZSqlFromCompiler<
   filter(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable>;
 
   sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable>;
+
+  limit(size?: number | bigint): IZSqlFromCompiler<TSchema, TTable>;
+
+  offset(rows?: number | bigint): IZSqlFromCompiler<TSchema, TTable>;
 }
