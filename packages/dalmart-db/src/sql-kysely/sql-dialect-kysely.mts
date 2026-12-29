@@ -1,19 +1,31 @@
-import type { Kysely } from "kysely";
+import type { Kysely, SelectQueryBuilder } from "kysely";
 
 import type { IZSqlDialect } from "../sql/sql-dialect.mjs";
 import type { ZSqlTableExpression } from "../sql/sql-expression.mjs";
-import type { IZSqlFrom } from "../sql/sql-from.mjs";
-import type { IZSqlInsert } from "../sql/sql-insert.mjs";
-import { ZSqlFromKysely } from "./sql-from-kysely.mjs";
+import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
+import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
+import { ZSqlFromCompilerKysely } from "./sql-from-compiler-kysely.mjs";
+import { ZSqlInsertCompilerKysely } from "./sql-insert-compiler-kysely.mjs";
 
-export class ZSqlDialectKysely<TSchema = any> implements IZSqlDialect<TSchema> {
-  public constructor(private _kysely: Kysely<TSchema>) {}
+export class ZSqlDialectKysely<TSchema> implements IZSqlDialect<TSchema> {
+  public constructor(private readonly _kysely: Kysely<TSchema>) {}
 
-  public from(table: ZSqlTableExpression<TSchema>): IZSqlFrom<TSchema> {
-    return new ZSqlFromKysely(this._kysely.selectFrom(table));
+  public from<TTable extends ZSqlTableExpression<TSchema>>(
+    table: TTable,
+  ): IZSqlFromCompiler<TSchema, TTable> {
+    // A schema key keeps the original table scope; Kysely also models aliases.
+    const query = this._kysely.selectFrom(table) as SelectQueryBuilder<
+      TSchema,
+      TTable,
+      unknown
+    >;
+
+    return new ZSqlFromCompilerKysely(query);
   }
 
-  public insert(table: keyof TSchema & string): IZSqlInsert<TSchema> {
-    return new ZSqlInsertKysely(this._kysely.insertInto(table));
+  public insert<TTable extends ZSqlTableExpression<TSchema>>(
+    table: TTable,
+  ): IZSqlInsertCompiler<TSchema, TTable> {
+    return new ZSqlInsertCompilerKysely(this._kysely.insertInto(table));
   }
 }
