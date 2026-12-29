@@ -14,6 +14,8 @@ import {
 } from "@zthun/helpful-query";
 import { describe, expect, it, onTestFinished } from "vitest";
 
+import type { IZSchemaPokedex } from "./schema.mjs";
+
 /**
  * Configures {@link ZDatabaseRelationalTest}.
  */
@@ -52,7 +54,7 @@ export function ZDatabaseRelationalTest(
     const migration = target.migrator(migrations);
     await migration.migrate();
 
-    const dialect = target.dialect();
+    const dialect = target.dialect<IZSchemaPokedex>();
 
     const { sql, parameters } = dialect
       .insert("pokemon")
@@ -112,7 +114,7 @@ export function ZDatabaseRelationalTest(
       const target = await createTestTarget();
       const name = "Ash's bulbasaur";
       const i = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .insert("pokemon")
         .values({ id: 83n, name })
         .compile();
@@ -120,7 +122,7 @@ export function ZDatabaseRelationalTest(
 
       // Act.
       const q = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .from("pokemon")
         .select(["id", "name"])
         .filter(
@@ -145,7 +147,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const q = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .from("pokemon")
         .select(["id", "name"])
         .sort(byId)
@@ -166,7 +168,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const { sql, parameters } = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .insert("pokemon")
         .values({ id: 4n, name: "squirtle" })
         .compile();
@@ -183,7 +185,7 @@ export function ZDatabaseRelationalTest(
       const target = await createTestTarget();
       const name = "ganymede";
       const i = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .insert("pokemon")
         .values({ id: 9007199254740993n, name })
         .compile();
@@ -218,7 +220,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const { sql, parameters } = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .insert("pokemon")
         .values({ id: 1n, name: "bulbasaur" })
         .compile();
@@ -234,7 +236,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const { sql, parameters } = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .insert("pokemon")
         .values({ id: 4n, name: "squirtle" })
         .compile();
@@ -250,7 +252,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const { sql, parameters } = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .from("pokemon")
         .select("*")
         .compile();
@@ -302,7 +304,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const { sql, parameters } = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .from("pokemon")
         .select("name")
         .filter(filter)
@@ -513,7 +515,7 @@ export function ZDatabaseRelationalTest(
     it("should break ties in ascending name order by descending id", async () => {
       // Arrange.
       const target = await createTestTarget();
-      const dialect = target.dialect();
+      const dialect = target.dialect<IZSchemaPokedex>();
       const insert = dialect
         .insert("pokemon")
         .values({ id: 4n, name: "bulbasaur" })
@@ -545,7 +547,7 @@ export function ZDatabaseRelationalTest(
       const size = 1n;
       const target = await createTestTarget();
       const { sql, parameters } = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .from("pokemon")
         .select("name")
         .sort(byId)
@@ -564,7 +566,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const { sql, parameters } = target
-        .dialect()
+        .dialect<IZSchemaPokedex>()
         .from("pokemon")
         .select("name")
         .sort(byId)
