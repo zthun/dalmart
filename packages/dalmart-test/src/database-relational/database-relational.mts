@@ -5,7 +5,10 @@ import { Readable } from "node:stream";
 
 import type { IZDatabaseRelational, ZDatabaseRow } from "@zthun/dalmart-db";
 import type { IZFilter } from "@zthun/helpful-query";
-import { ZFilterBinaryBuilder } from "@zthun/helpful-query";
+import {
+  ZFilterBinaryBuilder,
+  ZFilterCollectionBuilder,
+} from "@zthun/helpful-query";
 import {
   DummyDriver,
   Kysely,
@@ -418,6 +421,29 @@ export function ZDatabaseRelationalTest(
           .subject("name")
           .endsWith()
           .value("ysaur")
+          .build();
+        await shouldMatch([{ name: "ivysaur" }], filter);
+      });
+    });
+
+    describe("Collection", () => {
+      it("should return rows whose names are in the collection", async () => {
+        const filter = new ZFilterCollectionBuilder()
+          .subject("name")
+          .in()
+          .values(["bulbasaur", "venusaur"])
+          .build();
+        await shouldMatch(
+          [{ name: "bulbasaur" }, { name: "venusaur" }],
+          filter,
+        );
+      });
+
+      it("should return rows whose names are not in the collection", async () => {
+        const filter = new ZFilterCollectionBuilder()
+          .subject("name")
+          .notIn()
+          .values(["bulbasaur", "venusaur"])
           .build();
         await shouldMatch([{ name: "ivysaur" }], filter);
       });
