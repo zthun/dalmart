@@ -14,13 +14,7 @@ import {
   ZSqlDialectKysely,
 } from "@zthun/dalmart-db";
 import { createError, firstDefined } from "@zthun/helpful-fn";
-import {
-  DummyDriver,
-  Kysely,
-  PostgresAdapter,
-  PostgresIntrospector,
-  PostgresQueryCompiler,
-} from "kysely";
+import { Kysely, PostgresDialect } from "kysely";
 import { Pool, Query, TypeOverrides, types } from "pg";
 
 /**
@@ -67,15 +61,8 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
   }
 
   public dialect<TSchema>(): IZSqlDialect<TSchema> {
-    const kysely = new Kysely<TSchema>({
-      dialect: {
-        createDriver: () => new DummyDriver(),
-        createAdapter: () => new PostgresAdapter(),
-        createIntrospector: (db) => new PostgresIntrospector(db),
-        createQueryCompiler: () => new PostgresQueryCompiler(),
-      },
-    });
-
+    const dialect = new PostgresDialect({ pool: this._pool });
+    const kysely = new Kysely<TSchema>({ dialect });
     return new ZSqlDialectKysely<TSchema>(kysely);
   }
 

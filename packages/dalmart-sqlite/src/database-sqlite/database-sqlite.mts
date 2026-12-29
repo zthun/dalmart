@@ -15,13 +15,7 @@ import {
 } from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
 import Database from "better-sqlite3";
-import {
-  DummyDriver,
-  Kysely,
-  SqliteAdapter,
-  SqliteIntrospector,
-  SqliteQueryCompiler,
-} from "kysely";
+import { Kysely, SqliteDialect } from "kysely";
 
 /**
  * The `better-sqlite3` statement wrapped by a {@link ZSqlStatement} from
@@ -69,15 +63,8 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
   }
 
   public dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema> {
-    const kysely = new Kysely<TSchema>({
-      dialect: {
-        createDriver: () => new DummyDriver(),
-        createAdapter: () => new SqliteAdapter(),
-        createIntrospector: (db) => new SqliteIntrospector(db),
-        createQueryCompiler: () => new SqliteQueryCompiler(),
-      },
-    });
-
+    const dialect = new SqliteDialect({ database: this._client });
+    const kysely = new Kysely<TSchema>({ dialect });
     return new ZSqlDialectKysely<TSchema>(kysely);
   }
 
