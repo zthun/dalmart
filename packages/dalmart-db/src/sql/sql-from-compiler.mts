@@ -1,21 +1,12 @@
 import type { IZFilter, IZSort } from "@zthun/helpful-query";
 
 import type { IZSqlCompilable } from "./sql-compilable.mjs";
-import type { ZSqlSelectExpression } from "./sql-expression.mjs";
+import type { ZSqlSource } from "./sql-source.mjs";
 
-export interface IZSqlFromCompiler<
-  TSchema,
-  TTable extends keyof TSchema,
-> extends IZSqlCompilable {
-  select(
-    columns: ZSqlSelectExpression<TSchema, TTable>,
-  ): IZSqlFromCompiler<TSchema, TTable>;
-
-  filter(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable>;
-
-  sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable>;
-
-  limit(size?: number | bigint): IZSqlFromCompiler<TSchema, TTable>;
-
-  offset(rows?: number | bigint): IZSqlFromCompiler<TSchema, TTable>;
+export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
+  select(columns: ZSqlSource | ZSqlSource[]): IZSqlFromCompiler<S>;
+  filter(filter: IZFilter): IZSqlFromCompiler<S>;
+  sort(sort: IZSort[]): IZSqlFromCompiler<S>;
+  limit(size?: number | bigint): IZSqlFromCompiler<S>;
+  offset(rows?: number | bigint): IZSqlFromCompiler<S>;
 }
