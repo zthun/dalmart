@@ -114,7 +114,7 @@ export function ZDatabaseRelationalTest(
       // Arrange.
       const target = await createTestTarget();
       const filter = new ZFilterBinaryBuilder()
-        .subject("p.id")
+        .subject("pokemon.id")
         .equal()
         .value(2n)
         .build();
@@ -122,9 +122,10 @@ export function ZDatabaseRelationalTest(
       // Act.
       const { sql, parameters } = target
         .dialect<IZSchemaPokedex>()
-        .from(ZSql.source("pokemon").as("p"))
+        // Checking the removal of an alias
+        .from(ZSql.source("pokemon").as("p").as())
         .select(ZSql.source("name").as("pokemon_name"))
-        .select("p.id")
+        .select("pokemon.id")
         .filter(filter)
         .compile();
       const actual = await target.query(await target.sql(sql), parameters);
@@ -163,13 +164,13 @@ export function ZDatabaseRelationalTest(
       const { sql, parameters } = dialect
         .from(
           ZSql.table(ZSql.source("pokemon_types").as("pt"))
-            .left(ZSql.source("pokemon").as("p"), "pt.pokemon_id", "p.id")
-            .left(ZSql.source("types").as("t"), "pt.type_id", "t.id"),
+            .left("pokemon", "pt.pokemon_id", "pokemon.id")
+            .left("types", "pt.type_id", "types.id"),
         )
-        .select(ZSql.source("p.id").as("pokemon_id"))
-        .select(ZSql.source("t.id").as("type_id"))
-        .select(ZSql.source("p.name").as("pokemon_name"))
-        .select(ZSql.source("t.name").as("type"))
+        .select(ZSql.source("pokemon.id").as("pokemon_id"))
+        .select(ZSql.source("types.id").as("type_id"))
+        .select(ZSql.source("pokemon.name").as("pokemon_name"))
+        .select(ZSql.source("types.name").as("type"))
         .sort(sort)
         .compile();
       const actual = await target.query(await target.sql(sql), parameters);
