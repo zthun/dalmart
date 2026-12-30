@@ -5,6 +5,7 @@ export enum ZSqlTableJoinKind {
   Right = "right",
   Inner = "inner",
   Cross = "cross",
+  Full = "full",
 }
 
 export interface IZSqlTable {
@@ -20,7 +21,8 @@ export interface IZSqlTable {
   left(source: ZSqlSource, left: string, right: string): IZSqlTable;
   right(source: ZSqlSource, left: string, right: string): IZSqlTable;
   inner(source: ZSqlSource, left: string, right: string): IZSqlTable;
-  cross(source: ZSqlSource, left: string, right: string): IZSqlTable;
+  cross(source: ZSqlSource): IZSqlTable;
+  full(source: ZSqlSource, left: string, right: string): IZSqlTable;
 }
 
 export type ZSqlTable = ZSqlSource | IZSqlTable;

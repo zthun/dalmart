@@ -36,14 +36,28 @@ function join(kind: ZSqlTableJoinKind) {
   };
 }
 
+function joinNoOn(kind: ZSqlTableJoinKind) {
+  return function (this: IZSqlTable, target: ZSqlSource) {
+    this.joins.push({
+      source: typeof target === "string" ? source(target) : target,
+      kind,
+      left: "",
+      right: "",
+    });
+
+    return this;
+  };
+}
+
 function table(source: ZSqlSource): IZSqlTable {
   return {
     source,
     joins: [],
     left: join(ZSqlTableJoinKind.Left),
     right: join(ZSqlTableJoinKind.Right),
-    cross: join(ZSqlTableJoinKind.Cross),
+    cross: joinNoOn(ZSqlTableJoinKind.Cross),
     inner: join(ZSqlTableJoinKind.Inner),
+    full: join(ZSqlTableJoinKind.Full),
   };
 }
 
