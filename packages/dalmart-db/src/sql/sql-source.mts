@@ -1,8 +1,8 @@
-export interface IZSqlSource<N extends string = string> {
-  readonly name: N;
+export interface IZSqlSource {
+  readonly name: string;
   readonly alias?: string;
 
-  as(name: string): IZSqlSource;
+  as(alias?: string): IZSqlSource;
 }
 
-export type ZSqlSource<N extends string> = IZSqlSource<N> | string;
+export type ZSqlSource = IZSqlSource | string;
