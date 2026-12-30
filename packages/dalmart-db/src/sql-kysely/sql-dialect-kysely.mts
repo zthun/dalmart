@@ -34,14 +34,14 @@ export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
         case ZSqlTableJoinKind.Right:
           query = query.rightJoin(joined, left, right);
           break;
-        case ZSqlTableJoinKind.Inner:
-          query = query.innerJoin(joined, left, right);
-          break;
         case ZSqlTableJoinKind.Cross:
           query = query.crossJoin(joined);
           break;
         case ZSqlTableJoinKind.Full:
           query = query.fullJoin(joined, left, right);
+          break;
+        default:
+          query = query.innerJoin(joined, left, right);
           break;
       }
     }
