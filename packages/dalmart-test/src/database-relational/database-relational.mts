@@ -163,13 +163,13 @@ export function ZDatabaseRelationalTest(
       const { sql, parameters } = dialect
         .from(
           ZSql.table(ZSql.source("pokemon_types").as("pt"))
-            .left(ZSql.source("pokemon_types").as("p"), "pt.pokemon_id", "p.id")
-            .left(ZSql.source("types").as("t"), "pt.types_id", "t.id"),
+            .left(ZSql.source("pokemon").as("p"), "pt.pokemon_id", "p.id")
+            .left(ZSql.source("types").as("t"), "pt.type_id", "t.id"),
         )
-        .select(ZSql.source("pokemon.id").as("pokemon_id"))
-        .select(ZSql.source("types.id").as("type_id"))
-        .select(ZSql.source("pokemon.name").as("pokemon_name"))
-        .select(ZSql.source("types.name").as("type"))
+        .select(ZSql.source("p.id").as("pokemon_id"))
+        .select(ZSql.source("t.id").as("type_id"))
+        .select(ZSql.source("p.name").as("pokemon_name"))
+        .select(ZSql.source("t.name").as("type"))
         .sort(sort)
         .compile();
       const actual = await target.query(await target.sql(sql), parameters);
