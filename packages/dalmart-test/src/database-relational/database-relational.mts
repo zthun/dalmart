@@ -110,6 +110,90 @@ export function ZDatabaseRelationalTest(
   });
 
   describe("From", () => {
+    const createJoinTarget = async () => {
+      const target = await createTestTarget();
+      const dialect = target.dialect<IZSchemaPokedex>();
+      // Only id 2 matches, leaving unmatched rows on both sides.
+      const { sql, parameters } = dialect
+        .insert("types")
+        .values([
+          { id: 2n, name: "grass" },
+          { id: 4n, name: "poison" },
+        ])
+        .compile();
+      await target.run(await target.sql(sql), parameters);
+
+      return async (table: ReturnType<typeof ZSql.table>) => {
+        const query = dialect
+          .from(table)
+          .select(ZSql.source("pokemon.name").as("pokemon_name"))
+          .select(ZSql.source("types.name").as("type_name"))
+          .compile();
+        return target.query(await target.sql(query.sql), query.parameters);
+      };
+    };
+
+    it("should return every right row and only matching left rows in a right join", async () => {
+      // Arrange.
+      const query = await createJoinTarget();
+
+      // Act.
+      const actual = await query(
+        ZSql.table("pokemon").right("types", "pokemon.id", "types.id"),
+      );
+
+      // Assert.
+      expect(actual).toHaveLength(2);
+      expect(actual).toEqual(
+        expect.arrayContaining([
+          { pokemon_name: "ivysaur", type_name: "grass" },
+          { pokemon_name: null, type_name: "poison" },
+        ]),
+      );
+    });
+
+    it("should return every pair of rows in a cross join", async () => {
+      // Arrange.
+      const query = await createJoinTarget();
+
+      // Act.
+      const actual = await query(ZSql.table("pokemon").cross("types"));
+
+      // Assert.
+      expect(actual).toHaveLength(6);
+      expect(actual).toEqual(
+        expect.arrayContaining([
+          { pokemon_name: "bulbasaur", type_name: "grass" },
+          { pokemon_name: "bulbasaur", type_name: "poison" },
+          { pokemon_name: "ivysaur", type_name: "grass" },
+          { pokemon_name: "ivysaur", type_name: "poison" },
+          { pokemon_name: "venusaur", type_name: "grass" },
+          { pokemon_name: "venusaur", type_name: "poison" },
+        ]),
+      );
+    });
+
+    it("should preserve unmatched rows from both sides in a full join", async () => {
+      // Arrange.
+      const query = await createJoinTarget();
+
+      // Act.
+      const actual = await query(
+        ZSql.table("pokemon").full("types", "pokemon.id", "types.id"),
+      );
+
+      // Assert.
+      expect(actual).toHaveLength(4);
+      expect(actual).toEqual(
+        expect.arrayContaining([
+          { pokemon_name: "bulbasaur", type_name: null },
+          { pokemon_name: "ivysaur", type_name: "grass" },
+          { pokemon_name: "venusaur", type_name: null },
+          { pokemon_name: null, type_name: "poison" },
+        ]),
+      );
+    });
+
     it("should select and filter columns from an aliased table", async () => {
       // Arrange.
       const target = await createTestTarget();

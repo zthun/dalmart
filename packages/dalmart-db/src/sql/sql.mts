@@ -21,30 +21,20 @@ function source(name: string): IZSqlSource {
 function join(kind: ZSqlTableJoinKind) {
   return function (
     this: IZSqlTable,
-    target: ZSqlSource,
+    source: ZSqlSource,
     left: string,
     right: string,
   ) {
-    this.joins.push({
-      source: typeof target === "string" ? source(target) : target,
-      kind,
-      left,
-      right,
-    });
-
+    this.joins.push({ source, kind, left, right });
     return this;
   };
 }
 
 function joinNoOn(kind: ZSqlTableJoinKind) {
-  return function (this: IZSqlTable, target: ZSqlSource) {
-    this.joins.push({
-      source: typeof target === "string" ? source(target) : target,
-      kind,
-      left: "",
-      right: "",
-    });
-
+  return function (this: IZSqlTable, source: ZSqlSource) {
+    const left = "";
+    const right = "";
+    this.joins.push({ source, kind, left, right });
     return this;
   };
 }
