@@ -1,31 +1,37 @@
 import type { IZFilter, IZSort } from "@zthun/helpful-query";
-import type { SelectQueryBuilder } from "kysely";
+import type { SelectExpression, SelectQueryBuilder } from "kysely";
 import { castArray } from "lodash-es";
 
-import type { ZSqlSelectExpression } from "../sql/sql-expression.mjs";
 import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
+import type { ZSqlSource } from "../sql/sql-source.mjs";
 import { orderBySort } from "./order-by-sort.mjs";
 import { whereFilter } from "./where-filter.mjs";
 
-export class ZSqlFromCompilerKysely<
-  TSchema,
-  TTable extends keyof TSchema,
-> implements IZSqlFromCompiler<TSchema, TTable> {
+export function sourceName(source: ZSqlSource): string {
+  if (typeof source === "string") {
+    return source;
+  }
+
+  const { name, alias } = source;
+  return alias == null || alias === name ? name : `${name} as ${alias}`;
+}
+
+export class ZSqlFromCompilerKysely<S> implements IZSqlFromCompiler<S> {
   public constructor(
-    private readonly _kysely: SelectQueryBuilder<TSchema, TTable, unknown>,
+    private readonly _kysely: SelectQueryBuilder<S, any, any>,
   ) {}
 
-  public select(
-    columns: ZSqlSelectExpression<TSchema, TTable>,
-  ): IZSqlFromCompiler<TSchema, TTable> {
+  public select(columns: ZSqlSource | ZSqlSource[]): IZSqlFromCompiler<S> {
     return new ZSqlFromCompilerKysely(
       columns === "*"
         ? this._kysely.selectAll()
-        : this._kysely.select(castArray(columns)),
+        : this._kysely.select(
+            castArray(columns).map(sourceName) as SelectExpression<S, any>[],
+          ),
     );
   }
 
-  public filter(filter: IZFilter): IZSqlFromCompiler<TSchema, TTable> {
+  public filter(filter: IZFilter): IZSqlFromCompiler<S> {
     const where = this._kysely.where((eb) => whereFilter(eb, filter));
     return new ZSqlFromCompilerKysely(where);
   }
@@ -42,7 +48,7 @@ export class ZSqlFromCompilerKysely<
     );
   }
 
-  public sort(sort: IZSort[]): IZSqlFromCompiler<TSchema, TTable> {
+  public sort(sort: IZSort[]): IZSqlFromCompiler<S> {
     return new ZSqlFromCompilerKysely(orderBySort(this._kysely, sort));
   }
 

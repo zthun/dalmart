@@ -1,31 +1,52 @@
-import type { Kysely, SelectQueryBuilder } from "kysely";
+import type { Kysely } from "kysely";
 
+import type { ZDatabaseRow } from "../database/database-relational.mjs";
 import type { IZSqlDialect } from "../sql/sql-dialect.mjs";
-import type { ZSqlTableExpression } from "../sql/sql-expression.mjs";
 import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
 import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
-import { ZSqlFromCompilerKysely } from "./sql-from-compiler-kysely.mjs";
+import type { ZSqlTable } from "../sql/sql-table.mjs";
+import { ZSqlTableJoinKind } from "../sql/sql-table.mjs";
+import {
+  sourceName,
+  ZSqlFromCompilerKysely,
+} from "./sql-from-compiler-kysely.mjs";
 import { ZSqlInsertCompilerKysely } from "./sql-insert-compiler-kysely.mjs";
 
-export class ZSqlDialectKysely<TSchema> implements IZSqlDialect<TSchema> {
-  public constructor(private readonly _kysely: Kysely<TSchema>) {}
+export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
+  public constructor(private readonly _kysely: Kysely<S>) {}
 
-  public from<TTable extends ZSqlTableExpression<TSchema>>(
-    table: TTable,
-  ): IZSqlFromCompiler<TSchema, TTable> {
-    // A schema key keeps the original table scope; Kysely also models aliases.
-    const query = this._kysely.selectFrom(table) as SelectQueryBuilder<
-      TSchema,
-      TTable,
-      unknown
-    >;
+  public from(table: ZSqlTable): IZSqlFromCompiler<S> {
+    const db = this._kysely as Kysely<ZDatabaseRow>;
+
+    const { source, joins } =
+      typeof table !== "string" && "joins" in table
+        ? table
+        : { source: table, joins: [] };
+    let query = db.selectFrom(sourceName(source));
+
+    for (const join of joins) {
+      const joined = sourceName(join.source);
+      const { kind, left, right } = join;
+      switch (kind) {
+        case ZSqlTableJoinKind.Left:
+          query = query.leftJoin(joined, left, right);
+          break;
+        case ZSqlTableJoinKind.Right:
+          query = query.rightJoin(joined, left, right);
+          break;
+        case ZSqlTableJoinKind.Inner:
+          query = query.innerJoin(joined, left, right);
+          break;
+        case ZSqlTableJoinKind.Cross:
+          query = query.crossJoin(joined);
+          break;
+      }
+    }
 
     return new ZSqlFromCompilerKysely(query);
   }
 
-  public insert<TTable extends ZSqlTableExpression<TSchema>>(
-    table: TTable,
-  ): IZSqlInsertCompiler<TSchema, TTable> {
-    return new ZSqlInsertCompilerKysely(this._kysely.insertInto(table));
+  public insert(table: string): IZSqlInsertCompiler {
+    return new ZSqlInsertCompilerKysely(this._kysely.insertInto(table as any));
   }
 }

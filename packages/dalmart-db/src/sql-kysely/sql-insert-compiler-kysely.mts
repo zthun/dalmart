@@ -1,21 +1,15 @@
-import type { InsertQueryBuilder, InsertResult } from "kysely";
+import type { InsertQueryBuilder } from "kysely";
 
 import type { IZSqlCompilable } from "../sql/sql-compilable.mjs";
-import type { ZSqlInsertValues } from "../sql/sql-expression.mjs";
 import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
 
-export class ZSqlInsertCompilerKysely<
-  TSchema,
-  TTable extends keyof TSchema,
-> implements IZSqlInsertCompiler<TSchema, TTable> {
+export class ZSqlInsertCompilerKysely implements IZSqlInsertCompiler {
   public constructor(
-    private readonly _kysely: InsertQueryBuilder<TSchema, TTable, InsertResult>,
+    private readonly _kysely: InsertQueryBuilder<any, any, any>,
   ) {}
 
-  public values(rows: ZSqlInsertValues<TSchema, TTable>): IZSqlCompilable {
-    return new ZSqlInsertCompilerKysely<TSchema, TTable>(
-      this._kysely.values(rows),
-    );
+  public values(rows: any): IZSqlCompilable {
+    return new ZSqlInsertCompilerKysely(this._kysely.values(rows));
   }
 
   public compile() {
