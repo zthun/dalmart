@@ -40,6 +40,9 @@ export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
         case ZSqlTableJoinKind.Cross:
           query = query.crossJoin(joined);
           break;
+        case ZSqlTableJoinKind.Full:
+          query = query.fullJoin(joined, left, right);
+          break;
       }
     }
 
