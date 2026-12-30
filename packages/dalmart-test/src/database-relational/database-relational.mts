@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { Readable } from "node:stream";
 
 import type { IZDatabaseRelational, ZDatabaseRow } from "@zthun/dalmart-db";
+import { ZSql } from "@zthun/dalmart-db";
 import type { IZFilter } from "@zthun/helpful-query";
 import {
   ZFilterBinaryBuilder,
@@ -105,6 +106,129 @@ export function ZDatabaseRelationalTest(
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
+    });
+  });
+
+  describe("From", () => {
+    it("should select and filter columns from an aliased table", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const filter = new ZFilterBinaryBuilder()
+        .subject("p.id")
+        .equal()
+        .value(2n)
+        .build();
+
+      // Act.
+      const { sql, parameters } = target
+        .dialect<IZSchemaPokedex>()
+        .from(ZSql.source("pokemon").as("p"))
+        .select(ZSql.source("name").as("pokemon_name"))
+        .select("p.id")
+        .filter(filter)
+        .compile();
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([{ id: 2n, pokemon_name: "ivysaur" }]);
+    });
+
+    it("should join two tables through a link table and sort by aliases", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = target.dialect<IZSchemaPokedex>();
+      const types = dialect
+        .insert("types")
+        .values([
+          { id: 1n, name: "poison" },
+          { id: 2n, name: "grass" },
+        ])
+        .compile();
+      await target.run(await target.sql(types.sql), types.parameters);
+      const links = dialect
+        .insert("pokemon_types")
+        .values([
+          { pokemon_id: 1n, type_id: 1n },
+          { pokemon_id: 1n, type_id: 2n },
+          { pokemon_id: 2n, type_id: 2n },
+        ])
+        .compile();
+      await target.run(await target.sql(links.sql), links.parameters);
+      const sort = new ZSortBuilder()
+        .ascending("pokemon_name")
+        .ascending("type")
+        .build();
+
+      // Act.
+      const { sql, parameters } = dialect
+        .from(
+          ZSql.table(ZSql.source("pokemon_types").as("pt"))
+            .left(ZSql.source("pokemon_types").as("p"), "pt.pokemon_id", "p.id")
+            .left(ZSql.source("types").as("t"), "pt.types_id", "t.id"),
+        )
+        .select(ZSql.source("pokemon.id").as("pokemon_id"))
+        .select(ZSql.source("types.id").as("type_id"))
+        .select(ZSql.source("pokemon.name").as("pokemon_name"))
+        .select(ZSql.source("types.name").as("type"))
+        .sort(sort)
+        .compile();
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([
+        {
+          pokemon_id: 1n,
+          type_id: 2n,
+          pokemon_name: "bulbasaur",
+          type: "grass",
+        },
+        {
+          pokemon_id: 1n,
+          type_id: 1n,
+          pokemon_name: "bulbasaur",
+          type: "poison",
+        },
+        { pokemon_id: 2n, type_id: 2n, pokemon_name: "ivysaur", type: "grass" },
+      ]);
+    });
+
+    it("should preserve unmatched rows only for left joins", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const dialect = target.dialect<IZSchemaPokedex>();
+      const pokemon = ZSql.source("pokemon").as("p");
+      const pokemonTypes = ZSql.source("pokemon_types").as("pt");
+
+      const left = ZSql.table(pokemon).left(
+        pokemonTypes,
+        "p.id",
+        "pt.pokemon_id",
+      );
+
+      const inner = ZSql.table(pokemon).inner(
+        pokemonTypes,
+        "p.id",
+        "pt.pokemon_id",
+      );
+
+      // Act.
+      const query = async (table: typeof left) => {
+        const { sql, parameters } = dialect
+          .from(table)
+          .select("pt.type_id")
+          .compile();
+        return target.query(await target.sql(sql), parameters);
+      };
+      const leftRows = await query(left);
+      const innerRows = await query(inner);
+
+      // Assert.
+      expect(leftRows).toEqual([
+        { type_id: null },
+        { type_id: null },
+        { type_id: null },
+      ]);
+      expect(innerRows).toEqual([]);
     });
   });
 
