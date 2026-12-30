@@ -18,42 +18,32 @@ function source(name: string): IZSqlSource {
   return { name, as };
 }
 
-function join(
-  this: ZMutable<IZSqlTable>,
-  k: ZSqlTableJoinKind,
-  s: ZSqlSource,
-  l: string,
-  r: string,
-) {
-  const _source = typeof s === "string" ? source(s) : s;
+function join(kind: ZSqlTableJoinKind) {
+  return function (
+    this: IZSqlTable,
+    target: ZSqlSource,
+    left: string,
+    right: string,
+  ) {
+    this.joins.push({
+      source: typeof target === "string" ? source(target) : target,
+      kind,
+      left,
+      right,
+    });
 
-  this.joins.push({
-    source: _source,
-    kind: k,
-    left: l,
-    right: r,
-  });
-
-  return this;
+    return this;
+  };
 }
 
 function table(source: ZSqlSource): IZSqlTable {
-  // We need a temp object so we can correctly typescript-fu the this
-  // pointer.  This will eventually be our final IZSqlTable object
-  // with all methods implemented.
-  type ZTableValues = Pick<IZSqlTable, "source" | "joins">;
-
-  const _table: ZTableValues = {
+  return {
     source,
     joins: [],
-  };
-
-  return {
-    ..._table,
-    left: join.bind(_table, ZSqlTableJoinKind.Left),
-    right: join.bind(_table, ZSqlTableJoinKind.Right),
-    cross: join.bind(_table, ZSqlTableJoinKind.Cross),
-    inner: join.bind(_table, ZSqlTableJoinKind.Inner),
+    left: join(ZSqlTableJoinKind.Left),
+    right: join(ZSqlTableJoinKind.Right),
+    cross: join(ZSqlTableJoinKind.Cross),
+    inner: join(ZSqlTableJoinKind.Inner),
   };
 }
 
