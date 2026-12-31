@@ -25,7 +25,8 @@ The suite covers:
 - **From:** checks aliased sources, column labels, and inner, outer, and cross
   joins.
 - **Filter:** checks comparisons, patterns, nulls, membership, and nested logic.
-- **Sort and Pagination:** checks multi-column ordering, limits, and offsets.
+- **Sort and Pagination:** checks multi-column ordering, one-based pages, empty
+  pages, and clearing pagination.
 - **Query:** reads seeded rows, binds positional parameters, escapes values,
   returns an empty list for non-read statements, and keeps integers outside the
   safe range as `bigint`.

@@ -55,8 +55,8 @@ safe range are never silently rounded.
 ### Compile a Select
 
 With the `pokemon` table above, use the
-[SQL builder](../dalmart-db/src/sql/README.md) to select a column and bind a row
-limit. Run this before closing `db`.
+[SQL builder](../dalmart-db/src/sql/README.md) to select a column from the first
+page. Run this before closing `db`.
 
 ```ts
 type Schema = { pokemon: { id: bigint; name: string } };
@@ -64,7 +64,7 @@ const { sql, parameters } = db
   .dialect<Schema>()
   .from("pokemon")
   .select("name")
-  .limit(1)
+  .page(1, 1)
   .compile();
 const result = await db.query<{ name: string }>(await db.sql(sql), parameters);
 ```

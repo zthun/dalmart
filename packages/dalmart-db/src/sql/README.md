@@ -60,8 +60,11 @@ building independent joins.
 
 - Pass `"*"`, one column, or an array to `select`. Use `filter` and `sort` with
   criteria from `@zthun/helpful-query`. For stable pages, sort by a unique key
-  before applying `limit` and `offset`. Call either method without an argument
-  to clear that clause.
+  before calling `page(page, size)`. For example, `page(2, 10)` skips ten rows
+  and returns up to ten more. Page numbers below one count as page one.
+- Each `page` call replaces the previous pagination. A zero size returns no
+  rows. A negative or non-finite size returns all matching rows on the first
+  page and none on later pages. Use `page(1, Infinity)` to clear pagination.
 - Pass one row or an array to `insert(table).values(...)`. The input type allows
   nullable and optional fields to be omitted. Database defaults and constraints
   determine whether the insert succeeds.
