@@ -60,7 +60,7 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
     }
   }
 
-  public dialect<TSchema>(): IZSqlDialect<TSchema> {
+  public dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema> {
     const dialect = new PostgresDialect({ pool: this._pool });
     const kysely = new Kysely<TSchema>({ dialect });
     return new ZSqlDialectKysely<TSchema>(kysely);
