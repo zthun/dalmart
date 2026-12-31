@@ -93,6 +93,13 @@ export function whereFilter<S, T extends keyof S>(
   }
 
   if (isCollectionFilter(filter)) {
+    if (filter.values.length === 0) {
+      // Kysely compiles empty OR to 1 = 0 and empty AND to 1 = 1.
+      return filter.operator === ZOperatorCollection.In
+        ? eb.or([])
+        : eb.and([]);
+    }
+
     return eb(column, CollectionOperatorMap[filter.operator], filter.values);
   }
 

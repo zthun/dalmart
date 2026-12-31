@@ -722,6 +722,44 @@ export function ZDatabaseRelationalTest(
     });
 
     describe("Collection", () => {
+      const inEmpty = new ZFilterCollectionBuilder()
+        .subject("id")
+        .in()
+        .values([])
+        .build();
+      const notInEmpty = new ZFilterCollectionBuilder()
+        .subject("id")
+        .notIn()
+        .values([])
+        .build();
+
+      it("should match no rows for IN with an empty list", async () => {
+        await shouldMatch([], inEmpty);
+      });
+
+      it("should match every row for NOT IN with an empty list", async () => {
+        await shouldMatch(
+          [{ name: "bulbasaur" }, { name: "ivysaur" }, { name: "venusaur" }],
+          notInEmpty,
+        );
+      });
+
+      it("should preserve surrounding conditions for nested empty lists", async () => {
+        const missingNickname = new ZFilterUnaryBuilder()
+          .subject("nickname")
+          .isNull()
+          .build();
+        const group = new ZFilterLogicBuilder()
+          .or()
+          .clauses([inEmpty, missingNickname])
+          .build();
+        const filter = new ZFilterLogicBuilder()
+          .and()
+          .clauses([notInEmpty, group])
+          .build();
+        await shouldMatch([{ name: "ivysaur" }], filter);
+      });
+
       it("should return rows whose names are in the collection", async () => {
         const filter = new ZFilterCollectionBuilder()
           .subject("name")
