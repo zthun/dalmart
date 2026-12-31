@@ -59,6 +59,16 @@ export type ZSqlAlias<T> =
       : N
     : T & string;
 
+/**
+ * Formats a table or column reference for the SQL builder.
+ *
+ * @param source -
+ *        A plain name or a source with an optional alias.
+ *
+ * @returns
+ *        `name as alias` when the alias differs from the name, otherwise
+ *        the original name.
+ */
 export function sourceName(source: ZSqlSource): string {
   if (typeof source === "string") {
     return source;

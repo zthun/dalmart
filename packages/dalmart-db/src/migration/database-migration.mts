@@ -5,11 +5,13 @@ export interface IZDatabaseMigration {
   /**
    * Applies or undoes migrations to reach a target version.
    *
-   * The promise rejects if a migration fails.
-   *
    * @param version -
    *        The target version as a string. Omit it to apply all pending
    *        migrations or pass `"0"` to undo all applied migrations.
+   *
+   * @returns
+   *        A promise that resolves when the schema reaches the target
+   *        version or rejects if a migration fails.
    */
   migrate(version?: string): Promise<void>;
 

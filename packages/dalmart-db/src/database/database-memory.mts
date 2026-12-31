@@ -55,11 +55,15 @@ export interface IZDatabaseMemory {
   upsert<T>(key: string, value: T): Promise<T>;
 
   /**
-   * Deletes a key or clears the store. The promise rejects if deletion fails.
+   * Deletes a key or clears the store.
    *
    * @param key -
    *        The key to delete. Omit it to clear all keys in the underlying
    *        store.
+   *
+   * @returns
+   *        A promise that resolves when deletion completes or rejects if
+   *        the backend cannot delete the key or clear the store.
    */
   delete(key?: string): Promise<void>;
 }

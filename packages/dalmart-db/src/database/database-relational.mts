@@ -126,7 +126,11 @@ export interface IZDatabaseRelational<THandle = unknown> {
   ): Promise<number>;
 
   /**
-   * Releases the connection or pool. The promise rejects if shutdown fails.
+   * Releases the connection or pool.
+   *
+   * @returns
+   *        A promise that resolves when shutdown completes or rejects if
+   *        the adapter cannot release its resources.
    */
   close(): Promise<void>;
 }

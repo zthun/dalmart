@@ -81,8 +81,9 @@ export class ZDatabaseForage implements IZDatabaseMemory {
    *        The key to delete. Omit it to clear all keys in the configured
    *        localForage store.
    *
-   * @throws
-   *        The promise rejects if the localForage operation fails.
+   * @returns
+   *        A promise that resolves when localForage removes the key or
+   *        clears the store. It rejects if the operation fails.
    */
   public async delete(key?: string) {
     if (key == null) {

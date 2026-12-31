@@ -69,6 +69,9 @@ export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
    *
    * @param columns -
    *        `*`, a column, or a list. Qualify ambiguous names with a table or alias.
+   *
+   * @returns
+   *        A new compiler with the requested columns added to the selection.
    */
   select<const T extends ZSqlSelect<S>>(columns: T): IZSqlFromCompiler<S>;
 
@@ -78,6 +81,10 @@ export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
    * @param filter -
    *        A predicate from `@zthun/helpful-query` using visible column names.
    *        Omit or pass `undefined` to clear all filters.
+   *
+   * @returns
+   *        A new compiler with the predicate added to the existing filters,
+   *        or with all filters removed if no predicate was supplied.
    */
   filter(filter?: IZFilter): IZSqlFromCompiler<S>;
 
@@ -87,6 +94,10 @@ export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
    * @param sort -
    *        Sort keys in priority order. Later keys break ties.
    *        Omit or pass `undefined` to clear all ordering.
+   *
+   * @returns
+   *        A new compiler with the sort keys appended, or with all ordering
+   *        removed if no criteria were supplied.
    */
   sort(sort?: readonly IZSort[]): IZSqlFromCompiler<S>;
 
@@ -99,6 +110,10 @@ export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
    *        Rows per page. Defaults to `Infinity`. Zero returns no rows.
    *        A negative or non-finite size clears pagination on page one
    *        and returns no rows thereafter.
+   *
+   * @returns
+   *        A new compiler for the requested page. Calling `page()` returns
+   *        a compiler without a limit or offset.
    */
   page(page?: number | bigint, size?: number | bigint): IZSqlFromCompiler<S>;
 }

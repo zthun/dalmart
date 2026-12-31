@@ -34,6 +34,15 @@ type ZNewSource<S, N> =
  *        The source introduced by a call to the join function.
  * @typeParam O -
  *        The pair of qualified columns compared by that call.
+ *
+ * @param source -
+ *        The table or aliased source to join.
+ * @param on -
+ *        Two qualified column references, one from each side of the join.
+ *
+ * @returns
+ *        The same table expression with the join appended and the new
+ *        source available to subsequent joins.
  */
 type ZJoin<S extends ZSqlSource, C extends string> = <
   N extends ZSqlSource,
@@ -82,12 +91,30 @@ export interface IZSqlTable<
     right: C | "";
   }[];
 
-  /** Keeps every row from the existing tables, including unmatched rows. */
+  /**
+   * Keeps every row from the existing tables, including unmatched rows.
+   *
+   * @returns
+   *        This table expression with the left join appended.
+   */
   left: ZJoin<S, C>;
-  /** Keeps every row from the new table, including unmatched rows. */
+
+  /**
+   * Keeps every row from the new table, including unmatched rows.
+   *
+   * @returns
+   *        This table expression with the right join appended.
+   */
   right: ZJoin<S, C>;
-  /** Keeps only pairs with equal join columns. */
+
+  /**
+   * Keeps only pairs with equal join columns.
+   *
+   * @returns
+   *        This table expression with the inner join appended.
+   */
   inner: ZJoin<S, C>;
+
   /**
    * Pairs every existing row with every row of another table.
    *
@@ -103,7 +130,13 @@ export interface IZSqlTable<
   cross<Next extends ZSqlSource>(
     source: Next & ZNewSource<S, NoInfer<Next>>,
   ): IZSqlTable<S | Next, C>;
-  /** Keeps matching pairs and unmatched rows from both sides. */
+
+  /**
+   * Keeps matching pairs and unmatched rows from both sides.
+   *
+   * @returns
+   *        This table expression with the full join appended.
+   */
   full: ZJoin<S, C>;
 }
 

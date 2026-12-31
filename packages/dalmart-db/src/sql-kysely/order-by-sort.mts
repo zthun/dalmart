@@ -24,9 +24,9 @@ export function orderBySort<S, T extends keyof S, O>(
   sort: readonly IZSort[],
 ): SelectQueryBuilder<S, T, O> {
   for (const { subject, direction } of sort) {
-    if (subject) {
-      query = query.orderBy(subject as keyof S[T] & string, direction);
-    }
+    query = subject
+      ? query.orderBy(subject as keyof S[T] & string, direction)
+      : query;
   }
 
   return query;
