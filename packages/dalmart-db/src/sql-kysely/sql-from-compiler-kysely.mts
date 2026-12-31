@@ -47,18 +47,31 @@ export class ZSqlFromCompilerKysely<S> implements IZSqlFromCompiler<S> {
     return new ZSqlFromCompilerKysely<S>(where);
   }
 
-  /** {@inheritDoc IZSqlFromCompiler.limit} */
-  public limit(size?: bigint | number): IZSqlFromCompiler<S> {
-    return new ZSqlFromCompilerKysely<S>(
-      size == null ? this._kysely.clearLimit() : this._kysely.limit(size),
-    );
-  }
+  /** {@inheritDoc IZSqlFromCompiler.page} */
+  public page(
+    page: number | bigint,
+    size: number | bigint,
+  ): IZSqlFromCompiler<S> {
+    const query = this._kysely.clearLimit().clearOffset();
 
-  /** {@inheritDoc IZSqlFromCompiler.offset} */
-  public offset(rows?: bigint | number): IZSqlFromCompiler<S> {
-    return new ZSqlFromCompilerKysely<S>(
-      rows == null ? this._kysely.clearOffset() : this._kysely.offset(rows),
-    );
+    const current = page < 1 ? 1 : page;
+
+    if (size < 0 || (typeof size === "number" && !Number.isFinite(size))) {
+      return new ZSqlFromCompilerKysely<S>(
+        current > 1 ? query.limit(0) : query,
+      );
+    }
+
+    if (size === 0 || size === 0n) {
+      return new ZSqlFromCompilerKysely<S>(query.limit(0));
+    }
+
+    const offset =
+      typeof current === "number" && typeof size === "number"
+        ? (current - 1) * size
+        : (BigInt(current) - 1n) * BigInt(size);
+
+    return new ZSqlFromCompilerKysely<S>(query.limit(size).offset(offset));
   }
 
   /** {@inheritDoc IZSqlFromCompiler.sort} */
