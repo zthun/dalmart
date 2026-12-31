@@ -1,15 +1,15 @@
 import type { Kysely } from "kysely";
 
 import type { ZDatabaseRow } from "../database/database-relational.mjs";
-import type { IZSqlDialect } from "../sql/sql-dialect.mjs";
-import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
-import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
 import type {
+  IZSqlDialect,
   ZSqlFrom,
-  ZSqlKey,
   ZSqlScope,
   ZSqlValidateFrom,
-} from "../sql/sql-scope.mjs";
+} from "../sql/sql-dialect.mjs";
+import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
+import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
+import type { ZSqlKey } from "../sql/sql-key.mjs";
 import { sourceName } from "../sql/sql-source.mjs";
 import { ZSqlTableJoinKind } from "../sql/sql-table.mjs";
 import { ZSqlFromCompilerKysely } from "./sql-from-compiler-kysely.mjs";

@@ -1,8 +1,19 @@
 import type { IZFilter, IZSort } from "@zthun/helpful-query";
 
 import type { IZSqlCompilable } from "./sql-compilable.mjs";
-import type { ZQualified, ZUnqualified } from "./sql-scope.mjs";
+import type { ZKeysOfUnion, ZSqlKey } from "./sql-key.mjs";
 import type { ZSqlSource } from "./sql-source.mjs";
+
+export type ZQualified<S> = {
+  [K in ZSqlKey<S>]: `${K}.${ZSqlKey<S[K]>}`;
+}[ZSqlKey<S>];
+
+export type ZUnqualified<S> = {
+  [K in ZSqlKey<S>]: Exclude<
+    ZSqlKey<S[K]>,
+    ZKeysOfUnion<S[Exclude<ZSqlKey<S>, K>]>
+  >;
+}[ZSqlKey<S>];
 
 export type ZSqlColumnStar = "*";
 export type ZSqlColumn<S> = ZSqlSource<ZQualified<S> | ZUnqualified<S>>;
