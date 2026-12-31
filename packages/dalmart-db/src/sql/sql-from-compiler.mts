@@ -1,10 +1,16 @@
 import type { IZFilter, IZSort } from "@zthun/helpful-query";
 
 import type { IZSqlCompilable } from "./sql-compilable.mjs";
-import type { ZSqlSelection } from "./sql-scope.mjs";
+import type { ZQualified, ZUnqualified } from "./sql-scope.mjs";
+import type { ZSqlSource } from "./sql-source.mjs";
+
+export type ZSqlColumnStar = "*";
+export type ZSqlColumn<S> = ZSqlSource<ZQualified<S> | ZUnqualified<S>>;
+export type ZSqlColumns<S> = readonly ZSqlColumn<S>[];
+export type ZSqlSelect<S> = ZSqlColumnStar | ZSqlColumn<S> | ZSqlColumns<S>;
 
 export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
-  select<const T extends ZSqlSelection<S>>(columns: T): IZSqlFromCompiler<S>;
+  select<const T extends ZSqlSelect<S>>(columns: T): IZSqlFromCompiler<S>;
   filter(filter: IZFilter): IZSqlFromCompiler<S>;
   sort(sort: readonly IZSort[]): IZSqlFromCompiler<S>;
   limit(size?: number | bigint): IZSqlFromCompiler<S>;
