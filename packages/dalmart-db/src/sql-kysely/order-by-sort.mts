@@ -3,7 +3,7 @@ import type { SelectQueryBuilder } from "kysely";
 
 export function orderBySort<S, T extends keyof S, O>(
   query: SelectQueryBuilder<S, T, O>,
-  sort: IZSort[],
+  sort: readonly IZSort[],
 ): SelectQueryBuilder<S, T, O> {
   for (const { subject, direction } of sort) {
     if (subject) {
