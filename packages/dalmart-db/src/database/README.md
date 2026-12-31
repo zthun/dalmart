@@ -1,6 +1,8 @@
 # Database Interfaces
 
-Use `IZDatabaseRelational` for SQL. Call `await db.sql(text)` to prepare a
+Use `IZDatabaseRelational` for SQL. Supply SQL text directly or use
+[`db.dialect<Schema>()`](../sql/README.md) to compile a SELECT or INSERT
+with the driver's placeholders. Call `await db.sql(text)` to prepare a
 `ZSqlStatement`. On the same connection, pass the statement to `query<T>` for an
 array of rows or `run` for the affected row count. Bind values with a positional
 array (`?` in SQLite, `$1`, `$2`, … in PostgreSQL). The row type `T` describes

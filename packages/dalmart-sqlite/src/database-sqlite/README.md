@@ -18,6 +18,8 @@ statement to `query` or `run` and reuse it on the same open connection.
 
 Pass an array of values in `?` placeholder order each time you call `query` or
 `run`. Bind values only; table and column names belong in the SQL.
+To generate the placeholders, [compile a statement](../../../dalmart-db/src/sql/README.md)
+with `db.dialect()` and bind the returned `parameters` array.
 
 `sql` rejects if SQLite cannot prepare the statement, for example if a table is
 missing. `query` and `run` reject on binding or execution errors, such as a
