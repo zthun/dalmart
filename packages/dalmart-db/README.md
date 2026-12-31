@@ -20,10 +20,12 @@ The document example directly imports query builders from
 - [Database interfaces](./src/database/README.md)
 - [Schema migrations](./src/migration/README.md)
 - [Database options](./src/options/README.md)
+- [SQL statements](./src/sql/README.md) for typed selects, joins, and inserts
+- [Kysely SQL dialect](./src/sql-kysely/README.md) for adapter authors
 
 ## Relational Database
 
-Use `IZDatabaseRelational` when your service supplies SQL directly.
+Use `IZDatabaseRelational` to prepare handwritten or generated SQL.
 `await db.sql(text)` returns a `ZSqlStatement` you can pass to `query` or `run`
 without specifying the adapter's handle type.
 
@@ -52,6 +54,34 @@ numbered placeholders such as `$1` instead of `?`.
 Call `db.migrator("migrations/*.sql")` to get an `IZDatabaseMigration`. Use
 `migrate()` for the latest version, `migrate("1")` for a specific target, and
 `version()` to read the current version as a `bigint`.
+
+### Compile an Insert
+
+Use `dialect<Schema>()` to share one insert between SQLite and PostgreSQL.
+The adapter chooses the placeholder syntax. The example assumes the `pokemon`
+table already exists and returns the number of inserted rows.
+
+```ts
+import type { IZDatabaseRelational } from "@zthun/dalmart-db";
+
+type Schema = { pokemon: { id: bigint; name: string } };
+
+export async function seedPokemon(db: IZDatabaseRelational) {
+  const { sql, parameters } = db
+    .dialect<Schema>()
+    .insert("pokemon")
+    .values([
+      { id: 1n, name: "bulbasaur" },
+      { id: 2n, name: "ivysaur" },
+    ])
+    .compile();
+
+  return db.run(await db.sql(sql), parameters);
+}
+```
+
+For reads, start with `from` and pass the prepared statement and parameters
+to `query`. See [joining and aliasing tables](./src/sql/README.md#join-and-alias-tables).
 
 ## Document Database
 

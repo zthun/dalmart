@@ -2,11 +2,14 @@
 
 This private package provides a shared Vitest suite for SQLite and PostgreSQL
 adapters. It checks statement preparation, scripts, parameter binding, row
-counts, integer precision, and forward and backward migrations.
+counts, integer precision, and forward and backward migrations. It also runs
+compiled queries against each adapter to check joins, filters, sorting, and
+pagination.
 
 ## Installation
 
-The package is private to the Dalmart monorepo. Install it as a development
+The package is private to the Dalmart monorepo and requires Vitest 5 as a
+peer dependency. Install it as a development
 dependency of an adapter package:
 
 ```sh
