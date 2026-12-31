@@ -13,7 +13,10 @@ export class ZDatabaseServerMemory
   private _dictionary: Record<string, string> = {};
 
   /**
-   * The current number of stored keys.
+   * Counts the keys in this server's in-memory store.
+   *
+   * @returns
+   *        The current number of keys, or zero when the store is empty.
    */
   public get length() {
     return Object.keys(this._dictionary).length;

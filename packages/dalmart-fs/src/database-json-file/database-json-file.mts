@@ -95,8 +95,9 @@ export class ZDatabaseJsonFile implements IZDatabaseMemory {
    *        The key to delete. An omitted or empty key clears the file-backed
    *        store.
    *
-   * @throws
-   *        The promise rejects if the file path is missing or the write fails.
+   * @returns
+   *        A promise that resolves after the updated store is written to
+   *        disk. It rejects if the file path is missing or the write fails.
    */
   public async delete(key?: string): Promise<void> {
     let content = await this._read();

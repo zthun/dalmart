@@ -89,8 +89,9 @@ export class ZDatabaseRedis implements IZDatabaseMemory {
    *        The key to delete. Omit it to clear all keys in the selected Redis
    *        database.
    *
-   * @throws
-   *        The promise rejects if the Redis operation fails.
+   * @returns
+   *        A promise that resolves when Redis finishes deleting the selected
+   *        keys or rejects if the operation fails.
    */
   public delete(key?: string): Promise<void> {
     return this._do(async () => {

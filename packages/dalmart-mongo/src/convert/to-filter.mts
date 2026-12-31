@@ -44,6 +44,16 @@ const UnaryMap: Record<ZOperatorUnary, boolean> = {
   [ZOperatorUnary.IsNotNull]: true,
 };
 
+/**
+ * Translates a Dalmart filter into a MongoDB query.
+ *
+ * @param filter -
+ *        A field predicate or a group of nested predicates.
+ *
+ * @returns
+ *        A MongoDB filter document, or an empty document that matches
+ *        every record when the filter is omitted.
+ */
 export function toFilter(filter?: IZFilter): Filter<any> {
   const _filter = {};
 

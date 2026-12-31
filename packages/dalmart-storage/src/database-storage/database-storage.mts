@@ -78,8 +78,9 @@ export class ZDatabaseStorage implements IZDatabaseMemory {
    *        The key to delete. Omit it to clear all keys in the supplied
    *        storage area.
    *
-   * @throws
-   *        The promise rejects if the storage operation fails.
+   * @returns
+   *        A promise that resolves after the key is removed or the storage
+   *        area is cleared. It rejects if the storage operation fails.
    */
   public async delete(key?: string) {
     if (key == null) {

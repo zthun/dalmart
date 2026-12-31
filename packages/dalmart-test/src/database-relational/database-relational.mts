@@ -22,9 +22,12 @@ import type { IZSchemaPokedex } from "./schema.mjs";
  */
 export interface ZDatabaseRelationalTestOptions {
   /**
-   * Supplies a fresh, isolated database for each test, directly or through
-   * a promise. The suite migrates and seeds it, then calls `close` at teardown.
-   * A rejected factory promise fails the test.
+   * Supplies a fresh, isolated database for each test. The suite migrates
+   * and seeds it, then calls `close` at teardown.
+   *
+   * @returns
+   *        A relational database or a promise that resolves to one.
+   *        A rejected factory promise fails the test.
    */
   createTestTarget: () => Promise<IZDatabaseRelational> | IZDatabaseRelational;
 }
