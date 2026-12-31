@@ -17,8 +17,8 @@ and insert values you supply. The database still needs a matching schema.
 ## Join and Alias Tables
 
 After aliasing a table, use its alias to qualify columns. A bare column name
-works when it belongs to only one table. Here both tables have a `name`, so
-the query qualifies both references and gives them distinct result labels.
+works when it belongs to only one table. Here both tables have a `name`, so the
+query qualifies both references and gives them distinct result labels.
 
 ```ts
 import type { IZDatabaseRelational } from "@zthun/dalmart-db";
@@ -58,13 +58,13 @@ building independent joins.
 
 ## Select and Insert Rows
 
-- Pass `"*"`, one column, or an array to `select`. Use `filter` and `sort`
-  with criteria from `@zthun/helpful-query`. For stable pages, sort by a
-  unique key before applying `limit` and `offset`. Call either method without
-  an argument to clear that clause.
-- Pass one row or an array to `insert(table).values(...)`. The input type
-  allows nullable and optional fields to be omitted. Database defaults and
-  constraints determine whether the insert succeeds.
+- Pass `"*"`, one column, or an array to `select`. Use `filter` and `sort` with
+  criteria from `@zthun/helpful-query`. For stable pages, sort by a unique key
+  before applying `limit` and `offset`. Call either method without an argument
+  to clear that clause.
+- Pass one row or an array to `insert(table).values(...)`. The input type allows
+  nullable and optional fields to be omitted. Database defaults and constraints
+  determine whether the insert succeeds.
 - `compile()` returns SQL and positional parameters. Prepare the SQL with
   `db.sql`, then pass the parameters to `query` for reads or `run` for writes.
   See the [insert example](../../README.md#compile-an-insert).

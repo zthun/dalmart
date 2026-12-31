@@ -54,8 +54,9 @@ safe range are never silently rounded.
 
 ### Compile a Select
 
-With the `pokemon` table above, use the [SQL builder](../dalmart-db/src/sql/README.md)
-to select a column and bind a row limit. Run this before closing `db`.
+With the `pokemon` table above, use the
+[SQL builder](../dalmart-db/src/sql/README.md) to select a column and bind a row
+limit. Run this before closing `db`.
 
 ```ts
 type Schema = { pokemon: { id: bigint; name: string } };

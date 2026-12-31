@@ -8,9 +8,8 @@ pagination.
 
 ## Installation
 
-The package is private to the Dalmart monorepo and requires Vitest 5 as a
-peer dependency. Install it as a development
-dependency of an adapter package:
+The package is private to the Dalmart monorepo and requires Vitest 5 as a peer
+dependency. Install it as a development dependency of an adapter package:
 
 ```sh
 yarn workspace @zthun/dalmart-postgres add --dev '@zthun/dalmart-test@workspace:^'

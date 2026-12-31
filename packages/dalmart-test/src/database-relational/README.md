@@ -15,14 +15,15 @@ rows, writing rows, and migrating schemas.
 
 Each test creates a fresh database through the factory, applies the
 [fixture migrations](../../__test/migrations/), and inserts three `pokemon`
-rows. The suite calls `close` at teardown. It uses the adapter's `dialect`
-with the [fixture schema](./schema.mts) to compile inserts and selects.
+rows. The suite calls `close` at teardown. It uses the adapter's `dialect` with
+the [fixture schema](./schema.mts) to compile inserts and selects.
 
 The suite covers:
 
 - **Sql:** rejects when a statement cannot be prepared.
 - **Exec:** rejects when a script fails.
-- **From:** checks aliased sources, column labels, and inner, outer, and cross joins.
+- **From:** checks aliased sources, column labels, and inner, outer, and cross
+  joins.
 - **Filter:** checks comparisons, patterns, nulls, membership, and nested logic.
 - **Sort and Pagination:** checks multi-column ordering, limits, and offsets.
 - **Query:** reads seeded rows, binds positional parameters, escapes values,

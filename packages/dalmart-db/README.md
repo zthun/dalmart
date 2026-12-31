@@ -57,9 +57,9 @@ Call `db.migrator("migrations/*.sql")` to get an `IZDatabaseMigration`. Use
 
 ### Compile an Insert
 
-Use `dialect<Schema>()` to share one insert between SQLite and PostgreSQL.
-The adapter chooses the placeholder syntax. The example assumes the `pokemon`
-table already exists and returns the number of inserted rows.
+Use `dialect<Schema>()` to share one insert between SQLite and PostgreSQL. The
+adapter chooses the placeholder syntax. The example assumes the `pokemon` table
+already exists and returns the number of inserted rows.
 
 ```ts
 import type { IZDatabaseRelational } from "@zthun/dalmart-db";
@@ -80,8 +80,9 @@ export async function seedPokemon(db: IZDatabaseRelational) {
 }
 ```
 
-For reads, start with `from` and pass the prepared statement and parameters
-to `query`. See [joining and aliasing tables](./src/sql/README.md#join-and-alias-tables).
+For reads, start with `from` and pass the prepared statement and parameters to
+`query`. See
+[joining and aliasing tables](./src/sql/README.md#join-and-alias-tables).
 
 ## Document Database
 
