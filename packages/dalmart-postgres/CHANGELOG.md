@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.1.0](https://github.com/zthun/dalmart/compare/v2.0.0...v2.1.0) (2026-12-31)
+
+### Features
+
+- relational databases can now construct their own dialect builders ([c05d729](https://github.com/zthun/dalmart/commit/c05d7295717096bbdeeab977e349162532b503e9))
+
 # [2.0.0](https://github.com/zthun/dalmart/compare/v1.8.0...v2.0.0) (2026-12-28)
 
 ### Features

@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.1.0](https://github.com/zthun/dalmart/compare/v2.0.0...v2.1.0) (2026-12-31)
+
+### Features
+
+- order by uses an IZSort array ([2e478ea](https://github.com/zthun/dalmart/commit/2e478ea2139ddecd02d60e2924b55bafb3cb4a23))
+- pagination is supported from the compiler ([eb40cac](https://github.com/zthun/dalmart/commit/eb40cacb6fd8932f24f56b9538d7888d0d80e2e8))
+- relational databases can now construct their own dialect builders ([c05d729](https://github.com/zthun/dalmart/commit/c05d7295717096bbdeeab977e349162532b503e9))
+- sql source describes an aliased target ([4275f17](https://github.com/zthun/dalmart/commit/4275f172b2f6a926250dec48fda59da7b0b641d7))
+
 # [2.0.0](https://github.com/zthun/dalmart/compare/v1.8.0...v2.0.0) (2026-12-28)
 
 ### Build System
