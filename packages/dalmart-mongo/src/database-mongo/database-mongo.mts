@@ -69,6 +69,9 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
   /**
    * Inserts documents into MongoDB and retrieves the inserted records.
    *
+   * @typeParam T -
+   *        The document shape shared by the input batch and returned records.
+   *
    * @param source -
    *        The collection name.
    * @param template -
@@ -104,6 +107,9 @@ export class ZDatabaseMongo implements IZDatabaseDocument {
 
   /**
    * Sets fields on matching MongoDB documents.
+   *
+   * @typeParam T -
+   *        The full document shape from which update fields are selected.
    *
    * @param source -
    *        The collection name.
