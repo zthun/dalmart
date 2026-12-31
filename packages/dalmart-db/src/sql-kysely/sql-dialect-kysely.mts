@@ -10,11 +10,9 @@ import type {
   ZSqlScope,
   ZSqlValidateFrom,
 } from "../sql/sql-scope.mjs";
+import { sourceName } from "../sql/sql-source.mjs";
 import { ZSqlTableJoinKind } from "../sql/sql-table.mjs";
-import {
-  sourceName,
-  ZSqlFromCompilerKysely,
-} from "./sql-from-compiler-kysely.mjs";
+import { ZSqlFromCompilerKysely } from "./sql-from-compiler-kysely.mjs";
 import { ZSqlInsertCompilerKysely } from "./sql-insert-compiler-kysely.mjs";
 
 export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
