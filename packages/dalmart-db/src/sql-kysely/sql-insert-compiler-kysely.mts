@@ -1,18 +1,29 @@
-import type { InsertQueryBuilder } from "kysely";
+import type { InsertQueryBuilder, InsertResult } from "kysely";
 
-import type { IZSqlCompilable } from "../sql/sql-compilable.mjs";
-import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
+import type { ZDatabaseRow } from "../database/database-relational.mjs";
+import type { IZSqlCompiled } from "../sql/sql-compilable.mjs";
+import type {
+  IZSqlInsertCompiler,
+  ZSqlInsertRow,
+  ZSqlInsertRows,
+} from "../sql/sql-insert-compiler.mjs";
 
-export class ZSqlInsertCompilerKysely implements IZSqlInsertCompiler {
+export class ZSqlInsertCompilerKysely<R> implements IZSqlInsertCompiler<R> {
   public constructor(
-    private readonly _kysely: InsertQueryBuilder<any, any, any>,
+    private readonly _kysely: InsertQueryBuilder<
+      ZDatabaseRow,
+      string,
+      InsertResult
+    >,
   ) {}
 
-  public values(rows: any): IZSqlCompilable {
-    return new ZSqlInsertCompilerKysely(this._kysely.values(rows));
+  public values(
+    rows: ZSqlInsertRow<R> | ZSqlInsertRows<R>,
+  ): IZSqlInsertCompiler<R> {
+    return new ZSqlInsertCompilerKysely<R>(this._kysely.values(rows));
   }
 
-  public compile() {
+  public compile(): IZSqlCompiled {
     const { sql, parameters } = this._kysely.compile();
     return { sql, parameters };
   }
