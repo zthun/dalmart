@@ -71,20 +71,25 @@ export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
    *        `*`, a column, or a list. Qualify ambiguous names with a table or alias.
    */
   select<const T extends ZSqlSelect<S>>(columns: T): IZSqlFromCompiler<S>;
+
   /**
    * Restricts the rows returned by the query.
    *
    * @param filter -
    *        A predicate from `@zthun/helpful-query` using visible column names.
+   *        Omit or pass `undefined` to clear all filters.
    */
-  filter(filter: IZFilter): IZSqlFromCompiler<S>;
+  filter(filter?: IZFilter): IZSqlFromCompiler<S>;
+
   /**
    * Appends ordering criteria.
    *
    * @param sort -
    *        Sort keys in priority order. Later keys break ties.
+   *        Omit or pass `undefined` to clear all ordering.
    */
-  sort(sort: readonly IZSort[]): IZSqlFromCompiler<S>;
+  sort(sort?: readonly IZSort[]): IZSqlFromCompiler<S>;
+
   /**
    * Replaces any previous pagination with a one-based page of results.
    *

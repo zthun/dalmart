@@ -59,9 +59,11 @@ building independent joins.
 ## Select and Insert Rows
 
 - Pass `"*"`, one column, or an array to `select`. Use `filter` and `sort` with
-  criteria from `@zthun/helpful-query`. For stable pages, sort by a unique key
-  before calling `page(page, size)`. For example, `page(2, 10)` skips ten rows
-  and returns up to ten more. Page numbers below one count as page one.
+  criteria from `@zthun/helpful-query`. Call `filter()` to clear all filters or
+  `sort()` to clear all ordering. Passing `undefined` has the same effect.
+- For stable pages, sort by a unique key before calling `page(page, size)`. For
+  example, `page(2, 10)` skips ten rows and returns up to ten more. Page numbers
+  below one count as page one.
 - Each `page` call replaces the previous pagination. A zero size returns no
   rows. A negative or non-finite size returns all matching rows on the first
   page and none on later pages. Omitted or `undefined` arguments default to page

@@ -42,9 +42,12 @@ export class ZSqlFromCompilerKysely<S> implements IZSqlFromCompiler<S> {
   }
 
   /** {@inheritDoc IZSqlFromCompiler.filter} */
-  public filter(filter: IZFilter): IZSqlFromCompiler<S> {
-    const where = this._kysely.where((eb) => whereFilter(eb, filter));
-    return new ZSqlFromCompilerKysely<S>(where);
+  public filter(filter?: IZFilter): IZSqlFromCompiler<S> {
+    return new ZSqlFromCompilerKysely<S>(
+      filter === undefined
+        ? this._kysely.clearWhere()
+        : this._kysely.where((eb) => whereFilter(eb, filter)),
+    );
   }
 
   /** {@inheritDoc IZSqlFromCompiler.page} */
@@ -75,8 +78,12 @@ export class ZSqlFromCompilerKysely<S> implements IZSqlFromCompiler<S> {
   }
 
   /** {@inheritDoc IZSqlFromCompiler.sort} */
-  public sort(sort: readonly IZSort[]): IZSqlFromCompiler<S> {
-    return new ZSqlFromCompilerKysely<S>(orderBySort(this._kysely, sort));
+  public sort(sort?: readonly IZSort[]): IZSqlFromCompiler<S> {
+    return new ZSqlFromCompilerKysely<S>(
+      sort === undefined
+        ? this._kysely.clearOrderBy()
+        : orderBySort(this._kysely, sort),
+    );
   }
 
   /** {@inheritDoc IZSqlCompilable.compile} */

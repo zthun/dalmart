@@ -509,6 +509,31 @@ export function ZDatabaseRelationalTest(
   });
 
   describe("Filter", () => {
+    it("should clear all filters and their parameters while retaining ordering", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const filter = new ZFilterBinaryBuilder()
+        .subject("id")
+        .equal()
+        .value(1n)
+        .build();
+      const query = target
+        .dialect<IZSchemaPokedex>()
+        .from("pokemon")
+        .select("id")
+        .sort(byId);
+
+      // Act.
+      const actual = query
+        .filter(filter)
+        .filter(filter)
+        .filter(undefined)
+        .compile();
+
+      // Assert.
+      expect(actual).toEqual(query.compile());
+    });
+
     const shouldMatch = async (expected: ZDatabaseRow[], filter: IZFilter) => {
       // Arrange.
       const target = await createTestTarget();
@@ -721,6 +746,23 @@ export function ZDatabaseRelationalTest(
   });
 
   describe("Sort", () => {
+    it("should clear all ordering while retaining pagination", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const query = target
+        .dialect<IZSchemaPokedex>()
+        .from("pokemon")
+        .select("id")
+        .page(2, 1);
+      const byName = new ZSortBuilder().ascending("name").build();
+
+      // Act.
+      const actual = query.sort(byName).sort(byId).sort().compile();
+
+      // Assert.
+      expect(actual).toEqual(query.compile());
+    });
+
     it("should break ties in ascending name order by descending id", async () => {
       // Arrange.
       const target = await createTestTarget();
