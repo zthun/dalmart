@@ -1,4 +1,23 @@
-import type { ZSqlSource } from "./sql-source.mjs";
+import type { ZSqlAlias, ZSqlSource } from "./sql-source.mjs";
+
+type ZReference<T> = `${ZSqlAlias<T>}.${string}`;
+
+type ZNewSource<S, N> =
+  string extends ZSqlAlias<S>
+    ? N
+    : ZSqlAlias<N> extends ZSqlAlias<S>
+      ? never
+      : N;
+
+type ZJoin<S extends ZSqlSource, C extends string> = <
+  N extends ZSqlSource,
+  const O extends
+    | [left: ZReference<S>, right: ZReference<N>]
+    | [left: ZReference<N>, right: ZReference<S>],
+>(
+  source: N & ZNewSource<S, NoInfer<N>>,
+  ...on: O
+) => IZSqlTable<S | N, C | O[number]>;
 
 export enum ZSqlTableJoinKind {
   Left = "left",
@@ -8,21 +27,26 @@ export enum ZSqlTableJoinKind {
   Full = "full",
 }
 
-export interface IZSqlTable {
-  readonly source: ZSqlSource;
+export interface IZSqlTable<
+  S extends ZSqlSource = ZSqlSource,
+  C extends string = string extends S ? string : never,
+> {
+  readonly source: S;
 
   readonly joins: {
-    source: ZSqlSource;
+    source: S;
     kind: ZSqlTableJoinKind;
-    left: string;
-    right: string;
+    left: C | "";
+    right: C | "";
   }[];
 
-  left(source: ZSqlSource, left: string, right: string): IZSqlTable;
-  right(source: ZSqlSource, left: string, right: string): IZSqlTable;
-  inner(source: ZSqlSource, left: string, right: string): IZSqlTable;
-  cross(source: ZSqlSource): IZSqlTable;
-  full(source: ZSqlSource, left: string, right: string): IZSqlTable;
+  left: ZJoin<S, C>;
+  right: ZJoin<S, C>;
+  inner: ZJoin<S, C>;
+  cross<Next extends ZSqlSource>(
+    source: Next & ZNewSource<S, NoInfer<Next>>,
+  ): IZSqlTable<S | Next, C>;
+  full: ZJoin<S, C>;
 }
 
 export type ZSqlTable = ZSqlSource | IZSqlTable;
