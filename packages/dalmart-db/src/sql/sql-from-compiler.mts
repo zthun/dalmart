@@ -89,10 +89,11 @@ export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
    * Replaces any previous pagination with a one-based page of results.
    *
    * @param page -
-   *        Page number. Values below one select the first page.
+   *        Page number. Defaults to 1. Values below one select the first page.
    * @param size -
-   *        Rows per page. Zero returns no rows. A negative or non-finite
-   *        size clears pagination on page one and returns no rows thereafter.
+   *        Rows per page. Defaults to `Infinity`. Zero returns no rows.
+   *        A negative or non-finite size clears pagination on page one
+   *        and returns no rows thereafter.
    */
-  page(page: number | bigint, size: number | bigint): IZSqlFromCompiler<S>;
+  page(page?: number | bigint, size?: number | bigint): IZSqlFromCompiler<S>;
 }

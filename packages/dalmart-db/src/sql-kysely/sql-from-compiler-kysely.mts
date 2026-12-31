@@ -49,8 +49,8 @@ export class ZSqlFromCompilerKysely<S> implements IZSqlFromCompiler<S> {
 
   /** {@inheritDoc IZSqlFromCompiler.page} */
   public page(
-    page: number | bigint,
-    size: number | bigint,
+    page: number | bigint = 1,
+    size: number | bigint = Infinity,
   ): IZSqlFromCompiler<S> {
     const query = this._kysely.clearLimit().clearOffset();
 

@@ -751,6 +751,9 @@ export function ZDatabaseRelationalTest(
 
   describe("Pagination", () => {
     it.each([
+      { page: undefined, size: 2, ids: [1n, 2n] },
+      { page: 2, size: undefined, ids: [] },
+      { page: undefined, size: undefined, ids: [1n, 2n, 3n] },
       { page: 2, size: 1n, ids: [2n] },
       { page: 2, size: 2, ids: [3n] },
       { page: 0, size: 2, ids: [1n, 2n] },
@@ -781,7 +784,7 @@ export function ZDatabaseRelationalTest(
       },
     );
 
-    it.each([-1n, Infinity, -Infinity, NaN])(
+    it.each([undefined, -1n, Infinity, -Infinity, NaN])(
       "should clear pagination on the first page with size %s",
       async (size) => {
         // Arrange.

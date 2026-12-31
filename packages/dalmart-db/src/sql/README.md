@@ -64,7 +64,8 @@ building independent joins.
   and returns up to ten more. Page numbers below one count as page one.
 - Each `page` call replaces the previous pagination. A zero size returns no
   rows. A negative or non-finite size returns all matching rows on the first
-  page and none on later pages. Use `page(1, Infinity)` to clear pagination.
+  page and none on later pages. Omitted or `undefined` arguments default to page
+  `1` and size `Infinity`. Use `page()` to clear pagination.
 - Pass one row or an array to `insert(table).values(...)`. The input type allows
   nullable and optional fields to be omitted. Database defaults and constraints
   determine whether the insert succeeds.
