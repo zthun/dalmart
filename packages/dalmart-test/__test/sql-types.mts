@@ -47,7 +47,9 @@ db.from(wrongTable);
 // @ts-expect-error Even a cross join needs a known table.
 db.from(ZSql.table("pokemon").cross("missing"));
 
-const named = joined.select(ZSql.source("p.name").as("pokemon_name")).limit(2);
+const named = joined
+  .select(ZSql.source("p.name").as("pokemon_name"))
+  .page(1, 2);
 const sort = new ZSortBuilder().ascending("pokemon_name").build();
 const filter = new ZFilterBinaryBuilder()
   .subject("p.id")

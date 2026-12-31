@@ -86,17 +86,13 @@ export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
    */
   sort(sort: readonly IZSort[]): IZSqlFromCompiler<S>;
   /**
-   * Caps the number of rows returned.
+   * Replaces any previous pagination with a one-based page of results.
    *
+   * @param page -
+   *        Page number. Values below one select the first page.
    * @param size -
-   *        Maximum row count. Omit to clear the limit.
+   *        Rows per page. Zero returns no rows. A negative or non-finite
+   *        size clears pagination on page one and returns no rows thereafter.
    */
-  limit(size?: number | bigint): IZSqlFromCompiler<S>;
-  /**
-   * Skips rows before returning results.
-   *
-   * @param rows -
-   *        Number of rows to skip. Omit to clear the offset.
-   */
-  offset(rows?: number | bigint): IZSqlFromCompiler<S>;
+  page(page: number | bigint, size: number | bigint): IZSqlFromCompiler<S>;
 }

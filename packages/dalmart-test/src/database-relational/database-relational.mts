@@ -750,50 +750,61 @@ export function ZDatabaseRelationalTest(
   });
 
   describe("Pagination", () => {
-    it("should return the given page for a given size", async () => {
-      // Arrange.
-      const offset = 1;
-      const size = 1n;
-      const target = await createTestTarget();
-      const { sql, parameters } = target
-        .dialect<IZSchemaPokedex>()
-        .from("pokemon")
-        .select("name")
-        .sort(byId)
-        .limit(size)
-        .offset(offset)
-        .compile();
+    it.each([
+      { page: 2, size: 1n, ids: [2n] },
+      { page: 2, size: 2, ids: [3n] },
+      { page: 0, size: 2, ids: [1n, 2n] },
+      { page: -1n, size: 1, ids: [1n] },
+      { page: 2n, size: 2n, ids: [3n] },
+      { page: 1, size: 0, ids: [] },
+      { page: Infinity, size: 0n, ids: [] },
+      { page: 2, size: -1, ids: [] },
+      { page: 2, size: Infinity, ids: [] },
+      { page: 2, size: NaN, ids: [] },
+    ])(
+      "should return $ids for page $page of size $size",
+      async ({ page, size, ids }) => {
+        // Arrange.
+        const target = await createTestTarget();
+        const query = target
+          .dialect<IZSchemaPokedex>()
+          .from("pokemon")
+          .select("*")
+          .sort(byId);
 
-      // Act.
-      const actual = await target.query(await target.sql(sql), parameters);
+        // Act.
+        const { sql, parameters } = query.page(page, size).compile();
+        const actual = await target.query(await target.sql(sql), parameters);
 
-      // Assert.
-      expect(actual).toEqual([{ name: "ivysaur" }]);
-    });
+        // Assert.
+        expect(actual.map((row) => row.id)).toEqual(ids);
+      },
+    );
 
-    it("should clear all pagination", async () => {
-      // Arrange.
-      const target = await createTestTarget();
-      const { sql, parameters } = target
-        .dialect<IZSchemaPokedex>()
-        .from("pokemon")
-        .select("name")
-        .sort(byId)
-        .limit(1)
-        .offset(2)
-        .limit()
-        .offset()
-        .compile();
+    it.each([-1n, Infinity, -Infinity, NaN])(
+      "should clear pagination on the first page with size %s",
+      async (size) => {
+        // Arrange.
+        const target = await createTestTarget();
+        const query = target
+          .dialect<IZSchemaPokedex>()
+          .from("pokemon")
+          .select("name")
+          .sort(byId)
+          .page(3, 1);
 
-      // Act.
-      const actual = await target.query(await target.sql(sql), parameters);
+        // Act.
+        const { sql, parameters } = query.page(1, size).compile();
+        const actual = await target.query(await target.sql(sql), parameters);
 
-      // Assert.
-      expect(actual).toEqual([
-        { name: "bulbasaur" },
-        { name: "ivysaur" },
-        { name: "venusaur" },
-      ]);
-    });
+        // Assert.
+        expect(sql).not.toMatch(/\b(limit|offset)\b/i);
+        expect(actual).toEqual([
+          { name: "bulbasaur" },
+          { name: "ivysaur" },
+          { name: "venusaur" },
+        ]);
+      },
+    );
   });
 }
