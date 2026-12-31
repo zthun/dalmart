@@ -15,15 +15,28 @@ import { ZSqlTableJoinKind } from "../sql/sql-table.mjs";
 import { ZSqlFromCompilerKysely } from "./sql-from-compiler-kysely.mjs";
 import { ZSqlInsertCompilerKysely } from "./sql-insert-compiler-kysely.mjs";
 
+/**
+ * Compiles Dalmart SELECT and INSERT statements using a Kysely dialect.
+ *
+ * @typeParam S -
+ *        The table-to-row map shared by Dalmart and the Kysely instance.
+ */
 export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
   private readonly _kysely: Kysely<ZDatabaseRow>;
 
+  /**
+   * Initializes a new instance of this object.
+   *
+   * @param kysely -
+   *        The Kysely instance that supplies SQL syntax and placeholder style.
+   */
   public constructor(kysely: Kysely<S>) {
     // Dalmart validates names at the public boundary. Kysely receives the
     // runtime strings after sources and aliases have been resolved.
     this._kysely = kysely as Kysely<ZDatabaseRow>;
   }
 
+  /** {@inheritDoc IZSqlDialect.from} */
   public from<T extends ZSqlFrom<S>>(
     table: T & ZSqlValidateFrom<S, NoInfer<T>>,
   ): IZSqlFromCompiler<ZSqlScope<S, T>> {
@@ -59,6 +72,7 @@ export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
     return new ZSqlFromCompilerKysely<ZSqlScope<S, T>>(query);
   }
 
+  /** {@inheritDoc IZSqlDialect.insert} */
   public insert<T extends ZSqlKey<S>>(table: T): IZSqlInsertCompiler<S[T]> {
     const insert = this._kysely.insertInto<string>(table);
     return new ZSqlInsertCompilerKysely<S[T]>(insert);

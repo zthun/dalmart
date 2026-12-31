@@ -62,6 +62,7 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     }
   }
 
+  /** {@inheritDoc IZDatabaseRelational.dialect} */
   public dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema> {
     const dialect = new SqliteDialect({ database: this._client });
     const kysely = new Kysely<TSchema>({ dialect });

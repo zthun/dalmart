@@ -24,6 +24,9 @@ export class ZDatabaseRedis implements IZDatabaseMemory {
   /**
    * Reads a value and stores a non-null fallback when the key is missing.
    *
+   * @typeParam T -
+   *        The expected type of the parsed JSON value and optional fallback.
+   *
    * @param key -
    *        The key to retrieve.
    * @param fallback -
@@ -56,6 +59,9 @@ export class ZDatabaseRedis implements IZDatabaseMemory {
 
   /**
    * Stores a value under a key in the selected Redis database.
+   *
+   * @typeParam T -
+   *        The JSON-serializable value type written and returned.
    *
    * @param key -
    *        The key to write.

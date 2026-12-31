@@ -42,10 +42,14 @@ export interface IZDatabaseRelational<THandle = unknown> {
   readonly driver: string;
 
   /**
-   * Creates a dialect object that can be used to compile a query to a raw string with parameters.
+   * Builds SELECT and INSERT statements with this driver's placeholders.
+   *
+   * @typeParam TSchema -
+   *        A map of table names to row types for compile-time checks.
    *
    * @returns
-   *        The dialect that can be used to build a compatible query for this database.
+   *        A compiler factory. Prepare the compiled SQL with `sql` and pass
+   *        its parameters to `query` or `run`.
    */
   dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema>;
 

@@ -56,6 +56,22 @@ const UnaryOperatorMap: Record<ZOperatorUnary, ComparisonOperatorExpression> = {
   [ZOperatorUnary.IsNotNull]: "is not",
 };
 
+/**
+ * Translates a filter tree into a Kysely predicate.
+ *
+ * @typeParam S -
+ *        The database schema of the expression builder.
+ * @typeParam T -
+ *        The table names visible to the predicate.
+ *
+ * @param eb -
+ *        The expression builder for the current query.
+ * @param filter -
+ *        The comparison or logical group to translate.
+ *
+ * @returns
+ *        A boolean expression for the WHERE clause.
+ */
 export function whereFilter<S, T extends keyof S>(
   eb: ExpressionBuilder<S, T>,
   filter: IZFilter,

@@ -20,6 +20,9 @@ export class ZDatabaseJsonFile implements IZDatabaseMemory {
   /**
    * Reads a value from the file-backed store.
    *
+   * @typeParam T -
+   *        The expected type of the parsed value at this key.
+   *
    * @param key -
    *        The key to retrieve.
    *
@@ -34,6 +37,9 @@ export class ZDatabaseJsonFile implements IZDatabaseMemory {
   /**
    * Reads a value and uses a fallback for a missing key. Reads leave the file
    * unchanged.
+   *
+   * @typeParam T -
+   *        The type shared by the parsed value and the fallback.
    *
    * @param key -
    *        The key to retrieve.
@@ -60,6 +66,9 @@ export class ZDatabaseJsonFile implements IZDatabaseMemory {
 
   /**
    * Sets a key and writes the updated object to the JSON file.
+   *
+   * @typeParam T -
+   *        The JSON-serializable value type written and returned.
    *
    * @param key -
    *        The key to write.
