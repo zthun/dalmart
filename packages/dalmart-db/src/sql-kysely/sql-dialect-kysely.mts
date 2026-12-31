@@ -4,7 +4,12 @@ import type { ZDatabaseRow } from "../database/database-relational.mjs";
 import type { IZSqlDialect } from "../sql/sql-dialect.mjs";
 import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
 import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
-import type { ZSqlTable } from "../sql/sql-table.mjs";
+import type {
+  ZSqlFrom,
+  ZSqlKey,
+  ZSqlScope,
+  ZSqlValidateFrom,
+} from "../sql/sql-scope.mjs";
 import { ZSqlTableJoinKind } from "../sql/sql-table.mjs";
 import {
   sourceName,
@@ -13,16 +18,23 @@ import {
 import { ZSqlInsertCompilerKysely } from "./sql-insert-compiler-kysely.mjs";
 
 export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
-  public constructor(private readonly _kysely: Kysely<S>) {}
+  private readonly _kysely: Kysely<ZDatabaseRow>;
 
-  public from(table: ZSqlTable): IZSqlFromCompiler<S> {
-    const db = this._kysely as Kysely<ZDatabaseRow>;
+  public constructor(kysely: Kysely<S>) {
+    // Dalmart validates names at the public boundary. Kysely receives the
+    // runtime strings after sources and aliases have been resolved.
+    this._kysely = kysely as Kysely<ZDatabaseRow>;
+  }
 
+  public from<T extends ZSqlFrom<S>>(
+    table: T & ZSqlValidateFrom<S, NoInfer<T>>,
+  ): IZSqlFromCompiler<ZSqlScope<S, T>> {
     const { source, joins } =
-      typeof table !== "string" && "joins" in table
+      typeof table === "object" && "joins" in table
         ? table
         : { source: table, joins: [] };
-    let query = db.selectFrom(sourceName(source));
+
+    let query = this._kysely.selectFrom(sourceName(source));
 
     for (const join of joins) {
       const joined = sourceName(join.source);
@@ -46,10 +58,11 @@ export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
       }
     }
 
-    return new ZSqlFromCompilerKysely(query);
+    return new ZSqlFromCompilerKysely<ZSqlScope<S, T>>(query);
   }
 
-  public insert(table: string): IZSqlInsertCompiler {
-    return new ZSqlInsertCompilerKysely(this._kysely.insertInto(table as any));
+  public insert<T extends ZSqlKey<S>>(table: T): IZSqlInsertCompiler<S[T]> {
+    const insert = this._kysely.insertInto<string>(table);
+    return new ZSqlInsertCompilerKysely<S[T]>(insert);
   }
 }
