@@ -15,13 +15,18 @@ rows, writing rows, and migrating schemas.
 
 Each test creates a fresh database through the factory, applies the
 [fixture migrations](../../__test/migrations/), and inserts three `pokemon`
-rows. The suite calls `close` at teardown. Kysely compiles PostgreSQL queries
-for `driver === "pg"` and SQLite queries otherwise.
+rows. The suite calls `close` at teardown. It uses the adapter's `dialect` with
+the [fixture schema](./schema.mts) to compile inserts and selects.
 
 The suite covers:
 
 - **Sql:** rejects when a statement cannot be prepared.
 - **Exec:** rejects when a script fails.
+- **From:** checks aliased sources, column labels, and inner, outer, and cross
+  joins.
+- **Filter:** checks comparisons, patterns, nulls, membership, and nested logic.
+- **Sort and Pagination:** checks multi-column ordering, one-based pages, empty
+  pages, and clearing pagination.
 - **Query:** reads seeded rows, binds positional parameters, escapes values,
   returns an empty list for non-read statements, and keeps integers outside the
   safe range as `bigint`.

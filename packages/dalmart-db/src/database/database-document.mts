@@ -22,6 +22,9 @@ export interface IZDatabaseDocument {
   /**
    * Inserts a batch of documents into a collection.
    *
+   * @typeParam T -
+   *        The shape of each input and returned document.
+   *
    * @param source -
    *        The collection name.
    * @param template -
@@ -37,6 +40,9 @@ export interface IZDatabaseDocument {
 
   /**
    * Updates fields on matching documents.
+   *
+   * @typeParam T -
+   *        The full document shape from which the update selects fields.
    *
    * @param source -
    *        The collection name.
@@ -58,6 +64,9 @@ export interface IZDatabaseDocument {
 
   /**
    * Reads documents from a collection.
+   *
+   * @typeParam T -
+   *        The expected shape of each result, without runtime validation.
    *
    * @param source -
    *        The collection name.

@@ -44,6 +44,19 @@ try {
 }
 ```
 
+To generate numbered placeholders for an existing `pokemon` table, use the
+[SQL builder](../dalmart-db/src/sql/README.md) before closing the pool:
+
+```ts
+type Schema = { pokemon: { id: bigint; name: string } };
+const insert = db
+  .dialect<Schema>()
+  .insert("pokemon")
+  .values({ id: 1n, name: "bulbasaur" })
+  .compile();
+const count = await db.run(await db.sql(insert.sql), insert.parameters);
+```
+
 For [schema migrations](../dalmart-db/src/migration/README.md), pass a glob to
 `db.migrator("migrations/*.sql")` and call `await migrator.migrate()` on the
 returned object before running queries that depend on the schema.

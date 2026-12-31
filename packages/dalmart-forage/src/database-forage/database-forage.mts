@@ -22,6 +22,9 @@ export class ZDatabaseForage implements IZDatabaseMemory {
   /**
    * Reads a value and stores a non-null fallback when the key is missing.
    *
+   * @typeParam T -
+   *        The expected type of the stored value and optional fallback.
+   *
    * @param key -
    *        The key to retrieve.
    * @param fallback -
@@ -51,6 +54,9 @@ export class ZDatabaseForage implements IZDatabaseMemory {
 
   /**
    * Stores a value under a key in the configured localForage store.
+   *
+   * @typeParam T -
+   *        The value type supported by the active localForage driver.
    *
    * @param key -
    *        The key to write.

@@ -1,4 +1,5 @@
 import type { IZDatabaseMigration } from "../migration/database-migration.mjs";
+import type { IZSqlDialect } from "../sql/sql-dialect.mjs";
 
 /**
  * Represents a single row in a relational database.
@@ -39,6 +40,18 @@ export interface IZDatabaseRelational<THandle = unknown> {
    * The name of the driver for this relational database.
    */
   readonly driver: string;
+
+  /**
+   * Builds SELECT and INSERT statements with this driver's placeholders.
+   *
+   * @typeParam TSchema -
+   *        A map of table names to row types for compile-time checks.
+   *
+   * @returns
+   *        A compiler factory. Prepare the compiled SQL with `sql` and pass
+   *        its parameters to `query` or `run`.
+   */
+  dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema>;
 
   /**
    * Creates a schema migrator for this database without running any scripts.

@@ -64,6 +64,9 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
   /**
    * Writes one JSON file for each document in a batch.
    *
+   * @typeParam T -
+   *        The shape of each document supplied for serialization.
+   *
    * @param source -
    *        The collection name.
    * @param template -
@@ -129,6 +132,9 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
   /**
    * Merges new field values into matching documents.
    *
+   * @typeParam T -
+   *        The complete document shape from which update fields are selected.
+   *
    * @param source -
    *        The collection name.
    * @param template -
@@ -172,6 +178,9 @@ export class ZDatabaseJsonFolder implements IZDatabaseDocument {
 
   /**
    * Reads documents from a file-backed collection.
+   *
+   * @typeParam T -
+   *        The expected shape of each parsed JSON document.
    *
    * @param source -
    *        The collection name as a string.

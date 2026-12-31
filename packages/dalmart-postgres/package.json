@@ -27,6 +27,7 @@
   "dependencies": {
     "@zthun/dalmart-db": "^2.0.0",
     "@zthun/helpful-fn": "^11.3.4",
+    "kysely": "^0.29.10",
     "pg": "^8.23.1"
   },
   "devDependencies": {

@@ -4,12 +4,17 @@ import type {
   IZDatabaseMigration,
   IZDatabaseOptions,
   IZDatabaseRelational,
+  IZSqlDialect,
   ZDatabaseParameters,
   ZDatabaseRow,
   ZSqlStatement,
 } from "@zthun/dalmart-db";
-import { ZDatabaseMigrationPostgrator } from "@zthun/dalmart-db";
+import {
+  ZDatabaseMigrationPostgrator,
+  ZSqlDialectKysely,
+} from "@zthun/dalmart-db";
 import { createError, firstDefined } from "@zthun/helpful-fn";
+import { Kysely, PostgresDialect } from "kysely";
 import { Pool, Query, TypeOverrides, types } from "pg";
 
 /**
@@ -53,6 +58,13 @@ export class ZDatabasePostgres implements IZDatabaseRelational<string> {
     } catch (e) {
       return Promise.reject(createError(e));
     }
+  }
+
+  /** {@inheritDoc IZDatabaseRelational.dialect} */
+  public dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema> {
+    const dialect = new PostgresDialect({ pool: this._pool });
+    const kysely = new Kysely<TSchema>({ dialect });
+    return new ZSqlDialectKysely<TSchema>(kysely);
   }
 
   /** {@inheritDoc IZDatabaseRelational.migrator} */

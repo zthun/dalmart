@@ -6,6 +6,9 @@ export interface IZDatabaseMemory {
   /**
    * Reads the value stored under a key.
    *
+   * @typeParam T -
+   *        The expected stored value type, without runtime validation.
+   *
    * @param key -
    *        The key to retrieve.
    *
@@ -20,6 +23,9 @@ export interface IZDatabaseMemory {
    *
    * Whether the fallback is saved depends on the backend.
    *
+   * @typeParam T -
+   *        The type shared by the stored value and the fallback.
+   *
    * @param key -
    *        The key to retrieve.
    * @param fallback -
@@ -33,6 +39,9 @@ export interface IZDatabaseMemory {
 
   /**
    * Creates or replaces the value associated with a key.
+   *
+   * @typeParam T -
+   *        The type of the value written and returned.
    *
    * @param key -
    *        The key to write.

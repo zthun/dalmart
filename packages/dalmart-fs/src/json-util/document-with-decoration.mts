@@ -10,5 +10,8 @@ export interface IZDocumentWithId {
 
 /**
  * A document shape augmented with an optional file identifier.
+ *
+ * @typeParam T -
+ *        The application document before adding the file identifier.
  */
 export type ZDocumentWithDecoration<T> = T & IZDocumentWithId;

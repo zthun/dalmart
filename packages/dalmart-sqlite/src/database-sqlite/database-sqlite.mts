@@ -4,13 +4,18 @@ import type {
   IZDatabaseMigration,
   IZDatabaseOptions,
   IZDatabaseRelational,
+  IZSqlDialect,
   ZDatabaseParameters,
   ZDatabaseRow,
   ZSqlStatement,
 } from "@zthun/dalmart-db";
-import { ZDatabaseMigrationPostgrator } from "@zthun/dalmart-db";
+import {
+  ZDatabaseMigrationPostgrator,
+  ZSqlDialectKysely,
+} from "@zthun/dalmart-db";
 import { createError } from "@zthun/helpful-fn";
 import Database from "better-sqlite3";
+import { Kysely, SqliteDialect } from "kysely";
 
 /**
  * The `better-sqlite3` statement wrapped by a {@link ZSqlStatement} from
@@ -55,6 +60,13 @@ export class ZDatabaseSqlite implements IZDatabaseRelational<ZSqliteHandle> {
     } catch (e) {
       return Promise.reject(createError(e));
     }
+  }
+
+  /** {@inheritDoc IZDatabaseRelational.dialect} */
+  public dialect<TSchema = ZDatabaseRow>(): IZSqlDialect<TSchema> {
+    const dialect = new SqliteDialect({ database: this._client });
+    const kysely = new Kysely<TSchema>({ dialect });
+    return new ZSqlDialectKysely<TSchema>(kysely);
   }
 
   /** {@inheritDoc IZDatabaseRelational.migrator} */
