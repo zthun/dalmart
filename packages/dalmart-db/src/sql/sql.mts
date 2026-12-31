@@ -4,15 +4,18 @@ import type { IZSqlSource, ZSqlSource } from "./sql-source.mjs";
 import type { IZSqlTable } from "./sql-table.mjs";
 import { ZSqlTableJoinKind } from "./sql-table.mjs";
 
-function source(name: string): IZSqlSource {
-  function as(this: ZMutable<IZSqlSource>, alias?: string): IZSqlSource {
+function source<N extends string>(name: N): IZSqlSource<N, undefined> {
+  function as<A extends string | undefined = undefined>(
+    this: ZMutable<IZSqlSource<N>>,
+    alias?: A,
+  ): IZSqlSource<N, A> {
     this.alias = alias;
 
     if (this.alias == null) {
       delete this.alias;
     }
 
-    return this;
+    return this as IZSqlSource<N, A>;
   }
 
   return { name, as };
@@ -39,6 +42,7 @@ function joinNoOn(kind: ZSqlTableJoinKind) {
   };
 }
 
+function table<T extends ZSqlSource>(source: T): IZSqlTable<T>;
 function table(source: ZSqlSource): IZSqlTable {
   return {
     source,
