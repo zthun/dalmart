@@ -3,14 +3,15 @@ import type { SelectQueryBuilder } from "kysely";
 import { castArray } from "lodash-es";
 
 import type { ZDatabaseRow } from "../database/database-relational.mjs";
+import type { IZSqlAggregate } from "../sql/sql-aggregate.mjs";
 import type { IZSqlCompiled } from "../sql/sql-compilable.mjs";
 import type {
   IZSqlFromCompiler,
   ZSqlSelect,
 } from "../sql/sql-from-compiler.mjs";
 import type { ZSqlSource } from "../sql/sql-source.mjs";
-import { sourceName } from "../sql/sql-source.mjs";
 import { orderBySort } from "./order-by-sort.mjs";
+import { selectExpression } from "./select-expression.mjs";
 import { whereFilter } from "./where-filter.mjs";
 
 /**
@@ -37,7 +38,10 @@ export class ZSqlFromCompilerKysely<S> implements IZSqlFromCompiler<S> {
     return new ZSqlFromCompilerKysely<S>(
       columns === "*"
         ? this._kysely.selectAll()
-        : this._kysely.select(castArray<ZSqlSource>(columns).map(sourceName)),
+        : this._kysely.select((eb) => {
+            const _columns = castArray<ZSqlSource | IZSqlAggregate>(columns);
+            return _columns.map((e) => selectExpression(eb, e));
+          }),
     );
   }
 
