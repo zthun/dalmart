@@ -1,5 +1,6 @@
 import type { IZFilter, IZSort } from "@zthun/helpful-query";
 
+import type { IZSqlAggregate } from "./sql-aggregate.mjs";
 import type { IZSqlCompilable } from "./sql-compilable.mjs";
 import type { ZKeysOfUnion, ZSqlKey } from "./sql-key.mjs";
 import type { ZSqlSource } from "./sql-source.mjs";
@@ -36,7 +37,9 @@ export type ZSqlColumnStar = "*";
  * @typeParam S -
  *        The query scope that determines which references are unambiguous.
  */
-export type ZSqlColumn<S> = ZSqlSource<ZQualified<S> | ZUnqualified<S>>;
+export type ZSqlColumn<S> =
+  | ZSqlSource<ZQualified<S> | ZUnqualified<S>>
+  | IZSqlAggregate<ZQualified<S> | ZUnqualified<S> | ZSqlColumnStar>;
 
 /**
  * Column references in result order.
