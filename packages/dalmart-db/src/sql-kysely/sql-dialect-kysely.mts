@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import type { Kysely, SelectQueryBuilder } from "kysely";
 
 import type { ZDatabaseRow } from "../database/database-relational.mjs";
 import type {
@@ -9,11 +9,27 @@ import type {
 } from "../sql/sql-dialect.mjs";
 import type { IZSqlFromCompiler } from "../sql/sql-from-compiler.mjs";
 import type { IZSqlInsertCompiler } from "../sql/sql-insert-compiler.mjs";
+import type { IZTableJoin } from "../sql/sql-join.mjs";
+import { ZSqlTableJoinKind } from "../sql/sql-join.mjs";
 import type { ZSqlKey } from "../sql/sql-key.mjs";
 import { sourceName } from "../sql/sql-source.mjs";
-import { ZSqlTableJoinKind } from "../sql/sql-table.mjs";
 import { ZSqlFromCompilerKysely } from "./sql-from-compiler-kysely.mjs";
 import { ZSqlInsertCompilerKysely } from "./sql-insert-compiler-kysely.mjs";
+
+const ZJoinStrategies: Record<
+  ZSqlTableJoinKind,
+  (
+    q: SelectQueryBuilder<ZDatabaseRow, string, any>,
+    t: string,
+    j: Pick<IZTableJoin, "left" | "right">,
+  ) => SelectQueryBuilder<ZDatabaseRow, string, any>
+> = {
+  [ZSqlTableJoinKind.Left]: (q, t, j) => q.leftJoin(t, j.left, j.right),
+  [ZSqlTableJoinKind.Right]: (q, t, j) => q.rightJoin(t, j.left, j.right),
+  [ZSqlTableJoinKind.Inner]: (q, t, j) => q.innerJoin(t, j.left, j.right),
+  [ZSqlTableJoinKind.Cross]: (q, t) => q.crossJoin(t),
+  [ZSqlTableJoinKind.Full]: (q, t, j) => q.fullJoin(t, j.left, j.right),
+};
 
 /**
  * Compiles Dalmart SELECT and INSERT statements using a Kysely dialect.
@@ -47,26 +63,8 @@ export class ZSqlDialectKysely<S> implements IZSqlDialect<S> {
 
     let query = this._kysely.selectFrom(sourceName(source));
 
-    for (const join of joins) {
-      const joined = sourceName(join.source);
-      const { kind, left, right } = join;
-      switch (kind) {
-        case ZSqlTableJoinKind.Left:
-          query = query.leftJoin(joined, left, right);
-          break;
-        case ZSqlTableJoinKind.Right:
-          query = query.rightJoin(joined, left, right);
-          break;
-        case ZSqlTableJoinKind.Cross:
-          query = query.crossJoin(joined);
-          break;
-        case ZSqlTableJoinKind.Full:
-          query = query.fullJoin(joined, left, right);
-          break;
-        default:
-          query = query.innerJoin(joined, left, right);
-          break;
-      }
+    for (const { kind, source, ...j } of joins) {
+      query = ZJoinStrategies[kind](query, sourceName(source), j);
     }
 
     return new ZSqlFromCompilerKysely<ZSqlScope<S, T>>(query);
