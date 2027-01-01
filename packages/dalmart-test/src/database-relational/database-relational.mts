@@ -112,6 +112,49 @@ export function ZDatabaseRelationalTest(
     });
   });
 
+  describe("Count", () => {
+    it("should count only rows matching the filter", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const filter = new ZFilterBinaryBuilder()
+        .subject("id")
+        .equal()
+        .value(2n)
+        .build();
+      const { sql, parameters } = target
+        .dialect<IZSchemaPokedex>()
+        .from("pokemon")
+        .select(ZSql.count())
+        .filter(filter)
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([{ count: 1n }]);
+    });
+
+    it("should exclude nulls only from the column count", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const { sql, parameters } = target
+        .dialect<IZSchemaPokedex>()
+        .from(ZSql.source("pokemon").as("p"))
+        .select([
+          ZSql.count().as("total"),
+          ZSql.count("p.nickname").as("named"),
+        ])
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([{ total: 3n, named: 2n }]);
+    });
+  });
+
   describe("From", () => {
     const createJoinTarget = async () => {
       const target = await createTestTarget();
