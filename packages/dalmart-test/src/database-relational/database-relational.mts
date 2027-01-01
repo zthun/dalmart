@@ -35,7 +35,8 @@ export interface ZDatabaseRelationalTestOptions {
 /**
  * Registers the shared relational database tests for an adapter. The suite
  * checks dialect compilation, statement preparation, scripts, reads, writes,
- * and migrations through {@link IZDatabaseRelational}.
+ * and migrations through {@link IZDatabaseRelational}. It verifies that row
+ * counts and non-null column counts come back as `bigint` values.
  *
  * Wrap the call in a `describe` block that names the adapter so test reports
  * identify the implementation under test.
@@ -109,6 +110,49 @@ export function ZDatabaseRelationalTest(
 
       // Assert.
       await expect(actual).rejects.toBeInstanceOf(Error);
+    });
+  });
+
+  describe("Count", () => {
+    it("should count only rows matching the filter", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const filter = new ZFilterBinaryBuilder()
+        .subject("id")
+        .equal()
+        .value(2n)
+        .build();
+      const { sql, parameters } = target
+        .dialect<IZSchemaPokedex>()
+        .from("pokemon")
+        .select(ZSql.count())
+        .filter(filter)
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([{ count: 1n }]);
+    });
+
+    it("should exclude nulls only from the column count", async () => {
+      // Arrange.
+      const target = await createTestTarget();
+      const { sql, parameters } = target
+        .dialect<IZSchemaPokedex>()
+        .from(ZSql.source("pokemon").as("p"))
+        .select([
+          ZSql.count().as("total"),
+          ZSql.count("p.nickname").as("named"),
+        ])
+        .compile();
+
+      // Act.
+      const actual = await target.query(await target.sql(sql), parameters);
+
+      // Assert.
+      expect(actual).toEqual([{ total: 3n, named: 2n }]);
     });
   });
 

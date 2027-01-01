@@ -69,6 +69,10 @@ const { sql, parameters } = db
 const result = await db.query<{ name: string }>(await db.sql(sql), parameters);
 ```
 
+To get the total across all pages, use a separate
+[count query](../dalmart-db/README.md#count-matching-rows) with the same filter.
+SQLite returns the count as a `bigint`.
+
 ### Updating Existing Calls
 
 - Import `ZSqlStatement` from `@zthun/dalmart-db` if you need an explicit

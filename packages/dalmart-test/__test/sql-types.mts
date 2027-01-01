@@ -11,6 +11,9 @@ declare const db: IZSqlDialect<IZSchemaPokedex>;
 
 const pokemon = db.from("pokemon");
 pokemon.select(["name", "pokemon.id"]).select("*");
+pokemon.select(ZSql.count("*"));
+// @ts-expect-error An output alias cannot hide an unknown count column.
+pokemon.select(ZSql.count("type_id").as("total"));
 // @ts-expect-error Unknown table.
 db.from("pokemon_type");
 db.from(ZSql.source("pokemon_types").as("pt"));
@@ -27,6 +30,11 @@ ZSql.table(p).inner(ZSql.source("pokemon").as("other"), "other.id", "p.id");
 const links = ZSql.table(pt).left(p, "pt.pokemon_id", "p.id");
 const joined = db.from(links.inner("types", "pt.type_id", "types.id"));
 joined.select(["pt.type_id", "p.name", "types.name", "nickname"]);
+joined.select([ZSql.count(), ZSql.count("p.name").as("names")]);
+// @ts-expect-error The count column must use the visible table alias.
+joined.select(ZSql.count("pokemon.id"));
+// @ts-expect-error Both pokemon and types declare name.
+joined.select(ZSql.count("name"));
 // @ts-expect-error The alias replaces the original name.
 joined.select(ZSql.source("pokemon.id").as("pokemon_id"));
 // @ts-expect-error Both pokemon and types declare name.

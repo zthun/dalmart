@@ -7,10 +7,12 @@ without defining an ORM model schema.
 
 - **Relational:** Write SQL directly or use the
   [typed SQL builder](./packages/dalmart-db/src/sql/README.md) to compile
-  selects, joins, and inserts for SQLite or PostgreSQL. Prepare SQL with `sql`,
-  then bind values with `query` to read rows or `run` to write them. Use `exec`
-  for scripts supplied as Node.js readable streams. Both adapters return integer
-  columns as `bigint` and support
+  selects, joins, counts, and inserts for SQLite or PostgreSQL. Prepare SQL with
+  `sql`, then bind values with `query` to read rows or `run` to write them. Use
+  `exec` for scripts supplied as Node.js readable streams. Both adapters return
+  integer columns and
+  [SQL counts](./packages/dalmart-db/src/sql/README.md#count-rows-and-non-null-values)
+  as `bigint` and support
   [schema migrations](./packages/dalmart-db/src/migration/README.md). See the
   [SQLite examples](./packages/dalmart-sqlite/README.md) for prepared statements
   and schema migrations.
@@ -47,7 +49,10 @@ yarn test
 yarn build
 ```
 
-`yarn test` runs Vitest with coverage. The relational adapters share a
+`yarn check` includes
+[SQL type checks](./packages/dalmart-test/__test/sql-types.mts) for schema
+names, aliases, joins, counts, and insert values. `yarn test` runs Vitest with
+coverage. The relational adapters share a
 [test suite](./packages/dalmart-test/README.md) that applies and reverses
 migrations on disposable databases.
 

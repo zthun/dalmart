@@ -8,6 +8,10 @@ array of rows or `run` for the affected row count. Bind values with a positional
 array (`?` in SQLite, `$1`, `$2`, … in PostgreSQL). The row type `T` describes
 the expected result without validating it at runtime.
 
+Use `query<{ count: bigint }>` to read a
+[SQL count](../sql/README.md#count-rows-and-non-null-values). The `number`
+returned by `run` reports affected rows for writes.
+
 Both `IZDatabaseRelational` and `ZSqlStatement` default `THandle` to `unknown`.
 Specify a handle type only if you need to use the driver's API through
 `statement.handle`.

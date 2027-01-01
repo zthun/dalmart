@@ -54,8 +54,12 @@ const insert = db
   .insert("pokemon")
   .values({ id: 1n, name: "bulbasaur" })
   .compile();
-const count = await db.run(await db.sql(insert.sql), insert.parameters);
+const inserted = await db.run(await db.sql(insert.sql), insert.parameters);
 ```
+
+`inserted` is the number of rows affected by this write. To count all rows in
+the table, use [a count query](../dalmart-db/README.md#count-matching-rows). The
+adapter returns the SQL count as a `bigint`.
 
 For [schema migrations](../dalmart-db/src/migration/README.md), pass a glob to
 `db.migrator("migrations/*.sql")` and call `await migrator.migrate()` on the
