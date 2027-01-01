@@ -9,6 +9,15 @@ export enum ZSqlTableJoinKind {
   Full = "full",
 }
 
+/**
+ * One join in a table expression. Equality joins compare two qualified
+ * columns. A cross join pairs all rows without comparing columns.
+ *
+ * @typeParam S -
+ *        The table source, including its alias if supplied.
+ * @typeParam C -
+ *        Qualified column references retained for schema validation.
+ */
 export interface IZTableJoin<
   S extends ZSqlSource = ZSqlSource,
   C extends string = string extends S ? string : never,

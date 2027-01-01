@@ -94,9 +94,33 @@ function aggregate<N extends string, A extends string>(
   };
 }
 
-/** Counts all rows and labels the result `count` by default. */
+/**
+ * Counts all rows after joins and filters, including rows with null values.
+ *
+ * @returns
+ *        A `COUNT(*)` expression labeled `count`. SQLite and PostgreSQL
+ *        return the value as a `bigint`.
+ */
 function count(): IZSqlAggregate<"*", "count">;
-/** Counts non-null values of a column, or all rows for `*`. */
+/**
+ * Counts non-null values, including duplicates and empty strings.
+ *
+ * @param column -
+ *        A visible column reference, qualified if ambiguous, or `*` to
+ *        count all rows.
+ *
+ * @returns
+ *        A count expression labeled `count` unless renamed with `as`.
+ *
+ * @example
+ *
+ * ```ts
+ * dialect.from("pokemon").select([
+ *   ZSql.count().as("total"),
+ *   ZSql.count("nickname").as("named"),
+ * ]);
+ * ```
+ */
 function count<N extends string>(column: N): IZSqlAggregate<N, "count">;
 function count(column = "*"): IZSqlAggregate {
   return aggregate(ZSqlAggregateKind.Count, column, "count");

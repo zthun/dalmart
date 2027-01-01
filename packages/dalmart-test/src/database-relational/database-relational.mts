@@ -35,7 +35,8 @@ export interface ZDatabaseRelationalTestOptions {
 /**
  * Registers the shared relational database tests for an adapter. The suite
  * checks dialect compilation, statement preparation, scripts, reads, writes,
- * and migrations through {@link IZDatabaseRelational}.
+ * and migrations through {@link IZDatabaseRelational}. It verifies that row
+ * counts and non-null column counts come back as `bigint` values.
  *
  * Wrap the call in a `describe` block that names the adapter so test reports
  * identify the implementation under test.

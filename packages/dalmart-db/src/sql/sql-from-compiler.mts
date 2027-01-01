@@ -32,7 +32,7 @@ export type ZUnqualified<S> = {
 export type ZSqlColumnStar = "*";
 
 /**
- * A column reference with an optional output alias.
+ * A column reference or aggregate with an optional output alias.
  *
  * @typeParam S -
  *        The query scope that determines which references are unambiguous.
@@ -42,7 +42,7 @@ export type ZSqlColumn<S> =
   | IZSqlAggregate<ZQualified<S> | ZUnqualified<S> | ZSqlColumnStar>;
 
 /**
- * Column references in result order.
+ * Selected expressions in result order.
  *
  * @typeParam S -
  *        The query scope shared by all selected columns.
@@ -50,7 +50,7 @@ export type ZSqlColumn<S> =
 export type ZSqlColumns<S> = readonly ZSqlColumn<S>[];
 
 /**
- * A wildcard, one column, or a list of columns for a SELECT.
+ * A wildcard, one expression, or a list of expressions for a SELECT.
  *
  * @typeParam S -
  *        The visible tables and aliases from which columns can be selected.
@@ -65,13 +65,15 @@ export type ZSqlSelect<S> = ZSqlColumnStar | ZSqlColumn<S> | ZSqlColumns<S>;
  */
 export interface IZSqlFromCompiler<S> extends IZSqlCompilable {
   /**
-   * Adds columns to the result.
+   * Adds columns or aggregates to the result. To count matches, select
+   * `ZSql.count()` on a filtered query before adding columns or pagination.
    *
    * @typeParam T -
-   *        The inferred wildcard, column reference, or tuple of references.
+   *        The inferred wildcard, expression, or tuple of expressions.
    *
    * @param columns -
-   *        `*`, a column, or a list. Qualify ambiguous names with a table or alias.
+   *        `*`, a column, an aggregate, or a list of expressions.
+   *        Qualify ambiguous names with a table or alias.
    *
    * @returns
    *        A new compiler with the requested columns added to the selection.
