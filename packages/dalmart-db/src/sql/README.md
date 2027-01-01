@@ -6,13 +6,13 @@ and insert values you supply. The database still needs a matching schema.
 
 ## Exports
 
-| Export                                  | Kind       | Description                                                  |
-| --------------------------------------- | ---------- | ------------------------------------------------------------ |
-| [`ZSql`](./sql.mts)                     | Constant   | Creates sources with optional aliases and tables with joins. |
-| [`IZSqlDialect`](./sql-dialect.mts)     | Interface  | Starts a SELECT with `from` or an INSERT with `insert`.      |
-| [`ZSqlFrom`](./sql-dialect.mts)         | Type alias | Describes the sources accepted by `from`.                    |
-| [`ZSqlScope`](./sql-dialect.mts)        | Type alias | Maps visible table names and aliases to row types.           |
-| [`ZSqlValidateFrom`](./sql-dialect.mts) | Type alias | Checks join columns against the inferred scope.              |
+| Export                                  | Kind       | Description                                             |
+| --------------------------------------- | ---------- | ------------------------------------------------------- |
+| [`ZSql`](./sql.mts)                     | Constant   | Creates aliased sources, joined tables, and counts.     |
+| [`IZSqlDialect`](./sql-dialect.mts)     | Interface  | Starts a SELECT with `from` or an INSERT with `insert`. |
+| [`ZSqlFrom`](./sql-dialect.mts)         | Type alias | Describes the sources accepted by `from`.               |
+| [`ZSqlScope`](./sql-dialect.mts)        | Type alias | Maps visible table names and aliases to row types.      |
+| [`ZSqlValidateFrom`](./sql-dialect.mts) | Type alias | Checks join columns against the inferred scope.         |
 
 ## Join and Alias Tables
 
@@ -56,11 +56,57 @@ export async function listPartners(db: IZDatabaseRelational) {
 joining modify the source and table objects, so start with fresh objects when
 building independent joins.
 
+## Count Rows and Non-Null Values
+
+Use `ZSql.count()` or `ZSql.count("*")` to count all matching rows. Use
+`ZSql.count("nickname")` to count rows where `nickname` is not `NULL`. Empty
+strings and duplicate values each contribute to the count.
+
+The default result key is `count`. Give each count a different alias when
+selecting several together:
+
+```ts
+import type { IZDatabaseRelational } from "@zthun/dalmart-db";
+import { ZSql } from "@zthun/dalmart-db";
+import type { IZFilter } from "@zthun/helpful-query";
+
+type Schema = { pokemon: { id: bigint; nickname: string | null } };
+type Counts = { total: bigint; named: bigint };
+
+export async function countPokemon(
+  db: IZDatabaseRelational,
+  filter?: IZFilter,
+) {
+  const { sql, parameters } = db
+    .dialect<Schema>()
+    .from(ZSql.source("pokemon").as("p"))
+    .filter(filter)
+    .select([ZSql.count().as("total"), ZSql.count("p.nickname").as("named")])
+    .compile();
+
+  return db.query<Counts>(await db.sql(sql), parameters);
+}
+```
+
+For nicknames `"Bud"`, `null`, and `""`, both SQLite and PostgreSQL return
+`[{ total: 3n, named: 2n }]`. If the filter matches nothing, the query still
+returns one row with both counts set to `0n`.
+
+Counts apply **after joins and filters**. In a left join, `ZSql.count()`
+includes unmatched left rows. Count a non-nullable key on the right to count
+only matching pairs. A left row with two matches contributes twice to both
+counts.
+
+For a page and its total, reuse the filtered compiler. Start one selection with
+`select(ZSql.count())` and another with `select("*")`, then sort and paginate
+only the second. Pagination on the count query can skip its single result row.
+
 ## Select and Insert Rows
 
-- Pass `"*"`, one column, or an array to `select`. Use `filter` and `sort` with
-  criteria from `@zthun/helpful-query`. Call `filter()` to clear all filters or
-  `sort()` to clear all ordering. Passing `undefined` has the same effect.
+- Pass `"*"`, a column, an aggregate, or an array to `select`. Use `filter` and
+  `sort` with criteria from `@zthun/helpful-query`. Call `filter()` to clear all
+  filters or `sort()` to clear all ordering. Passing `undefined` has the same
+  effect.
 - For stable pages, sort by a unique key before calling `page(page, size)`. For
   example, `page(2, 10)` skips ten rows and returns up to ten more. Page numbers
   below one count as page one.

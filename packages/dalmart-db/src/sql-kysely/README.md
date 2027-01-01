@@ -14,6 +14,18 @@ When implementing an adapter, pass your `Kysely<Schema>` instance to
 `new ZSqlDialectKysely(kysely)`. Keep the compiler returned by each chained
 call: the original query is reusable. Compilation does not execute the query.
 
+## Joins and Aggregates
+
+The [dialect](./sql-dialect-kysely.mts) applies join strategies in the order the
+caller added the tables. A cross join needs only the source. The other
+strategies compare two qualified columns for equality.
+
+The [selection compiler](./select-expression.mts) maps `ZSql.count()` to
+Kysely's `fn.countAll()` and a column count to `fn.count(column)`. It applies
+the result alias after building the aggregate. The strategy maps use `Record` so
+TypeScript flags missing implementations when a new join or aggregate kind is
+introduced.
+
 ## Filters and Sorting
 
 `filter` preserves nested AND and OR groups. It supports comparisons, `IN`,

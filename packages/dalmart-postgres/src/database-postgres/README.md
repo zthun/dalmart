@@ -6,7 +6,9 @@ scripts, and binds positional parameters to reads and writes.
 
 Use `$1`, `$2`, and so on for placeholders and pass an array of values to
 `query` or `run`. The adapter reads `smallint`, `integer`, and `bigint` columns
-as JavaScript `bigint` values.
+as JavaScript `bigint` values. This includes PostgreSQL's `COUNT` result:
+`SELECT COUNT(*) AS total FROM pokemon` returns a row with a `bigint` field
+named `total`.
 
 For generated statements,
 [`db.dialect()`](../../../dalmart-db/src/sql/README.md) numbers the

@@ -22,6 +22,9 @@ The suite covers:
 
 - **Sql:** rejects when a statement cannot be prepared.
 - **Exec:** rejects when a script fails.
+- **Count:** checks the default `count` label on a filtered query and verifies
+  that the three fixture rows produce `3n` for all rows and `2n` for non-null
+  nicknames. The empty string counts as a value.
 - **From:** checks aliased sources, column labels, and inner, outer, and cross
   joins.
 - **Filter:** checks comparisons, patterns, nulls, membership, and nested logic.
