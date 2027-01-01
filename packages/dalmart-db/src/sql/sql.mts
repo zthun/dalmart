@@ -1,5 +1,7 @@
 import type { ZMutable } from "@zthun/helpful-fn";
 
+import type { IZSqlAggregate } from "./sql-aggregate.mjs";
+import { ZSqlAggregateKind } from "./sql-aggregate.mjs";
 import type { IZSqlSource, ZSqlSource } from "./sql-source.mjs";
 import type { IZSqlTable } from "./sql-table.mjs";
 import { ZSqlTableJoinKind } from "./sql-table.mjs";
@@ -79,8 +81,29 @@ function table(source: ZSqlSource): IZSqlTable {
   };
 }
 
+function aggregate<N extends string, A extends string>(
+  kind: ZSqlAggregateKind,
+  column: N,
+  alias: A,
+): IZSqlAggregate<N, A> {
+  return {
+    kind,
+    column,
+    alias,
+    as: (name) => aggregate(kind, column, name),
+  };
+}
+
+/** Counts all rows and labels the result `count` by default. */
+function count(): IZSqlAggregate<"*", "count">;
+/** Counts non-null values of a column, or all rows for `*`. */
+function count<N extends string>(column: N): IZSqlAggregate<N, "count">;
+function count(column = "*"): IZSqlAggregate {
+  return aggregate(ZSqlAggregateKind.Count, column, "count");
+}
+
 /**
- * Creates aliased sources and joined tables for SQL queries.
+ * Creates aliased sources, joined tables, and aggregates for SQL queries.
  *
  * @example
  *
@@ -89,4 +112,4 @@ function table(source: ZSqlSource): IZSqlTable {
  *   .inner("pokemon_types", "p.id", "pokemon_types.pokemon_id");
  * ```
  */
-export const ZSql = { source, table } as const;
+export const ZSql = { source, table, count } as const;
