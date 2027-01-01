@@ -1,6 +1,6 @@
 {
   "name": "@zthun/dalmart-test",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "A private set of reusable test suites for validating database adapters.",
   "author": "Anthony Bonta",
   "license": "MIT",
@@ -23,7 +23,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@zthun/dalmart-db": "^2.1.1",
+    "@zthun/dalmart-db": "^2.2.0",
     "@zthun/helpful-fn": "^11.3.4",
     "@zthun/helpful-query": "^11.3.4",
     "lodash-es": "^4.18.1",
