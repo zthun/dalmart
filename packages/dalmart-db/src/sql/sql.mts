@@ -2,9 +2,9 @@ import type { ZMutable } from "@zthun/helpful-fn";
 
 import type { IZSqlAggregate } from "./sql-aggregate.mjs";
 import { ZSqlAggregateKind } from "./sql-aggregate.mjs";
+import { ZSqlTableJoinKind } from "./sql-join.mjs";
 import type { IZSqlSource, ZSqlSource } from "./sql-source.mjs";
 import type { IZSqlTable } from "./sql-table.mjs";
-import { ZSqlTableJoinKind } from "./sql-table.mjs";
 
 /**
  * Creates a reference that can be aliased with `as`.
