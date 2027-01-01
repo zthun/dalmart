@@ -20,7 +20,8 @@ The document example directly imports query builders from
 - [Database interfaces](./src/database/README.md)
 - [Schema migrations](./src/migration/README.md)
 - [Database options](./src/options/README.md)
-- [SQL statements](./src/sql/README.md) for typed selects, joins, and inserts
+- [SQL statements](./src/sql/README.md) for typed selects, joins, counts, and
+  inserts
 - [Kysely SQL dialect](./src/sql-kysely/README.md) for adapter authors
 
 ## Relational Database
@@ -83,6 +84,41 @@ export async function seedPokemon(db: IZDatabaseRelational) {
 For reads, start with `from` and pass the prepared statement and parameters to
 `query`. See
 [joining and aliasing tables](./src/sql/README.md#join-and-alias-tables).
+
+### Count Matching Rows
+
+Use the same filter for a count and a page of results. Each call to `select`
+returns a new compiler, so the page limit applies only to the second query.
+
+```ts
+import type { IZDatabaseRelational } from "@zthun/dalmart-db";
+import { ZSql } from "@zthun/dalmart-db";
+import type { IZFilter } from "@zthun/helpful-query";
+import { ZSortBuilder } from "@zthun/helpful-query";
+
+type Pokemon = { id: bigint; name: string };
+
+export async function firstPage(db: IZDatabaseRelational, filter: IZFilter) {
+  const matches = db
+    .dialect<{ pokemon: Pokemon }>()
+    .from("pokemon")
+    .filter(filter);
+  const total = matches.select(ZSql.count()).compile();
+  const byId = new ZSortBuilder().ascending("id").build();
+  const page = matches.select("*").sort(byId).page(1, 10).compile();
+
+  const [row] = await db.query<{ count: bigint }>(
+    await db.sql(total.sql),
+    total.parameters,
+  );
+  const data = await db.query<Pokemon>(await db.sql(page.sql), page.parameters);
+  return { count: row.count, data };
+}
+```
+
+SQLite and PostgreSQL return `bigint` counts. To count only populated fields,
+see
+[count rows and non-null values](./src/sql/README.md#count-rows-and-non-null-values).
 
 ## Document Database
 

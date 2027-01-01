@@ -3,8 +3,8 @@
 This private package provides a shared Vitest suite for SQLite and PostgreSQL
 adapters. It checks statement preparation, scripts, parameter binding, row
 counts, integer precision, and forward and backward migrations. It also runs
-compiled queries against each adapter to check joins, filters, sorting, and
-pagination.
+compiled queries against each adapter to check joins, aggregate counts, filters,
+sorting, and pagination.
 
 ## Installation
 
@@ -18,6 +18,17 @@ yarn workspace @zthun/dalmart-postgres add --dev '@zthun/dalmart-test@workspace:
 ## Features
 
 - [Relational database tests](./src/database-relational/README.md)
+
+## Run the Checks
+
+From the repository root, run `yarn check` for the
+[compile-only SQL cases](./__test/sql-types.mts). These verify that the builder
+rejects unknown or ambiguous columns, including inside `ZSql.count`. Run the
+shared suite against both adapters with:
+
+```sh
+yarn vitest run packages/dalmart-sqlite packages/dalmart-postgres
+```
 
 ## Usage
 
